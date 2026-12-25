@@ -26,6 +26,12 @@ icône de l’écran d’accueil a son propre stockage : les deux applications n
 `src/domain/adjust.ts` mesure le besoin réel : calories mangées, moins les séances, moins 7 700 kcal par kilo de variation du poids
 (pente des pesées, sur 14 à 35 jours). Un nouvel objectif n’est proposé que si l’écart dépasse l’incertitude, et rien ne change sans accord.
 
+## Protéines pour la musculation
+
+Dans Objectifs : 1,6, 1,8 ou 2 g par kilo de poids, fourchette de la [prise de position de l’ISSN](https://link.springer.com/doi/10.1186/s12970-017-0177-8)
+et de la [méta-analyse de Morton et al.](https://pubmed.ncbi.nlm.nih.gov/28698222/) (peu de gain au-delà de 1,6).
+`src/domain/protein.ts` répartit ce qui manque sur les repas à venir.
+
 ## Développer
 
 ```bash

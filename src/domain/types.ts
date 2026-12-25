@@ -121,6 +121,8 @@ export interface AppState {
   customTarget: Nutrients | null;
   /** Besoin quotidien hors séances, mesuré puis accepté ; null = estimé par la formule. */
   need: number | null;
+  /** Protéines visées en g par kg et par jour, pour la musculation ; null = 25 % des calories. */
+  proteinPerKg: number | null;
   /** Date du dernier refus d'un nouvel objectif. */
   needLater: string | null;
   waterGoal: number;

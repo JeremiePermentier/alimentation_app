@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { addDays, relativeDay, toKey } from '../domain/dates';
 import { findFood, FOODS, frequentFoods, searchFoods } from '../domain/foods';
 import { dayEntries, dayTarget, scale, total } from '../domain/nutrition';
+import { proteinAim } from '../domain/protein';
 import { MEALS, type Food, type MealId } from '../domain/types';
 import { back, navigate } from '../router';
 import { addFood, newId, updateMeal, useAppState } from '../store';
@@ -65,6 +66,8 @@ export function AddScreen({ date, meal }: At) {
   const entries = state.days[date]?.meals[meal] ?? [];
   const left = Math.round(dayTarget(state, date, now.getFullYear()).kcal - total(dayEntries(state.days[date])).kcal);
 
+  const aim = proteinAim(state, date, meal, now);
+
   const favorites = state.favorites.map((id) => findFood(state, id)).filter((f): f is Food => !!f);
   const base = tab === 'favorites' ? favorites : tab === 'mine' ? state.customFoods : query.trim() ? [...state.customFoods, ...FOODS] : frequent;
   const found = searchFoods(base, query);
@@ -78,6 +81,7 @@ export function AddScreen({ date, meal }: At) {
         <label className="search"><Icon name="search" size={20} /><input type="search" enterKeyHint="search" autoComplete="off" aria-label="Chercher un aliment" placeholder="Chercher un aliment" value={query} onChange={(e) => setQuery(e.target.value)} /></label>
         <button type="button" className="scan-btn" aria-label="Scanner un code-barres" onClick={() => navigate(`/scanner/${date}/${meal}`)}><Icon name="scan" size={24} /></button>
       </div>
+      {aim !== null && <p className="note">Protéines de ce repas : <b>{int(total(entries).protein)} g</b> sur environ {aim} g à viser.</p>}
       <SavedMealsCard date={date} meal={meal} query={query} />
       <Choices label="Liste" value={tab} onChange={setTab} options={[{ value: 'frequent', name: 'Fréquents' }, { value: 'favorites', name: 'Favoris' }, { value: 'mine', name: 'Mes aliments' }]} />
       {!query && <button type="button" className="btn outline" onClick={() => navigate(`/recettes/${date}/${meal}`)}><Icon name="recipes" />Choisir une recette</button>}

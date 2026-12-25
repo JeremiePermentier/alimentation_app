@@ -1,13 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { addDays, daysBetween, isKey } from './dates';
 import { FOODS, findFood, frequentFoods, searchFoods } from './foods';
-import { bestStreak, computeTarget, dayTarget, deficitBlocked, emptyDay, streak, total } from './nutrition';
+import { bestStreak, computeTarget, currentTarget, proteinCapped, dayTarget, deficitBlocked, emptyDay, streak, total } from './nutrition';
 import { cleanBarcode, parseProduct } from './products';
 import { matchesFilter, perServing, recipeEntry, RECIPES } from './recipes';
 import { burned, lastExercise, SPORTS, weightOn } from './sports';
 import { calendarFile, firstDate, googleLink, REMINDERS } from './reminders';
 import { adjustment, shouldNotify } from './adjust';
 import { fromMuscu, importMuscu, readPaste } from './muscu';
+import { mealPassed, proteinAim } from './protein';
 import { matching, savedFor, saveMeal, suggestName } from './savedMeals';
 import { proteinMeal, supplementReminder } from './supplements';
 import { initialState, parseState } from './state';
@@ -257,6 +258,65 @@ describe('séances de Muscu', () => {
   it('ignore des données illisibles', () => {
     const s = start();
     for (const bad of [null, 'x', [], {}, { history: 'x', weights: 3 }, { history: [null, { id: 'a' }, { id: 'b', start: 5, end: 1 }, { id: 3, start: 1, end: 2 }], weights: [{ id: 'w', d: 1, kg: 'x' }] }]) expect(importMuscu(s, bad, today)).toBe(s);
+  });
+});
+
+describe('protéines pour la musculation', () => {
+  const key = '2026-12-25';
+  const at = (h: number) => new Date(2026, 11, 25, h);
+  const kcalOf = (t: { protein: number; carbs: number; fat: number }) => 4 * t.protein + 4 * t.carbs + 9 * t.fat;
+  const muscle = (perKg: number | null = 1.6, kg = 75) => ({ ...initialState(), profile: p, weights: { [key]: kg }, proteinPerKg: perKg });
+  const eat = (protein: number): Entry => ({ ...e(100), per100: { kcal: 100, protein, carbs: 0, fat: 0 } });
+  it('fixe les protéines selon le poids sans changer les calories', () => {
+    const t = currentTarget(muscle(), 2026);
+    expect(t.protein).toBe(120);
+    expect(t.kcal).toBe(currentTarget(muscle(null), 2026).kcal);
+    expect(Math.abs(kcalOf(t) - t.kcal)).toBeLessThan(10);
+  });
+  it('garde les mêmes protéines les jours de séance', () => {
+    const s = muscle();
+    const base = currentTarget(s, 2026);
+    const day = emptyDay();
+    day.exercises.push({ id: 'x', sport: 'musculation', name: 'M', level: 'medium', minutes: 60, kcal: 300 });
+    const t = dayTarget({ ...s, days: { [key]: day } }, key, 2026);
+    expect(t).toMatchObject({ protein: 120, kcal: base.kcal + 300 });
+    expect(Math.abs(kcalOf(t) - t.kcal)).toBeLessThan(10);
+  });
+  it('limite la quantité, et ne s’applique ni aux mineurs ni à un objectif personnalisé', () => {
+    const heavy = { ...muscle(2, 97), profile: { ...p, height: 180, goal: 'lose' as const }, need: 1900 };
+    expect(proteinCapped(heavy, 2026)).toBe(true);
+    expect(currentTarget(heavy, 2026).protein).toBe(Math.round((1500 * 0.35) / 4));
+    expect(currentTarget(muscle(1.6, 150), 2026).protein).toBe(Math.round(30 * 1.8 ** 2 * 1.6));
+    const young = { ...muscle(), profile: { ...p, birthYear: 2010 } };
+    expect(currentTarget(young, 2026)).toEqual(currentTarget({ ...young, proteinPerKg: null }, 2026));
+    const customTarget = { kcal: 2000, protein: 90, carbs: 200, fat: 80 };
+    expect(currentTarget({ ...muscle(), customTarget }, 2026)).toBe(customTarget);
+  });
+  it('répartit ce qui manque sur les repas à venir', () => {
+    const s = muscle();
+    // 120 g sur 3,5 parts
+    expect(proteinAim(s, key, 'breakfast', at(8))).toBe(35);
+    expect(proteinAim(s, key, 'snacks', at(8))).toBe(15);
+    const day = emptyDay();
+    day.meals.lunch.push(eat(45));
+    const later = { ...s, days: { [key]: day } };
+    // petit-déjeuner sauté : 75 g sur 1,5 part
+    expect(proteinAim(later, key, 'dinner', at(16))).toBe(50);
+    // le repas ouvert ne se compte pas lui-même
+    day.meals.dinner.push(eat(20));
+    expect(proteinAim(later, key, 'dinner', at(20))).toBe(50);
+    expect(mealPassed('breakfast', at(16))).toBe(true);
+  });
+  it('se tait quand l’objectif est atteint, hors du jour même ou sans réglage', () => {
+    const day = emptyDay();
+    day.meals.lunch.push(eat(130));
+    expect(proteinAim({ ...muscle(), days: { [key]: day } }, key, 'dinner', at(16))).toBeNull();
+    expect(proteinAim(muscle(), '2026-12-24', 'dinner', at(16))).toBeNull();
+    expect(proteinAim(muscle(null), key, 'dinner', at(16))).toBeNull();
+    expect(proteinAim(muscle(2, 97), key, 'dinner', at(22))).toBe(60);
+  });
+  it('survit à une sauvegarde', () => {
+    expect(parseState(JSON.parse(JSON.stringify(muscle())))).toEqual(muscle());
   });
 });
 

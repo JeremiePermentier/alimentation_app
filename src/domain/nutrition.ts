@@ -63,18 +63,48 @@ export function latestWeight(weights: Record<string, number>): number | null {
   return last ? weights[last] : null;
 }
 
+/** De quoi progresser en musculation : 1,6 g par kilo suffit le plus souvent, 2 est le haut de la fourchette. */
+export const PROTEIN_CHOICES = [1.6, 1.8, 2] as const;
+const PROTEIN_MAX = 0.35;
+
+/** Réservé aux adultes. On ne connaît que l'année : l'âge minimal possible est retenu. */
+export const proteinAllowed = (state: AppState, year: number) => !!state.profile && year - state.profile.birthYear - 1 >= 18;
+export const proteinActive = (state: AppState, year: number) =>
+  state.proteinPerKg !== null && !state.customTarget && proteinAllowed(state, year);
+
+/** Au-delà d'un IMC de 30, le poids en trop n'augmente pas le besoin en protéines. */
+function proteinWanted(state: AppState): number {
+  const { height, targetWeight } = state.profile!;
+  const weight = latestWeight(state.weights) ?? targetWeight;
+  return Math.min(weight, 30 * (height / 100) ** 2) * state.proteinPerKg!;
+}
+export const proteinCapped = (state: AppState, year: number) =>
+  proteinActive(state, year) && proteinWanted(state) * 4 > currentTarget(state, year).kcal * PROTEIN_MAX;
+
+/** Mêmes calories et mêmes lipides : les glucides prennent ce qui reste. */
+function withProtein(target: Nutrients, state: AppState): Nutrients {
+  const protein = Math.round(Math.min(proteinWanted(state), (target.kcal * PROTEIN_MAX) / 4));
+  return { ...target, protein, carbs: Math.round((target.kcal - 4 * protein - 9 * target.fat) / 4) };
+}
+
 export function currentTarget(state: AppState, year: number): Nutrients {
   if (state.customTarget) return state.customTarget;
   if (!state.profile) return macrosFor(2000);
-  return computeTarget(state.profile, latestWeight(state.weights) ?? state.profile.targetWeight, year, state.need);
+  const target = computeTarget(state.profile, latestWeight(state.weights) ?? state.profile.targetWeight, year, state.need);
+  return proteinActive(state, year) ? withProtein(target, state) : target;
 }
 
-/** Budget d'un jour : l'objectif plus les calories des activités, macros augmentées en proportion. */
+/** Budget d'un jour : l'objectif plus les calories des activités, macros augmentées en proportion (protéines fixes en mode musculation). */
 export function dayTarget(state: AppState, key: string, year: number): Nutrients {
   const base = currentTarget(state, year);
   const extra = (state.days[key]?.exercises ?? []).reduce((n, e) => n + e.kcal, 0);
   if (!extra) return base;
   const k = (base.kcal + extra) / base.kcal;
+  if (proteinActive(state, year)) {
+    // Les grammes par kilo tiennent déjà compte de l'entraînement : l'énergie en plus va aux glucides et aux lipides.
+    const fat = base.fat * k;
+    return { kcal: base.kcal + extra, protein: base.protein, fat, carbs: base.carbs + (extra - 9 * (fat - base.fat)) / 4 };
+  }
   return { kcal: base.kcal + extra, protein: base.protein * k, carbs: base.carbs * k, fat: base.fat * k };
 }
 
