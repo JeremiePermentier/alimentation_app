@@ -851,7 +851,7 @@ describe('recettes', () => {
       expect(r.ingredients.filter((i) => meat.test(i.name)), r.name).toEqual([]);
   });
   it('sépare les recettes du matin de celles du midi et du soir', () => {
-    const names = (f: 'breakfast' | 'lunch' | 'main' | 'snack' | 'dessert' | 'soup' | 'salad' | 'fish' | 'meat' | 'pasta' | 'rice' | 'pizza') => RECIPES.filter((r) => matchesFilter(r, f)).map((r) => r.name);
+    const names = (f: 'breakfast' | 'lunch' | 'main' | 'snack' | 'dessert' | 'soup' | 'salad' | 'fish' | 'meat' | 'pasta' | 'rice' | 'pizza' | 'sandwich') => RECIPES.filter((r) => matchesFilter(r, f)).map((r) => r.name);
     expect(names('breakfast').length + names('main').length + names('snack').length + names('dessert').length).toBe(RECIPES.length);
     const at = (m: 'breakfast' | 'dinner' | 'snacks') => ideas({ ...initialState(), profile: p }, '2026-12-25', m, new Date(2026, 11, 25, 8)).map((i) => i.recipe!);
     expect(at('snacks').slice(0, 5).some((r) => r.snack)).toBe(true);
@@ -860,12 +860,13 @@ describe('recettes', () => {
     expect(names('salad')).toContain('Salade César légère');
     const sea = /saumon|thon|cabillaud|lieu|merlu|truite|sardine|maquereau|dorade|crevette|moules|calamar|saint-jacques/i;
     expect(names('fish')).toEqual(RECIPES.filter((r) => r.ingredients.some((i) => sea.test(i.name))).map((r) => r.name));
-    const land = /poulet|dinde|bœuf|rumsteck|porc|jambon|lardon|saucisse|veau|agneau|lapin|canard|chorizo/i;
+    const land = /poulet|dinde|bœuf|rumsteck|porc|jambon|lardon|saucisse|veau|agneau|lapin|canard|chorizo|rosbif/i;
     expect(names('meat')).toEqual(RECIPES.filter((r) => r.ingredients.some((i) => land.test(i.name))).map((r) => r.name));
     const noodles = /pâtes|nouilles|gnocchi|lasagnes|macaroni|spaghetti|linguine|penne|tagliatelle/i;
     expect(names('pasta')).toEqual(RECIPES.filter((r) => !r.soup && r.ingredients.some((i) => noodles.test(i.name))).map((r) => r.name));
     expect(names('rice')).toEqual(RECIPES.filter((r) => !r.soup && !r.dessert && r.ingredients.some((i) => /^riz /i.test(i.name))).map((r) => r.name));
     expect(names('pizza')).toEqual(RECIPES.filter((r) => /pizza/i.test(r.name)).map((r) => r.name));
+    expect(names('sandwich')).toEqual(RECIPES.filter((r) => /sandwich|wrap|burger|bagel|croque|^pitas/i.test(r.name)).map((r) => r.name));
     expect(RECIPES.filter((r) => r.vegetarian && (r.fish || r.meat))).toEqual([]);
     expect(names('soup')).toContain('Minestrone aux haricots blancs');
     expect(names('lunch')).toContain('Salade de pâtes au thon');

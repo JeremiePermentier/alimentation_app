@@ -70,6 +70,7 @@ export interface Recipe {
   pasta?: boolean;
   rice?: boolean;
   pizza?: boolean;
+  sandwich?: boolean;
   /** Fond puis quatre ingrédients, pour l'illustration. */
   colors?: string;
   custom?: boolean;

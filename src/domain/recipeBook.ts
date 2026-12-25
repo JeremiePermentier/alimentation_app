@@ -1,6 +1,6 @@
 /**
  * Catalogue de recettes. Première ligne : id|nom|minutes|parts|couleurs|drapeaux
- * (v = végétarien, m = petit-déjeuner, l = pratique le midi, s = collation, d = dessert, p = soupe, a = salade, f = poisson, b = viande, t = pâtes, r = riz, z = pizza). Puis les ingrédients, pesés crus sauf mention contraire,
+ * (v = végétarien, m = petit-déjeuner, l = pratique le midi, s = collation, d = dessert, p = soupe, a = salade, f = poisson, b = viande, t = pâtes, r = riz, z = pizza, w = sandwich). Puis les ingrédients, pesés crus sauf mention contraire,
  * « identifiant:grammes:libellé » (un nombre est un code Ciqual), et enfin les étapes.
  */
 export const RECIPE_BOOK = `
@@ -202,7 +202,7 @@ Faites revenir l’oignon et les courgettes en rondelles 10 minutes dans l’hui
 Versez dans un plat avec les œufs battus et la crème.
 Couvrez de fromage et enfournez 25 minutes.
 
-wrap-dinde|Wrap dinde et crudités|10|1|oTGRW|lb
+wrap-dinde|Wrap dinde et crudités|10|1|oTGRW|lbw
 tortilla-de-ble:60:Tortilla de blé;blanc-de-dinde-en-tranches:80:Blanc de dinde;salade-verte:30:Salade;20276:80:Tomate;fromage-de-chevre-frais:30:Fromage de chèvre frais
 Tartinez la tortilla de fromage frais.
 Ajoutez la dinde, la salade et la tomate en tranches.
@@ -310,12 +310,12 @@ Faites cuire le riz et refroidissez-le vite sous l’eau froide.
 Faites cuire les œufs 10 minutes et les haricots 8 minutes à l’eau bouillante.
 Mélangez le tout avec les tomates et la vinaigrette. Gardez au réfrigérateur et mangez dans la journée.
 
-sandwich-poulet|Sandwich poulet et crudités|10|1|oBWRG|lb
+sandwich-poulet|Sandwich poulet et crudités|10|1|oBWRG|lbw
 pain-complet:110:Pain complet;poulet-blanc-cuit:90:Blanc de poulet cuit;12069:30:Fromage frais à tartiner allégé;20276:80:Tomate;salade-verte:30:Salade
 Étalez le fromage frais sur le pain.
 Ajoutez le poulet en tranches, la tomate et la salade, puis refermez.
 
-wrap-thon|Wraps thon et carottes râpées|10|1|rTPOG|lf
+wrap-thon|Wraps thon et carottes râpées|10|1|rTPOG|lfw
 tortilla-de-ble:120:Tortillas de blé (2);thon-en-conserve-au-naturel:100:Thon au naturel, égoutté;skyr-nature:50:Skyr nature;carotte-crue:80:Carotte;salade-verte:30:Salade;2007:5:Jus de citron
 Écrasez le thon avec le skyr et le citron, poivrez.
 Répartissez sur les tortillas avec la carotte râpée et la salade.
@@ -666,7 +666,7 @@ Faites cuire les nouilles selon le paquet, puis égouttez-les.
 Faites sauter les carottes et le brocoli en petits morceaux 8 minutes dans l’huile, avec un fond d’eau.
 Ajoutez le tofu en dés 3 minutes, puis les nouilles, la sauce soja et le sésame.
 
-burger-haricots|Burgers de haricots rouges|25|2|oBRGR|v
+burger-haricots|Burgers de haricots rouges|25|2|oBRGR|vw
 20524:250:Haricots rouges en boîte, égouttés;flocons-d-avoine:50:Flocons d’avoine;22000:55:Œuf (1);pain-complet:140:Pain complet;20276:120:Tomate;salade-verte:40:Salade;skyr-nature:50:Skyr nature;11049:3:Paprika;huile-d-olive:10:Huile d’olive
 Écrasez les haricots, mélangez-les avec les flocons, l’œuf et le paprika, et laissez reposer 5 minutes.
 Formez deux galettes et dorez-les 5 minutes de chaque côté dans l’huile.
@@ -1140,4 +1140,76 @@ Fouettez la farine avec 28 cl d’eau et la moitié de l’huile, puis laissez r
 Préchauffez le four à 230 °C. Faites dorer l’aubergine en fines tranches 8 minutes dans le reste d’huile.
 Versez la pâte sur une plaque couverte de papier cuisson, sur 5 mm d’épaisseur, et précuisez-la 10 minutes.
 Garnissez de coulis, d’aubergine, de tomates et de feta. Saupoudrez d’origan et enfournez 8 minutes.
+
+sandwich-jambon|Sandwich jambon, emmental et crudités|10|1|yTPYG|lbw
+7001:120:Baguette;28900:70:Jambon cuit supérieur;emmental:25:Emmental;12069:20:Fromage frais à tartiner allégé;20276:70:Tomate;salade-verte:30:Salade;11013:5:Moutarde
+Mélangez le fromage frais et la moutarde, puis étalez-les sur le pain.
+Ajoutez le jambon, l’emmental, la tomate en rondelles et la salade.
+
+pan-bagnat|Sandwich niçois au thon et à l’œuf|15|1|bTYRG|lfw
+7001:110:Baguette;thon-en-conserve-au-naturel:80:Thon au naturel, égoutté;22000:55:Œuf (1);20276:80:Tomate;20238:15:Oignon rouge;13032:15:Olives noires en bocal, égouttées;salade-verte:20:Salade;huile-d-olive:7:Huile d’olive
+Faites cuire l’œuf 10 minutes dans l’eau bouillante, puis écalez-le. Ouvrez le pain et arrosez-le d’huile.
+Ajoutez la salade, la tomate et l’œuf en rondelles, le thon émietté, l’oignon et les olives.
+Emballez bien serré et laissez 30 minutes au réfrigérateur : le pain s’imprègne des saveurs.
+
+club-poulet|Club sandwich poulet et œuf|15|1|oTWRY|lbw
+pain-de-mie-complet:90:Pain de mie complet (3 tranches);poulet-blanc-cuit:90:Blanc de poulet cuit;22000:55:Œuf (1);skyr-nature:40:Skyr nature;11013:5:Moutarde;20276:80:Tomate;salade-verte:30:Salade
+Faites cuire l’œuf 10 minutes dans l’eau bouillante, puis écalez-le. Faites griller le pain et mélangez le skyr et la moutarde.
+Étalez la sauce, puis montez un étage de poulet et de salade, et un étage de tomate et d’œuf.
+Pressez légèrement et coupez en triangles.
+
+bagel-saumon|Bagel au saumon fumé et concombre|10|1|lTOGW|lfw
+7258:90:Bagel (1);26037:60:Saumon fumé;12069:40:Fromage frais à tartiner allégé;concombre:80:Concombre;2007:5:Jus de citron;11093:3:Aneth frais
+Faites griller le bagel coupé en deux.
+Mélangez le fromage frais, le citron et l’aneth, puis étalez-les.
+Ajoutez le concombre en fines rondelles et le saumon.
+
+sandwich-houmous|Sandwich houmous, betterave et carotte|10|1|rTPOG|vlw
+pain-aux-cereales:120:Pain aux céréales;houmous:60:Houmous;20003:80:Betterave cuite;carotte-crue:60:Carotte;feta:25:Feta;salade-verte:25:Salade
+Étalez le houmous sur le pain.
+Ajoutez la betterave en fines tranches, la carotte râpée, la feta émiettée et la salade.
+
+sandwich-oeuf|Sandwich œuf et ciboulette|15|1|yTYWG|vlw
+pain-complet:110:Pain complet;22000:110:Œufs (2);skyr-nature:40:Skyr nature;11013:5:Moutarde;11003:3:Ciboulette fraîche;concombre:60:Concombre;salade-verte:25:Salade
+Faites cuire les œufs 10 minutes dans l’eau bouillante, puis écalez-les.
+Écrasez-les à la fourchette avec le skyr, la moutarde et la ciboulette, puis poivrez.
+Étalez sur le pain, puis ajoutez le concombre en rondelles et la salade.
+
+sandwich-rosbif|Sandwich au rosbif et cornichons|10|1|bTBGR|lbw
+pain-aux-cereales:110:Pain aux céréales;6210:90:Rosbif cuit;12069:25:Fromage frais à tartiner allégé;11013:8:Moutarde;11004:20:Cornichons;20217:20:Roquette;20276:60:Tomate
+Mélangez le fromage frais et la moutarde, puis étalez-les sur le pain.
+Ajoutez le rosbif en fines tranches, les cornichons, la tomate et la roquette.
+
+croque-monsieur|Croque-monsieur léger au four|20|1|yTYRG|bw
+pain-de-mie-complet:120:Pain de mie complet (4 tranches);28900:80:Jambon cuit supérieur;gruyere-rape:35:Emmental râpé;12069:30:Fromage frais à tartiner allégé;lait-demi-ecreme:20:Lait demi-écrémé;salade-verte:80:Salade
+Préchauffez le four à 200 °C.
+Étalez le fromage frais sur le pain, ajoutez le jambon et la moitié de l’emmental, puis fermez les deux croques.
+Mouillez le dessus avec le lait, ajoutez le reste d’emmental et enfournez 10 à 12 minutes.
+Servez avec la salade.
+
+burger-boeuf|Burger de bœuf maison|25|2|rTBRG|bw
+7262:140:Pains à burger complets (2);6250:250:Bœuf haché 5 % cru;12726:30:Cheddar;20276:120:Tomate;20238:40:Oignon rouge;salade-verte:50:Salade;skyr-nature:50:Skyr nature;11013:8:Moutarde;11004:20:Cornichons;huile-de-colza:5:Huile de colza
+Formez deux steaks et faites-les cuire 4 à 5 minutes de chaque côté dans l’huile, jusqu’à ce qu’ils soient cuits à cœur. Posez le cheddar dessus en fin de cuisson.
+Mélangez le skyr, la moutarde et les cornichons hachés.
+Faites griller les pains, puis montez les burgers avec la sauce, la salade, le steak, la tomate et l’oignon.
+
+burger-poulet|Burger de poulet croustillant au four|35|2|oTYGW|bw
+7262:140:Pains à burger complets (2);36017:240:Filets de poulet crus;7500:35:Chapelure;22000:55:Œuf (1);20116:120:Chou blanc;carotte-crue:60:Carotte;skyr-nature:80:Skyr nature;2007:10:Jus de citron;11049:3:Paprika;huile-d-olive:10:Huile d’olive
+Préchauffez le four à 210 °C. Aplatissez le poulet, passez-le dans l’œuf battu, puis dans la chapelure mélangée au paprika.
+Arrosez d’huile et enfournez 18 à 20 minutes en le retournant à mi-cuisson, jusqu’à ce qu’il soit cuit à cœur.
+Mélangez le chou et la carotte râpés avec le skyr et le citron.
+Faites griller les pains et garnissez-les de poulet et de chou.
+
+pita-falafels|Pitas aux falafels maison|35|2|lTBGW|vw
+7180:160:Pains pita (2);20532:265:Pois chiches en boîte, égouttés;9580:30:Farine de pois chiches;oignon:60:Oignon;11014:15:Persil frais;11042:4:Cumin;huile-d-olive:15:Huile d’olive;skyr-nature:100:Skyr nature;2007:10:Jus de citron;concombre:100:Concombre;20276:100:Tomate
+Séchez bien les pois chiches. Mixez-les grossièrement avec la farine, l’oignon, le persil et le cumin, puis formez 10 petites boulettes aplaties.
+Dorez-les 4 minutes de chaque côté dans l’huile.
+Mélangez le skyr et le citron.
+Garnissez les pitas chaudes de falafels, de crudités et de sauce.
+
+panini-mozzarella|Sandwich chaud tomate, mozzarella et basilic|15|1|rTRWG|vw
+7170:100:Pain panini (1);19590:80:Mozzarella;20276:100:Tomate;11033:5:Basilic frais;huile-d-olive:5:Huile d’olive;20217:30:Roquette
+Garnissez le pain de mozzarella égouttée, de tomate en fines rondelles et de basilic.
+Badigeonnez l’extérieur d’huile et faites-le griller 3 minutes de chaque côté dans une poêle, en appuyant avec une casserole.
+Servez avec la roquette.
 `;
