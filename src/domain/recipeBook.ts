@@ -1,10 +1,10 @@
 /**
  * Catalogue de recettes. Première ligne : id|nom|minutes|parts|couleurs|drapeaux
- * (v = végétarien, m = petit-déjeuner, l = pratique le midi, s = collation, d = dessert, p = soupe, a = salade). Puis les ingrédients, pesés crus sauf mention contraire,
+ * (v = végétarien, m = petit-déjeuner, l = pratique le midi, s = collation, d = dessert, p = soupe, a = salade, f = poisson). Puis les ingrédients, pesés crus sauf mention contraire,
  * « identifiant:grammes:libellé » (un nombre est un code Ciqual), et enfin les étapes.
  */
 export const RECIPE_BOOK = `
-bol-saumon|Bol saumon, riz et avocat|25|2|rWOGK|l
+bol-saumon|Bol saumon, riz et avocat|25|2|rWOGK|lf
 9119:140:Riz basmati cru;26036:240:Pavé de saumon cru;avocat:140:Avocat;concombre:150:Concombre;11104:20:Sauce soja;15010:6:Graines de sésame
 Faites cuire le riz, puis laissez-le tiédir.
 Saisissez le saumon à la poêle, 3 à 4 minutes de chaque côté, sans matière grasse.
@@ -74,7 +74,7 @@ Mélangez les flocons et le cacao, puis versez le lait.
 Faites chauffer 5 minutes en remuant.
 Ajoutez la banane en rondelles et le beurre de cacahuète.
 
-oeufs-saumon|Œufs brouillés au saumon fumé|10|1|bYOBG|m
+oeufs-saumon|Œufs brouillés au saumon fumé|10|1|bYOBG|mf
 22000:110:Œufs (2);26037:50:Saumon fumé;pain-complet:60:Pain complet;beurre:5:Beurre;11003:3:Ciboulette fraîche
 Battez les œufs et poivrez-les. Ne salez pas, le saumon l’est déjà.
 Faites-les cuire dans le beurre à feu doux, en remuant sans arrêt.
@@ -152,19 +152,19 @@ Faites revenir l’oignon et les poivrons dans l’huile.
 Ajoutez les épices, puis les tomates, les haricots et le maïs.
 Laissez mijoter 20 minutes.
 
-cabillaud-poireaux|Cabillaud et fondue de poireaux|25|2|bWGGY|
+cabillaud-poireaux|Cabillaud et fondue de poireaux|25|2|bWGGY|f
 26043:300:Dos de cabillaud cru;20039:400:Poireaux;creme-legere-15:80:Crème légère 15 %;beurre:10:Beurre;4008:300:Pommes de terre épluchées
 Faites cuire les pommes de terre à l’eau.
 Faites fondre les poireaux émincés dans le beurre 15 minutes à couvert, puis ajoutez la crème.
 Posez le poisson sur les poireaux, couvrez et laissez cuire 8 minutes.
 
-saumon-brocoli|Saumon au four et brocoli|25|2|lOGGY|
+saumon-brocoli|Saumon au four et brocoli|25|2|lOGGY|f
 26036:260:Pavés de saumon crus;20057:400:Brocoli;9340:100:Quinoa cru;huile-d-olive:10:Huile d’olive;2007:15:Jus de citron
 Enfournez le saumon 12 à 15 minutes à 200 °C.
 Faites cuire le quinoa, et le brocoli 6 minutes à la vapeur.
 Assaisonnez d’huile et de citron.
 
-wok-crevettes|Nouilles sautées aux crevettes|20|2|yYOGR|
+wok-crevettes|Nouilles sautées aux crevettes|20|2|yYOGR|f
 9821:140:Nouilles aux œufs sèches;crevettes-cuites:200:Crevettes cuites décortiquées;carotte-crue:150:Carottes;20057:150:Brocoli;11104:30:Sauce soja;11000:4:Ail;huile-de-colza:15:Huile de colza
 Faites cuire les nouilles, puis égouttez-les.
 Faites sauter les carottes et le brocoli en petits morceaux 6 minutes dans l’huile, avec l’ail.
@@ -208,7 +208,7 @@ Tartinez la tortilla de fromage frais.
 Ajoutez la dinde, la salade et la tomate en tranches.
 Roulez serré et coupez en deux.
 
-salade-thon|Salade de pommes de terre et thon|30|2|bYPGW|la
+salade-thon|Salade de pommes de terre et thon|30|2|bYPGW|laf
 4008:400:Pommes de terre épluchées;thon-en-conserve-au-naturel:140:Thon au naturel, égoutté;20061:200:Haricots verts;22000:110:Œufs (2);20276:150:Tomates;vinaigrette:30:Vinaigrette
 Faites cuire les pommes de terre et les haricots verts à l’eau.
 Faites durcir les œufs 9 minutes.
@@ -238,13 +238,13 @@ Lancez la cuisson du riz, selon le temps indiqué sur le paquet.
 Dorez les escalopes dans l’huile, 4 à 5 minutes de chaque côté, puis réservez-les.
 Faites revenir l’oignon et les champignons 6 minutes, ajoutez la crème, puis remettez la dinde 2 minutes.
 
-truite-papillote|Truite en papillote et courgettes|35|2|bOGYW|
+truite-papillote|Truite en papillote et courgettes|35|2|bOGYW|f
 27021:260:Filets de truite saumonée crus;20020:400:Courgettes;4008:400:Pommes de terre épluchées;2007:20:Jus de citron;11014:5:Persil frais;huile-d-olive:15:Huile d’olive
 Préchauffez le four à 200 °C. Faites cuire les pommes de terre dans l’eau, 20 minutes.
 Déposez les courgettes en fines rondelles et le poisson sur du papier cuisson, avec le citron et l’huile, puis refermez.
 Enfournez 15 à 18 minutes et servez avec le persil.
 
-merlu-tomate|Merlu à la tomate et boulgour|25|2|rWRYG|
+merlu-tomate|Merlu à la tomate et boulgour|25|2|rWRYG|f
 26044:320:Dos de merlu cru;20169:400:Tomates concassées en boîte;9690:120:Boulgour cru;oignon:100:Oignon;11000:4:Ail;huile-d-olive:15:Huile d’olive
 Faites revenir l’oignon et l’ail dans l’huile, puis laissez mijoter les tomates 10 minutes.
 Pendant ce temps, faites cuire le boulgour.
@@ -292,7 +292,7 @@ Faites revenir l’oignon, les carottes et la courgette en dés 5 minutes dans l
 Ajoutez les tomates et 1 litre d’eau, puis laissez mijoter 15 minutes.
 Ajoutez les pâtes et les haricots, et poursuivez jusqu’à ce que les pâtes soient cuites.
 
-pates-thon|Salade de pâtes au thon|20|2|bYPRY|la
+pates-thon|Salade de pâtes au thon|20|2|bYPRY|laf
 9810:160:Pâtes sèches;thon-en-conserve-au-naturel:140:Thon au naturel, égoutté;tomates-cerises:200:Tomates cerises;mais-en-conserve:100:Maïs en boîte, égoutté;huile-d-olive:20:Huile d’olive;2007:15:Jus de citron
 Faites cuire les pâtes, puis rincez-les à l’eau froide.
 Mélangez avec le thon, les tomates coupées en deux et le maïs.
@@ -315,13 +315,13 @@ pain-complet:110:Pain complet;poulet-blanc-cuit:90:Blanc de poulet cuit;12069:30
 Étalez le fromage frais sur le pain.
 Ajoutez le poulet en tranches, la tomate et la salade, puis refermez.
 
-wrap-thon|Wraps thon et carottes râpées|10|1|rTPOG|l
+wrap-thon|Wraps thon et carottes râpées|10|1|rTPOG|lf
 tortilla-de-ble:120:Tortillas de blé (2);thon-en-conserve-au-naturel:100:Thon au naturel, égoutté;skyr-nature:50:Skyr nature;carotte-crue:80:Carotte;salade-verte:30:Salade;2007:5:Jus de citron
 Écrasez le thon avec le skyr et le citron, poivrez.
 Répartissez sur les tortillas avec la carotte râpée et la salade.
 Roulez en serrant et coupez en deux.
 
-lentilles-saumon|Salade de lentilles au saumon fumé|30|2|bBOGW|la
+lentilles-saumon|Salade de lentilles au saumon fumé|30|2|bBOGW|laf
 20585:160:Lentilles vertes sèches;26037:100:Saumon fumé;concombre:150:Concombre;skyr-nature:80:Skyr nature;11013:10:Moutarde;2007:15:Jus de citron;huile-d-olive:15:Huile d’olive
 Faites cuire les lentilles 20 à 25 minutes dans l’eau, puis rincez-les à l’eau froide.
 Mélangez le skyr, la moutarde, le citron et l’huile.
@@ -339,7 +339,7 @@ Faites dorer la courgette et le poivron en dés 10 minutes dans l’huile, avec 
 Ajoutez les pois chiches et réchauffez 3 minutes.
 Versez de l’eau bouillante sur la semoule, couvrez 5 minutes, puis mélangez. Bon chaud ou froid.
 
-tartine-sardines|Tartines de sardines à la tomate|5|1|bBPRG|l
+tartine-sardines|Tartines de sardines à la tomate|5|1|bBPRG|lf
 pain-complet:110:Pain complet;26034:95:Sardines en boîte, égouttées;20276:120:Tomate;salade-verte:30:Salade;2007:5:Jus de citron
 Écrasez les sardines avec le citron et poivrez.
 Étalez sur le pain grillé, ajoutez la tomate en tranches et servez avec la salade.
@@ -560,7 +560,7 @@ Faites revenir l’oignon, les carottes et le chou émincé 8 minutes dans l’h
 Ajoutez les pommes de terre en cubes et 1,2 litre d’eau, et laissez cuire 25 minutes.
 Ajoutez les haricots et réchauffez 5 minutes.
 
-soupe-crevettes-coco|Soupe de crevettes au lait de coco|25|2|rOWGW|p
+soupe-crevettes-coco|Soupe de crevettes au lait de coco|25|2|rOWGW|pf
 crevettes-cuites:200:Crevettes cuites décortiquées;18041:200:Lait de coco;9119:100:Riz basmati cru;champignons-de-paris:150:Champignons;carotte-crue:120:Carottes;11005:5:Curry en poudre;2007:15:Jus de citron
 Faites cuire le riz à part.
 Portez à frémissement le lait de coco, 50 cl d’eau et le curry, puis ajoutez les carottes en fines rondelles et les champignons. Laissez cuire 12 minutes.
@@ -603,7 +603,7 @@ Faites cuire le poulet à cœur dans la moitié de l’huile, 5 à 6 minutes de 
 Mélangez la mâche, le quinoa et les oranges en morceaux, avec leur jus et le reste d’huile.
 Ajoutez le poulet et les amandes concassées.
 
-salade-maquereau|Salade de haricots verts, maquereau et œufs|30|2|bGYWB|al
+salade-maquereau|Salade de haricots verts, maquereau et œufs|30|2|bGYWB|alf
 20061:350:Haricots verts;4008:300:Pommes de terre épluchées;26123:120:Maquereau au naturel en boîte, égoutté;22000:110:Œufs (2);20238:40:Oignon rouge;vinaigrette:30:Vinaigrette
 Faites cuire les pommes de terre 20 minutes dans l’eau, et ajoutez les haricots pour les 10 dernières.
 Faites cuire les œufs 10 minutes à part, puis écalez-les.
@@ -627,7 +627,7 @@ Râpez les carottes et coupez l’orange en petits morceaux.
 Mélangez avec les raisins, l’huile et le citron.
 Laissez 15 minutes au réfrigérateur avant de servir.
 
-salade-crevettes|Salade de crevettes, avocat et pamplemousse|15|2|lOGRW|a
+salade-crevettes|Salade de crevettes, avocat et pamplemousse|15|2|lOGRW|af
 crevettes-cuites:240:Crevettes cuites décortiquées;avocat:140:Avocat;13180:300:Pamplemousse rose;salade-verte:80:Salade;huile-d-olive:10:Huile d’olive;pain-complet:80:Pain complet
 Pelez le pamplemousse et détachez les quartiers, en gardant le jus.
 Coupez l’avocat en lamelles et disposez le tout sur la salade, avec les crevettes.
@@ -723,4 +723,87 @@ Préchauffez le four à 220 °C.
 Faites revenir la courgette et le poivron en fines lamelles 5 minutes dans l’huile.
 Étalez la pâte, puis le coulis, les légumes et la mozzarella en morceaux.
 Enfournez 12 à 15 minutes et ajoutez la roquette à la sortie du four.
+
+saumon-laque|Saumon laqué soja et miel, riz et épinards|25|2|lOWGB|f
+26036:240:Pavés de saumon crus;9119:110:Riz basmati cru;20083:400:Épinards surgelés;11104:20:Sauce soja;miel:15:Miel;2007:10:Jus de citron;11006:2:Gingembre en poudre
+Faites cuire le riz, et faites réchauffer les épinards à la poêle.
+Mélangez la sauce soja, le miel, le citron et le gingembre.
+Faites cuire le saumon 4 minutes de chaque côté dans une poêle antiadhésive, puis versez la sauce et laissez-la épaissir 1 minute.
+Servez le saumon sur le riz, avec les épinards.
+
+cabillaud-croute|Cabillaud en croûte d’herbes|35|2|yWGYB|f
+26043:320:Dos de cabillaud crus;4008:450:Pommes de terre épluchées;20061:250:Haricots verts;7500:30:Chapelure;11014:10:Persil frais;11000:4:Ail;huile-d-olive:20:Huile d’olive
+Préchauffez le four à 200 °C. Faites cuire les pommes de terre 20 minutes dans l’eau, et ajoutez les haricots pour les 10 dernières.
+Mélangez la chapelure, le persil haché, l’ail écrasé et les trois quarts de l’huile.
+Étalez sur le poisson et enfournez 12 à 15 minutes, jusqu’à ce que la chair se détache facilement.
+Servez avec les légumes et le reste d’huile.
+
+parmentier-poisson|Parmentier de poisson aux poireaux|50|4|bWGYW|f
+26134:500:Filets de lieu noir crus;4008:800:Pommes de terre épluchées;20039:500:Poireaux;lait-demi-ecreme:150:Lait demi-écrémé;creme-legere-15:100:Crème légère 15 %;gruyere-rape:40:Emmental râpé;huile-d-olive:15:Huile d’olive
+Préchauffez le four à 200 °C. Faites cuire les pommes de terre 20 minutes dans l’eau, puis écrasez-les avec le lait.
+Faites fondre les poireaux émincés 12 minutes dans l’huile, puis ajoutez la crème.
+Retirez les arêtes du poisson, coupez-le en morceaux et mélangez-le aux poireaux dans un plat.
+Couvrez de purée et d’emmental, puis enfournez 25 minutes.
+
+curry-poisson|Curry de poisson au lait de coco|25|3|oYWRG|f
+26134:400:Filets de lieu noir crus;18041:200:Lait de coco;20169:300:Tomates concassées en boîte;20041:150:Poivron;oignon:120:Oignon;9119:160:Riz basmati cru;11005:8:Curry en poudre;huile-de-colza:10:Huile de colza
+Faites cuire le riz.
+Faites revenir l’oignon et le poivron 6 minutes dans l’huile, avec le curry.
+Ajoutez les tomates et le lait de coco, et laissez mijoter 8 minutes.
+Ajoutez le poisson en gros morceaux et laissez cuire 6 minutes à feu doux, sans trop remuer.
+
+moules-fenouil|Moules à la tomate et au fenouil|25|2|bKROG|f
+10014:300:Chair de moules (4 fois ce poids avec les coquilles);20028:250:Fenouil;20169:300:Tomates concassées en boîte;oignon:100:Oignon;11000:6:Ail;huile-d-olive:15:Huile d’olive;pain-complet:140:Pain complet
+Rincez les moules et jetez celles qui sont cassées ou qui restent ouvertes quand on les tapote.
+Faites revenir l’oignon, l’ail et le fenouil émincés 8 minutes dans l’huile, puis ajoutez les tomates.
+Ajoutez les moules, couvrez et laissez cuire 5 à 6 minutes à feu vif. Jetez celles qui ne se sont pas ouvertes.
+Servez avec le pain.
+
+calamars-tomate|Calamars mijotés à la tomate|50|3|rWRYG|f
+10001:500:Calamars nettoyés crus;20169:400:Tomates concassées en boîte;20041:200:Poivron;oignon:120:Oignon;11000:6:Ail;9119:170:Riz basmati cru;huile-d-olive:20:Huile d’olive;11049:3:Paprika
+Faites revenir l’oignon, l’ail et le poivron 6 minutes dans l’huile.
+Ajoutez les calamars en anneaux 3 minutes, puis les tomates et le paprika.
+Laissez mijoter 35 minutes à couvert, jusqu’à ce que les calamars soient tendres.
+Servez avec le riz.
+
+sardines-four|Sardines au four, tomates et semoule|25|2|bBRYG|f
+26065:240:Filets de sardines crus;tomates-cerises:300:Tomates cerises;9610:120:Semoule crue;2007:20:Jus de citron;huile-d-olive:10:Huile d’olive;11014:8:Persil frais;11042:2:Cumin
+Préchauffez le four à 200 °C.
+Disposez les tomates coupées en deux et les sardines dans un plat, avec l’huile et le cumin, puis enfournez 12 minutes.
+Versez 15 cl d’eau bouillante sur la semoule, couvrez 5 minutes et égrainez.
+Servez avec le citron et le persil.
+
+dorade-fenouil|Dorade au four, fenouil et pommes de terre|45|2|lWGYO|f
+26088:260:Filets de dorade crus;4008:450:Pommes de terre épluchées;20028:300:Fenouil;2007:20:Jus de citron;huile-d-olive:15:Huile d’olive;11093:5:Aneth frais
+Préchauffez le four à 200 °C.
+Coupez les pommes de terre et le fenouil en fines tranches, mélangez-les avec l’huile et enfournez 30 minutes.
+Posez la dorade dessus, arrosez de citron et poursuivez 10 minutes.
+Parsemez d’aneth.
+
+saint-jacques|Saint-Jacques et écrasé de petits pois|25|2|bWGGY|f
+10045:280:Noix de Saint-Jacques crues;20084:400:Petits pois surgelés;4008:300:Pommes de terre épluchées;creme-legere-15:50:Crème légère 15 %;beurre:15:Beurre;11027:5:Menthe fraîche
+Faites cuire les pommes de terre en petits cubes 12 minutes dans l’eau, et ajoutez les petits pois pour les 5 dernières.
+Égouttez, puis écrasez avec la crème et la menthe.
+Séchez les noix et saisissez-les 1 à 2 minutes de chaque côté dans le beurre bien chaud.
+
+tacos-poisson|Tacos de poisson au chou rouge|20|2|rTWPG|f
+26129:280:Filets de lieu jaune crus;7815:160:Tortillas de blé (4 petites);20014:200:Chou rouge;avocat:80:Avocat;skyr-nature:100:Skyr nature;2007:20:Jus de citron;11049:3:Paprika;huile-d-olive:10:Huile d’olive
+Émincez finement le chou et mélangez-le avec la moitié du citron.
+Enrobez le poisson de paprika et faites-le cuire 3 minutes de chaque côté dans l’huile.
+Mélangez le skyr et le reste du citron. Réchauffez les tortillas à la poêle.
+Garnissez de chou, de poisson émietté, d’avocat et de sauce.
+
+pates-saumon|Pâtes au saumon et aux courgettes|20|2|oYOGW|f
+9810:140:Pâtes sèches;26036:180:Pavés de saumon crus;20020:350:Courgettes;12069:80:Fromage frais à tartiner allégé;2007:15:Jus de citron;huile-d-olive:5:Huile d’olive;11093:5:Aneth frais
+Faites cuire les pâtes et gardez un verre d’eau de cuisson.
+Faites revenir les courgettes en petits dés 8 minutes dans l’huile, puis ajoutez le saumon en cubes 4 minutes.
+Ajoutez le fromage frais, le citron et un peu d’eau de cuisson.
+Mélangez avec les pâtes et l’aneth.
+
+thon-sesame|Thon au sésame, brocoli et riz|20|2|yRWGB|f
+26064:260:Steaks de thon crus;15010:15:Graines de sésame;9119:120:Riz basmati cru;20057:350:Brocoli;11104:15:Sauce soja;2007:15:Jus de citron;huile-de-colza:15:Huile de colza
+Faites cuire le riz, et le brocoli 8 minutes à la vapeur.
+Enrobez le thon de sésame et faites-le cuire 3 minutes de chaque côté dans l’huile, ou plus longtemps si vous l’aimez bien cuit.
+Mélangez la sauce soja et le citron.
+Servez le thon tranché sur le riz, avec le brocoli et la sauce.
 `;
