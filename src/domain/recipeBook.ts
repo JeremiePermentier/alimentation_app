@@ -1,6 +1,6 @@
 /**
  * Catalogue de recettes. Première ligne : id|nom|minutes|parts|couleurs|drapeaux
- * (v = végétarien, m = petit-déjeuner, l = pratique le midi, s = collation, d = dessert, p = soupe, a = salade, f = poisson). Puis les ingrédients, pesés crus sauf mention contraire,
+ * (v = végétarien, m = petit-déjeuner, l = pratique le midi, s = collation, d = dessert, p = soupe, a = salade, f = poisson, b = viande). Puis les ingrédients, pesés crus sauf mention contraire,
  * « identifiant:grammes:libellé » (un nombre est un code Ciqual), et enfin les étapes.
  */
 export const RECIPE_BOOK = `
@@ -80,7 +80,7 @@ Battez les œufs et poivrez-les. Ne salez pas, le saumon l’est déjà.
 Faites-les cuire dans le beurre à feu doux, en remuant sans arrêt.
 Servez sur le pain grillé, avec le saumon et la ciboulette.
 
-tartine-jambon|Tartines jambon et fromage frais|5|1|yBPWR|m
+tartine-jambon|Tartines jambon et fromage frais|5|1|yBPWR|mb
 pain-complet:70:Pain complet;12069:30:Fromage frais à tartiner allégé;28900:60:Jambon cuit supérieur;tomates-cerises:80:Tomates cerises
 Faites griller le pain et étalez le fromage frais.
 Ajoutez le jambon et les tomates cerises coupées en deux.
@@ -120,27 +120,27 @@ Mixez les bananes, les œufs, les flocons, le skyr et la levure, puis ajoutez le
 Répartissez dans 6 moules et enfournez 20 à 25 minutes. Une part correspond à un muffin.
 Gardez-les 2 à 3 jours au réfrigérateur, ou congelez-les.
 
-poulet-legumes|Poulet rôti aux légumes|45|4|oBGRY|
+poulet-legumes|Poulet rôti aux légumes|45|4|oBGRY|b
 36017:560:Filets de poulet crus;20020:400:Courgettes;20041:300:Poivrons;4008:600:Pommes de terre épluchées;huile-d-olive:30:Huile d’olive;11000:8:Ail
 Préchauffez le four à 200 °C.
 Coupez les légumes en morceaux, mélangez-les avec l’huile et l’ail, et enfournez 15 minutes.
 Ajoutez le poulet et poursuivez 25 minutes, jusqu’à ce qu’il soit cuit à cœur.
 
-curry-poulet|Curry de poulet au lait de coco|30|4|yYBWG|
+curry-poulet|Curry de poulet au lait de coco|30|4|yYBWG|b
 36017:500:Filets de poulet crus;18041:300:Lait de coco;9119:240:Riz basmati cru;oignon:150:Oignon;20041:200:Poivron;11005:10:Curry en poudre;huile-de-colza:10:Huile de colza
 Faites cuire le riz.
 Faites dorer l’oignon et le poulet en dés dans l’huile.
 Ajoutez le poivron, le curry et le lait de coco, puis laissez mijoter 15 minutes.
 Vérifiez que le poulet est cuit à cœur et servez avec le riz.
 
-pates-bolognaise|Pâtes à la bolognaise|35|4|rYRRG|
+pates-bolognaise|Pâtes à la bolognaise|35|4|rYRRG|b
 9810:320:Pâtes sèches;6250:400:Bœuf haché 5 % cru;sauce-tomate:400:Coulis de tomate;oignon:120:Oignon;carotte-crue:120:Carottes;huile-d-olive:15:Huile d’olive;parmesan:30:Parmesan
 Faites revenir l’oignon et les carottes en petits dés dans l’huile.
 Ajoutez le bœuf et faites-le bien cuire en l’émiettant.
 Versez le coulis et laissez mijoter 20 minutes.
 Servez sur les pâtes cuites, avec le parmesan.
 
-chili|Chili con carne|40|4|rRRBG|
+chili|Chili con carne|40|4|rRRBG|b
 6250:400:Bœuf haché 5 % cru;20524:400:Haricots rouges en boîte, égouttés;20169:400:Tomates concassées en boîte;20041:200:Poivron;oignon:150:Oignon;11042:4:Cumin;11049:4:Paprika;huile-de-colza:10:Huile de colza
 Faites revenir l’oignon, le poivron et le bœuf dans l’huile.
 Ajoutez les épices, les tomates et les haricots rincés.
@@ -177,7 +177,7 @@ Faites dorer le tofu en dés dans l’huile, puis réservez-le.
 Faites sauter les légumes 6 minutes, puis remettez le tofu avec la sauce soja.
 Parsemez de sésame et servez avec le riz.
 
-taboule|Taboulé aux herbes et poulet|20|4|lWGRG|la
+taboule|Taboulé aux herbes et poulet|20|4|lWGRG|lab
 9610:240:Semoule crue;36017:320:Filets de poulet crus;20276:300:Tomates;concombre:250:Concombre;11014:30:Persil frais;11027:15:Menthe fraîche;2007:60:Jus de citron;huile-d-olive:35:Huile d’olive
 Versez le même volume d’eau bouillante sur la semoule, couvrez 5 minutes, puis égrainez.
 Faites cuire le poulet à la poêle, à cœur, et coupez-le en dés.
@@ -202,7 +202,7 @@ Faites revenir l’oignon et les courgettes en rondelles 10 minutes dans l’hui
 Versez dans un plat avec les œufs battus et la crème.
 Couvrez de fromage et enfournez 25 minutes.
 
-wrap-dinde|Wrap dinde et crudités|10|1|oTGRW|l
+wrap-dinde|Wrap dinde et crudités|10|1|oTGRW|lb
 tortilla-de-ble:60:Tortilla de blé;blanc-de-dinde-en-tranches:80:Blanc de dinde;salade-verte:30:Salade;20276:80:Tomate;fromage-de-chevre-frais:30:Fromage de chèvre frais
 Tartinez la tortilla de fromage frais.
 Ajoutez la dinde, la salade et la tomate en tranches.
@@ -220,19 +220,19 @@ Faites cuire les pâtes et gardez un peu d’eau de cuisson.
 Faites tomber les épinards 3 minutes dans l’huile avec l’ail.
 Mélangez avec la ricotta, les pâtes et un filet d’eau de cuisson.
 
-filet-mignon|Filet mignon à la moutarde et haricots verts|35|2|yBGYW|
+filet-mignon|Filet mignon à la moutarde et haricots verts|35|2|yBGYW|b
 28204:280:Filet mignon de porc cru;20061:350:Haricots verts;4008:400:Pommes de terre épluchées;creme-legere-15:80:Crème légère 15 %;11013:20:Moutarde;huile-d-olive:10:Huile d’olive
 Faites cuire les pommes de terre et les haricots à la vapeur, 15 à 20 minutes.
 Coupez le filet en tranches épaisses et dorez-les dans l’huile, 4 à 5 minutes de chaque côté, jusqu’à ce qu’elles soient cuites à cœur.
 Baissez le feu, ajoutez la crème et la moutarde, et laissez épaissir 2 minutes.
 
-hache-patate-douce|Bœuf haché et purée de patate douce|30|2|oOBGR|
+hache-patate-douce|Bœuf haché et purée de patate douce|30|2|oOBGR|b
 6250:250:Bœuf haché 5 % cru;4101:450:Patates douces épluchées;20057:300:Brocoli;lait-demi-ecreme:60:Lait demi-écrémé;huile-d-olive:10:Huile d’olive
 Faites cuire les patates douces en cubes dans l’eau, 15 minutes. Ajoutez le brocoli dans un panier vapeur au-dessus.
 Écrasez les patates douces avec le lait, salez et poivrez.
 Formez deux steaks et faites-les cuire à cœur dans l’huile, à la poêle.
 
-dinde-champignons|Escalopes de dinde aux champignons|25|2|lWBGY|
+dinde-champignons|Escalopes de dinde aux champignons|25|2|lWBGY|b
 36304:280:Escalopes de dinde crues;champignons-de-paris:300:Champignons;creme-legere-15:100:Crème légère 15 %;oignon:80:Oignon;9102:120:Riz complet cru;huile-d-olive:10:Huile d’olive
 Lancez la cuisson du riz, selon le temps indiqué sur le paquet.
 Dorez les escalopes dans l’huile, 4 à 5 minutes de chaque côté, puis réservez-les.
@@ -250,13 +250,13 @@ Faites revenir l’oignon et l’ail dans l’huile, puis laissez mijoter les to
 Pendant ce temps, faites cuire le boulgour.
 Posez le poisson dans la sauce, couvrez et laissez cuire 8 minutes à feu doux.
 
-fajitas-poulet|Fajitas de poulet aux poivrons|25|2|yRGTB|
+fajitas-poulet|Fajitas de poulet aux poivrons|25|2|yRGTB|b
 36017:280:Filets de poulet crus;20041:300:Poivrons;oignon:120:Oignon;tortilla-de-ble:160:Tortillas de blé (4);skyr-nature:80:Skyr nature;11049:4:Paprika;11042:2:Cumin;huile-d-olive:10:Huile d’olive
 Coupez le poulet, les poivrons et l’oignon en lanières, puis mélangez avec les épices.
 Saisissez le tout dans l’huile à feu vif, 10 minutes, jusqu’à ce que le poulet soit cuit à cœur.
 Garnissez les tortillas chaudes et ajoutez le skyr en guise de sauce.
 
-aubergines-farcies|Aubergines farcies au bœuf|50|2|lPRBY|
+aubergines-farcies|Aubergines farcies au bœuf|50|2|lPRBY|b
 20053:600:Aubergines;6250:250:Bœuf haché 5 % cru;20169:300:Tomates concassées en boîte;oignon:100:Oignon;parmesan:30:Parmesan;huile-d-olive:15:Huile d’olive
 Coupez les aubergines en deux, huilez-les et enfournez 25 minutes à 200 °C.
 Faites revenir l’oignon et le bœuf, puis ajoutez les tomates et la chair des aubergines. Laissez réduire 10 minutes.
@@ -298,7 +298,7 @@ Faites cuire les pâtes, puis rincez-les à l’eau froide.
 Mélangez avec le thon, les tomates coupées en deux et le maïs.
 Assaisonnez avec l’huile et le citron. Se garde jusqu’au lendemain au réfrigérateur.
 
-bol-poulet-quinoa|Bol poulet, quinoa et avocat|25|2|lWGOB|l
+bol-poulet-quinoa|Bol poulet, quinoa et avocat|25|2|lWGOB|lb
 9340:130:Quinoa cru;36017:260:Filets de poulet crus;avocat:100:Avocat;carotte-crue:150:Carottes;concombre:150:Concombre;11104:20:Sauce soja;huile-d-olive:10:Huile d’olive
 Faites cuire le quinoa, puis laissez-le tiédir.
 Coupez le poulet en lanières et faites-le cuire à cœur dans l’huile, 8 à 10 minutes. Ajoutez la sauce soja.
@@ -310,7 +310,7 @@ Faites cuire le riz et refroidissez-le vite sous l’eau froide.
 Faites cuire les œufs 10 minutes et les haricots 8 minutes à l’eau bouillante.
 Mélangez le tout avec les tomates et la vinaigrette. Gardez au réfrigérateur et mangez dans la journée.
 
-sandwich-poulet|Sandwich poulet et crudités|10|1|oBWRG|l
+sandwich-poulet|Sandwich poulet et crudités|10|1|oBWRG|lb
 pain-complet:110:Pain complet;poulet-blanc-cuit:90:Blanc de poulet cuit;12069:30:Fromage frais à tartiner allégé;20276:80:Tomate;salade-verte:30:Salade
 Étalez le fromage frais sur le pain.
 Ajoutez le poulet en tranches, la tomate et la salade, puis refermez.
@@ -344,13 +344,13 @@ pain-complet:110:Pain complet;26034:95:Sardines en boîte, égouttées;20276:120
 Écrasez les sardines avec le citron et poivrez.
 Étalez sur le pain grillé, ajoutez la tomate en tranches et servez avec la salade.
 
-riz-saute|Riz sauté au jambon et petits pois|20|2|lWGRY|l
+riz-saute|Riz sauté au jambon et petits pois|20|2|lWGRY|lb
 9119:150:Riz basmati cru;22000:110:Œufs (2);20084:150:Petits pois surgelés;28900:100:Jambon cuit supérieur;carotte-crue:100:Carotte;11104:15:Sauce soja;huile-de-colza:10:Huile de colza
 Faites cuire le riz.
 Faites revenir la carotte en petits dés et les petits pois 6 minutes dans l’huile.
 Ajoutez les œufs battus et remuez, puis le riz, le jambon en dés et la sauce soja.
 
-salade-cesar|Salade César légère|20|2|yGBWG|la
+salade-cesar|Salade César légère|20|2|yGBWG|lab
 36017:280:Filets de poulet crus;20270:150:Salade;pain-complet:100:Pain complet;parmesan:30:Parmesan;skyr-nature:100:Skyr nature;11013:10:Moutarde;2007:10:Jus de citron;huile-d-olive:20:Huile d’olive
 Coupez le pain en dés et dorez-le avec la moitié de l’huile.
 Faites cuire le poulet à cœur dans le reste d’huile, 5 à 6 minutes de chaque côté, puis tranchez-le.
@@ -405,7 +405,7 @@ fromage-blanc-3:150:Fromage blanc 3 %;13037:100:Poire;15005:10:Noix;11025:1:Cann
 Coupez la poire en dés.
 Mélangez-la au fromage blanc, puis ajoutez les noix concassées et la cannelle.
 
-roules-dinde|Roulés de dinde au fromage frais|5|1|rRWGG|s
+roules-dinde|Roulés de dinde au fromage frais|5|1|rRWGG|sb
 blanc-de-dinde-en-tranches:80:Blanc de dinde;12069:35:Fromage frais à tartiner allégé;concombre:80:Concombre
 Étalez le fromage frais sur les tranches de dinde.
 Posez un bâtonnet de concombre sur chacune et roulez.
@@ -536,7 +536,7 @@ Faites revenir l’oignon et les champignons 8 minutes dans le beurre.
 Ajoutez les pommes de terre en petits cubes et 70 cl d’eau, puis laissez cuire 15 minutes.
 Mixez avec la crème et servez avec le persil.
 
-soupe-poulet-nouilles|Soupe de poulet aux nouilles|25|2|yYOWG|p
+soupe-poulet-nouilles|Soupe de poulet aux nouilles|25|2|yYOWG|pb
 36017:240:Filets de poulet crus;9863:110:Nouilles aux œufs sèches;carotte-crue:150:Carottes;champignons-de-paris:120:Champignons;20039:100:Poireau;11104:25:Sauce soja;11006:2:Gingembre en poudre
 Portez 1 litre d’eau à ébullition avec les carottes, le poireau, la sauce soja et le gingembre.
 Ajoutez le poulet en fines lanières et les champignons, et laissez cuire 10 minutes, jusqu’à ce que le poulet soit cuit à cœur.
@@ -596,7 +596,7 @@ Coupez les tomates et la mozzarella en tranches, puis alternez-les dans un plat.
 Arrosez d’huile et de vinaigre, puis parsemez de basilic.
 Servez avec le pain.
 
-salade-poulet-orange|Salade de poulet à l’orange et quinoa|25|2|oWOGB|al
+salade-poulet-orange|Salade de poulet à l’orange et quinoa|25|2|oWOGB|alb
 36017:260:Filets de poulet crus;9340:100:Quinoa cru;orange:300:Oranges;20099:100:Mâche;15000:20:Amandes;huile-d-olive:15:Huile d’olive
 Faites cuire le quinoa, puis laissez-le refroidir.
 Faites cuire le poulet à cœur dans la moitié de l’huile, 5 à 6 minutes de chaque côté, puis tranchez-le.
@@ -633,14 +633,14 @@ Pelez le pamplemousse et détachez les quartiers, en gardant le jus.
 Coupez l’avocat en lamelles et disposez le tout sur la salade, avec les crevettes.
 Arrosez du jus et de l’huile, et servez avec le pain.
 
-salade-boeuf|Salade de bœuf aux herbes et riz|25|2|rBWGO|a
+salade-boeuf|Salade de bœuf aux herbes et riz|25|2|rBWGO|ab
 6201:240:Steaks de bœuf crus;9119:110:Riz basmati cru;concombre:200:Concombre;carotte-crue:150:Carottes;11027:10:Menthe fraîche;11104:15:Sauce soja;2007:30:Jus de citron
 Faites cuire le riz.
 Saisissez les steaks à la poêle selon la cuisson que vous aimez, laissez-les reposer 5 minutes, puis tranchez-les finement.
 Mélangez le concombre et les carottes en lamelles avec la sauce soja, le citron et la menthe.
 Servez le bœuf et les légumes sur le riz.
 
-celeri-remoulade|Céleri rémoulade léger au jambon|15|2|yWWRG|al
+celeri-remoulade|Céleri rémoulade léger au jambon|15|2|yWWRG|alb
 20055:450:Céleri-rave;28900:160:Jambon cuit supérieur;pomme:120:Pomme;skyr-nature:130:Skyr nature;11013:20:Moutarde;2007:20:Jus de citron;huile-de-colza:10:Huile de colza
 Râpez le céleri et arrosez-le aussitôt de citron.
 Mélangez le skyr, la moutarde et l’huile, puis enrobez le céleri.
@@ -806,4 +806,89 @@ Faites cuire le riz, et le brocoli 8 minutes à la vapeur.
 Enrobez le thon de sésame et faites-le cuire 3 minutes de chaque côté dans l’huile, ou plus longtemps si vous l’aimez bien cuit.
 Mélangez la sauce soja et le citron.
 Servez le thon tranché sur le riz, avec le brocoli et la sauce.
+
+boeuf-carottes|Bœuf braisé aux carottes|180|4|oBOYO|b
+6270:600:Paleron de bœuf cru;carotte-crue:800:Carottes;4008:600:Pommes de terre épluchées;oignon:200:Oignons;20068:40:Concentré de tomate;9435:15:Farine de blé;huile-d-olive:20:Huile d’olive;11038:2:Thym séché
+Coupez la viande en morceaux et dorez-la 8 minutes dans l’huile, puis ajoutez les oignons émincés.
+Saupoudrez de farine, remuez, puis ajoutez le concentré de tomate, le thym et de l’eau à hauteur.
+Laissez mijoter 1 h 30 à feu doux et à couvert.
+Ajoutez les carottes en rondelles et les pommes de terre en morceaux, et poursuivez 45 minutes à 1 heure, jusqu’à ce que la viande soit fondante.
+
+blanquette-veau|Blanquette de veau légère|120|4|yWOBW|b
+6560:600:Épaule de veau crue;carotte-crue:400:Carottes;champignons-de-paris:300:Champignons;20039:200:Poireau;creme-legere-15:120:Crème légère 15 %;9435:25:Farine de blé;2007:15:Jus de citron;9119:200:Riz basmati cru
+Couvrez la viande en morceaux d’eau froide, portez à ébullition et retirez l’écume.
+Ajoutez les carottes et le poireau en rondelles, et laissez mijoter 1 h 15 à couvert. Ajoutez les champignons pour les 15 dernières minutes.
+Faites cuire le riz. Prélevez 40 cl de bouillon.
+Délayez la farine dans la crème, versez dans le bouillon et faites épaissir 3 minutes en remuant.
+Ajoutez le citron, puis mélangez à la viande et aux légumes.
+
+tajine-agneau|Tajine d’agneau aux pruneaux|120|4|rBKYO|b
+21505:560:Épaule d’agneau maigre crue;13042:120:Pruneaux secs;carotte-crue:400:Carottes;oignon:200:Oignons;9610:200:Semoule crue;15000:20:Amandes;huile-d-olive:15:Huile d’olive;11025:3:Cannelle;11006:3:Gingembre en poudre
+Dorez l’agneau en morceaux 8 minutes dans l’huile, puis ajoutez les oignons et les épices.
+Ajoutez les carottes et 50 cl d’eau, et laissez mijoter 1 h 15 à couvert.
+Ajoutez les pruneaux et poursuivez 20 minutes.
+Versez 25 cl d’eau bouillante sur la semoule, couvrez 5 minutes et égrainez. Servez avec les amandes concassées.
+
+boeuf-brocoli|Bœuf sauté au brocoli|20|2|lBGWO|b
+6206:260:Rumsteck cru;20057:400:Brocoli;carotte-crue:120:Carotte;9119:120:Riz basmati cru;11104:25:Sauce soja;miel:8:Miel;11000:4:Ail;huile-de-colza:15:Huile de colza
+Faites cuire le riz. Coupez le bœuf en fines lanières.
+Saisissez-le 2 minutes à feu vif dans la moitié de l’huile, puis réservez-le.
+Faites sauter le brocoli et la carotte 8 minutes dans le reste d’huile, avec l’ail et un fond d’eau.
+Remettez le bœuf avec la sauce soja et le miel, et mélangez 1 minute.
+
+poulet-basquaise|Poulet basquaise|55|4|rRYGW|b
+36019:600:Hauts de cuisse de poulet crus, sans peau ni os;20041:500:Poivrons;20169:400:Tomates concassées en boîte;oignon:200:Oignons;9119:240:Riz basmati cru;huile-d-olive:20:Huile d’olive;11000:6:Ail;11049:4:Paprika
+Dorez le poulet 6 minutes dans l’huile, puis réservez-le.
+Faites revenir les oignons, les poivrons et l’ail 10 minutes, puis ajoutez les tomates et le paprika.
+Remettez le poulet, couvrez et laissez mijoter 30 minutes, jusqu’à ce qu’il soit cuit à cœur.
+Servez avec le riz.
+
+poulet-choufleur|Poulet au paprika et chou-fleur rôti|45|2|oOWYG|b
+36019:300:Hauts de cuisse de poulet crus, sans peau ni os;20016:500:Chou-fleur;4008:350:Pommes de terre épluchées;huile-d-olive:20:Huile d’olive;11049:4:Paprika;skyr-nature:80:Skyr nature;2007:10:Jus de citron
+Préchauffez le four à 200 °C.
+Mélangez le poulet, le chou-fleur en bouquets et les pommes de terre en petits cubes avec l’huile et le paprika.
+Étalez sur une plaque et enfournez 35 minutes, en remuant à mi-cuisson, jusqu’à ce que le poulet soit cuit à cœur.
+Servez avec le skyr mélangé au citron.
+
+steak-frites|Steak et frites au four|45|2|yBYGY|b
+6206:280:Steaks de rumsteck crus;4008:600:Pommes de terre épluchées;salade-verte:120:Salade;vinaigrette:20:Vinaigrette;huile-de-colza:20:Huile de colza
+Préchauffez le four à 210 °C. Coupez les pommes de terre en bâtonnets, rincez-les et séchez-les bien.
+Mélangez-les avec les trois quarts de l’huile et enfournez 30 à 35 minutes, en les retournant à mi-cuisson.
+Faites cuire les steaks dans le reste d’huile, 2 à 4 minutes de chaque côté selon votre goût.
+Servez avec la salade assaisonnée.
+
+porc-ananas|Sauté de porc à l’ananas|25|3|yYBRW|b
+28204:400:Filet mignon de porc cru;13002:300:Ananas;20041:200:Poivron;oignon:120:Oignon;9119:180:Riz basmati cru;11104:25:Sauce soja;11006:3:Gingembre en poudre;huile-de-colza:15:Huile de colza
+Faites cuire le riz.
+Dorez le porc en cubes 6 minutes dans l’huile, puis réservez-le.
+Faites sauter l’oignon et le poivron 6 minutes, puis ajoutez l’ananas en morceaux et le gingembre.
+Remettez le porc avec la sauce soja et 5 cl d’eau, et laissez cuire 5 minutes, jusqu’à ce qu’il soit cuit à cœur.
+
+escalope-milanaise|Escalopes de veau panées et tagliatelles|30|2|bYRTG|b
+6521:260:Escalopes de veau crues;22000:55:Œuf (1);7500:40:Chapelure;9810:130:Tagliatelles sèches;sauce-tomate:200:Coulis de tomate;huile-d-olive:20:Huile d’olive;salade-verte:80:Salade
+Aplatissez les escalopes, passez-les dans l’œuf battu puis dans la chapelure.
+Faites cuire les pâtes et réchauffez le coulis.
+Dorez les escalopes 3 à 4 minutes de chaque côté dans l’huile.
+Servez avec les pâtes à la tomate et la salade.
+
+boulettes-boeuf|Boulettes de bœuf à la tomate et semoule|35|3|rBRYG|b
+6250:400:Bœuf haché 5 % cru;22000:55:Œuf (1);7500:30:Chapelure;20169:400:Tomates concassées en boîte;20020:300:Courgettes;oignon:120:Oignon;9610:150:Semoule crue;huile-d-olive:15:Huile d’olive;11042:4:Cumin
+Mélangez le bœuf, l’œuf, la chapelure et le cumin, puis formez une quinzaine de boulettes.
+Dorez-les 6 minutes dans l’huile et réservez-les.
+Faites revenir l’oignon et les courgettes 6 minutes, puis ajoutez les tomates et les boulettes. Laissez mijoter 12 minutes, jusqu’à ce qu’elles soient cuites à cœur.
+Versez 20 cl d’eau bouillante sur la semoule, couvrez 5 minutes et égrainez.
+
+lapin-moutarde|Lapin à la moutarde|65|4|yBYOW|b
+34001:560:Lapin cru, désossé;11013:50:Moutarde;creme-legere-15:120:Crème légère 15 %;4008:800:Pommes de terre épluchées;carotte-crue:400:Carottes;oignon:120:Oignon;huile-d-olive:10:Huile d’olive;11038:2:Thym séché
+Badigeonnez le lapin de moutarde et dorez-le 8 minutes dans l’huile, avec l’oignon.
+Ajoutez les carottes, le thym et 30 cl d’eau, et laissez mijoter 45 minutes à couvert.
+Faites cuire les pommes de terre 20 minutes à part.
+Ajoutez la crème au lapin et réchauffez 3 minutes sans faire bouillir.
+
+hachis-parmentier|Hachis parmentier|50|4|bBYOY|b
+6250:500:Bœuf haché 5 % cru;4008:900:Pommes de terre épluchées;carotte-crue:200:Carottes;oignon:150:Oignon;sauce-tomate:150:Coulis de tomate;lait-demi-ecreme:180:Lait demi-écrémé;gruyere-rape:50:Emmental râpé;huile-d-olive:15:Huile d’olive
+Faites cuire les pommes de terre 20 minutes dans l’eau, puis écrasez-les avec le lait.
+Faites revenir l’oignon et les carottes en petits dés 8 minutes dans l’huile.
+Ajoutez le bœuf et faites-le cuire 6 à 8 minutes, puis ajoutez le coulis.
+Versez dans un plat, couvrez de purée et d’emmental, puis enfournez 20 minutes à 200 °C.
 `;
