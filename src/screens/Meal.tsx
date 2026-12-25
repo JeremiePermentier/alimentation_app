@@ -72,7 +72,10 @@ export function AddScreen({ date, meal }: At) {
   return (
     <main className="screen with-action">
       <PageHeader title={mealName(meal)} sub={`${relativeDay(date, today)}, ${left >= 0 ? `reste ${int(left)} kcal` : `${int(-left)} kcal en plus`}`} parent={parentOf(date, today)} />
-      <label className="search"><Icon name="search" size={20} /><input type="search" enterKeyHint="search" autoComplete="off" aria-label="Chercher un aliment" placeholder="Chercher un aliment" value={query} onChange={(e) => setQuery(e.target.value)} /></label>
+      <div className="search-row">
+        <label className="search"><Icon name="search" size={20} /><input type="search" enterKeyHint="search" autoComplete="off" aria-label="Chercher un aliment" placeholder="Chercher un aliment" value={query} onChange={(e) => setQuery(e.target.value)} /></label>
+        <button type="button" className="scan-btn" aria-label="Scanner un code-barres" onClick={() => navigate(`/scanner/${date}/${meal}`)}><Icon name="scan" size={24} /></button>
+      </div>
       <Choices label="Liste" value={tab} onChange={setTab} options={[{ value: 'frequent', name: 'Fréquents' }, { value: 'favorites', name: 'Favoris' }, { value: 'mine', name: 'Mes aliments' }]} />
       {!query && <button type="button" className="btn outline" onClick={() => navigate(`/recettes/${date}/${meal}`)}><Icon name="recipes" />Choisir une recette</button>}
       {!entries.length && !query && <CopyButton date={date} meal={meal} />}

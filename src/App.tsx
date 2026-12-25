@@ -8,6 +8,7 @@ import { AddScreen, MealScreen } from './screens/Meal';
 import { GoalsScreen, Onboarding } from './screens/Goals';
 import { RecipeEditor, RecipeScreen, RecipesScreen, ServingScreen } from './screens/Recipes';
 import { ProgressScreen } from './screens/Progress';
+import { ScanScreen } from './screens/Scan';
 import { useAppState, useSaveFailed } from './store';
 import { Tabs } from './ui';
 
@@ -30,6 +31,7 @@ function Screen({ path }: { path: string }) {
   if (isKey(date) && MEALS.some((m) => m.id === meal)) {
     const at = { date, meal: meal as MealId };
     if (page === 'repas') return <MealScreen {...at} />;
+    if (page === 'scanner') return <ScanScreen key={path} {...at} />;
     if (page === 'ajouter') return <AddScreen {...at} />;
     if (page === 'aliment') return <FoodScreen key={path} {...at} foodId={id} />;
     const entry = page === 'entree' && state.days[date]?.meals[at.meal].find((e) => e.id === id);

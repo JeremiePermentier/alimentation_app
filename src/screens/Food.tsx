@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { findFood } from '../domain/foods';
+import type { Draft } from '../domain/products';
 import { scale } from '../domain/nutrition';
 import { MEALS, type Food, type MealId } from '../domain/types';
-import { back } from '../router';
+import { back, navigate } from '../router';
 import { addFood, newId, toggleFavorite, update, updateMeal, useAppState } from '../store';
 import { Choices, dec, Field, IconButton, int, PageHeader, parseNum } from '../ui';
 
@@ -48,6 +49,7 @@ export function FoodScreen({ date, meal, foodId, entryId }: At & { foodId?: stri
         <div><dt>Protéines</dt><dd>{dec(v.protein)} g</dd></div>
         <div><dt>Lipides</dt><dd>{dec(v.fat)} g</dd></div>
       </dl>
+      {food?.id.startsWith('off-') && <p className="muted center">D’après Open Food Facts, base remplie par le public. <button type="button" className="link" onClick={() => navigate(`/creer/${date}/${meal}/${food.id}`)}>Corriger</button></p>}
       {food?.official && <p className="muted center">Ciqual : {food.official}</p>}
       <div className="action"><button type="button" className="btn primary" disabled={grams === null} onClick={save}>{entry ? 'Enregistrer' : `Ajouter : ${MEALS.find((m) => m.id === meal)!.name.toLowerCase()}`}</button></div>
     </main>
@@ -57,8 +59,11 @@ export function FoodScreen({ date, meal, foodId, entryId }: At & { foodId?: stri
 export function CustomFoodScreen({ date, meal, foodId }: At & { foodId?: string }) {
   const existing = useAppState().customFoods.find((f) => f.id === foodId);
   const s = (n: number | undefined) => (n === undefined ? '' : String(n).replace('.', ','));
-  const [name, setName] = useState(existing?.name ?? '');
-  const [f, setF] = useState({ kcal: s(existing?.kcal), carbs: s(existing?.carbs), protein: s(existing?.protein), fat: s(existing?.fat), portion: s(existing?.portion ?? 100) });
+  // Fiche préremplie après un scan sans résultat complet.
+  const [draft] = useState<Draft | undefined>(() => history.state?.draft);
+  const from: Partial<Food> | undefined = existing ?? draft;
+  const [name, setName] = useState(from?.name ?? '');
+  const [f, setF] = useState({ kcal: s(from?.kcal), carbs: s(from?.carbs), protein: s(from?.protein), fat: s(from?.fat), portion: s(from?.portion ?? 100) });
   const [tried, setTried] = useState(false);
   const parent = `/ajouter/${date}/${meal}`;
   // Les macros sont facultatives : vide = 0.
@@ -73,6 +78,7 @@ export function CustomFoodScreen({ date, meal, foodId }: At & { foodId?: string 
     const { kcal, carbs, protein, fat, portion } = v;
     if (!name.trim() || tooMuch || kcal === null || carbs === null || protein === null || fat === null || portion === null) return;
     const food: Food = { id: existing?.id ?? `perso-${newId()}`, name: name.trim(), kcal, carbs, protein, fat, portion, portionLabel: '1 portion', custom: true };
+    if (from?.barcode) food.barcode = from.barcode;
     update((st) => ({ ...st, customFoods: existing ? st.customFoods.map((x) => (x.id === food.id ? food : x)) : [food, ...st.customFoods] }));
     if (!existing) addFood(date, meal, food, portion);
     back(parent);

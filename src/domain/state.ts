@@ -41,7 +41,8 @@ function entry(v: unknown): Entry | null {
 function food(v: unknown): Food | null {
   const n = nutrients(v);
   if (!n || !isObj(v) || typeof v.id !== 'string' || typeof v.name !== 'string' || !num(v.portion, 1, 10000)) return null;
-  return { ...n, id: v.id, name: v.name, portion: v.portion, portionLabel: String(v.portionLabel ?? 'portion'), custom: true };
+  const f: Food = { ...n, id: v.id, name: v.name, portion: v.portion, portionLabel: String(v.portionLabel ?? 'portion'), custom: true };
+  return typeof v.barcode === 'string' && /^\d{8,13}$/.test(v.barcode) ? { ...f, barcode: v.barcode } : f;
 }
 
 function recipe(v: unknown): Recipe | null {

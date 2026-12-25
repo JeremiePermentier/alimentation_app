@@ -180,3 +180,10 @@ button:disabled { opacity: .4; cursor: default; }
 .results small { display: block; }
 textarea { font: inherit; color: inherit; width: 100%; padding: 12px 14px; border: 1.5px solid #8a7d90; border-radius: 16px; background: #fff; resize: vertical; }
 .servings { font-size: 26px; }
+
+.search-row { display: flex; gap: 8px; }
+.search-row .search { flex: 1; min-width: 0; }
+.scan-btn { width: 52px; height: 52px; padding: 0; border-radius: 26px; background: var(--lime); display: grid; place-items: center; flex-shrink: 0; }
+.camera { position: relative; aspect-ratio: 4 / 3; border-radius: 24px; overflow: hidden; background: var(--plum); }
+.camera video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.camera-frame { position: absolute; inset: 22% 10%; border: 3px solid var(--lime); border-radius: 18px; }

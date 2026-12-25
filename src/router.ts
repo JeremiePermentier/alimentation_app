@@ -23,8 +23,8 @@ export function navigate(to: string) {
 }
 
 /** Remplace la page courante, sans laisser de trace dans l'historique. */
-export function replace(to: string) {
-  history.replaceState({ depth: depth() }, '', `#${to}`);
+export function replace(to: string, state: object = {}) {
+  history.replaceState({ ...state, depth: depth() }, '', `#${to}`);
   window.scrollTo(0, 0);
   emit();
 }

@@ -18,6 +18,7 @@ export interface Food extends Nutrients {
   portion: number;
   portionLabel: string;
   custom?: boolean;
+  barcode?: string;
   /** Aliment courant, affiché en premier dans les recherches. */
   common?: boolean;
   /** Nom exact dans la table Ciqual, et autre nom utile à la recherche. */

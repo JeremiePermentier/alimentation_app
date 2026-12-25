@@ -1,7 +1,7 @@
 # Mon alimentation
 
 Journal alimentaire pour téléphone : repas, macros, eau, jeûne intermittent et poids.
-Application web installable, qui fonctionne hors connexion. Aucune donnée ne quitte le téléphone.
+Application web installable, qui fonctionne hors connexion. Le journal reste sur le téléphone ; seul le code d’un produit scanné est envoyé à Open Food Facts.
 
 ## Installer sur le téléphone
 
@@ -33,4 +33,6 @@ Recettes du catalogue : `src/domain/recipeBook.ts` (valeurs calculées depuis Ci
 
 Valeurs nutritionnelles : Anses, table de composition nutritionnelle des aliments
 [Ciqual 2025](https://doi.org/10.57745/RDMHWY), converties par `scripts/ciqual.py`.
+Produits scannés : [Open Food Facts](https://world.openfoodfacts.org) (licence ODbL), interrogé uniquement au moment du scan.
+Lecture des codes : zxing-wasm (licence MIT), servie avec l’application.
 Les noms courts et les portions de `src/domain/commonFoods.ts` sont propres à l’application.

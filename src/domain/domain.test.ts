@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { addDays, daysBetween, isKey } from './dates';
 import { FOODS, findFood, frequentFoods, searchFoods } from './foods';
 import { bestStreak, computeTarget, deficitBlocked, emptyDay, streak, total } from './nutrition';
+import { cleanBarcode, parseProduct } from './products';
 import { matchesFilter, perServing, recipeEntry, RECIPES } from './recipes';
 import { initialState, parseState } from './state';
 import type { Entry, Profile } from './types';
@@ -88,6 +89,34 @@ describe('aliments', () => {
   it('propose tous ses classiques au départ', () => {
     expect(frequentFoods(initialState())).toHaveLength(12);
     expect(findFood(initialState(), 'comte')?.name).toBe('Comté');
+  });
+});
+
+describe('codes-barres', () => {
+  const ok = { status: 1, product: { product_name: 'Pâte', product_name_fr: 'Nutella', brands: 'Ferrero, Nutella', serving_quantity: '15', nutriments: { 'energy-kcal_100g': 539, proteins_100g: 6.3, carbohydrates_100g: 57.5, fat_100g: 30.9 } } };
+  it('contrôle la clé', () => {
+    expect(cleanBarcode('3017620422003')).toBe('3017620422003');
+    expect(cleanBarcode('3 017620 422003')).toBe('3017620422003');
+    expect(cleanBarcode('3017620422004')).toBeNull();
+    expect(cleanBarcode('96385074')).toBe('96385074');
+    expect(cleanBarcode('036000291452')).toBe('0036000291452');
+    for (const bad of ['', 'abc', '123', '0000000000000']) expect(cleanBarcode(bad)).toBeNull();
+  });
+  it('lit un produit complet et le garde dans la sauvegarde', () => {
+    const r = parseProduct(ok, '3017620422003');
+    expect(r).toMatchObject({ kind: 'found', food: { name: 'Nutella, Ferrero', kcal: 539, protein: 6.3, carbs: 57.5, fat: 30.9, portion: 15, barcode: '3017620422003' } });
+    const s = initialState();
+    if (r.kind === 'found') s.customFoods.push(r.food);
+    expect(parseState(JSON.parse(JSON.stringify(s)))).toEqual(s);
+  });
+  it('convertit les kJ et signale les fiches incomplètes ou aberrantes', () => {
+    const change = (n: object) => parseProduct({ status: 1, product: { ...ok.product, nutriments: { ...ok.product.nutriments, ...n } } }, '1');
+    expect(change({ 'energy-kcal_100g': undefined, 'energy-kj_100g': 418.4 })).toMatchObject({ kind: 'found', food: { kcal: 100 } });
+    expect(change({ fat_100g: undefined })).toMatchObject({ kind: 'partial', draft: { name: 'Nutella, Ferrero', kcal: 539 } });
+    expect(change({ carbohydrates_100g: 90 }).kind).toBe('partial');
+    expect(change({ 'energy-kcal_100g': -5 }).kind).toBe('partial');
+    expect(parseProduct({ status: 0 }, '1').kind).toBe('missing');
+    expect(parseProduct(null, '1').kind).toBe('missing');
   });
 });
 
