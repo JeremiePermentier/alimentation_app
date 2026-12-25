@@ -1,6 +1,6 @@
 /**
  * Catalogue de recettes. Première ligne : id|nom|minutes|parts|couleurs|drapeaux
- * (v = végétarien, m = petit-déjeuner, l = pratique le midi, s = collation, d = dessert). Puis les ingrédients, pesés crus sauf mention contraire,
+ * (v = végétarien, m = petit-déjeuner, l = pratique le midi, s = collation, d = dessert, p = soupe). Puis les ingrédients, pesés crus sauf mention contraire,
  * « identifiant:grammes:libellé » (un nombre est un code Ciqual), et enfin les étapes.
  */
 export const RECIPE_BOOK = `
@@ -183,13 +183,13 @@ Versez le même volume d’eau bouillante sur la semoule, couvrez 5 minutes, pui
 Faites cuire le poulet à la poêle, à cœur, et coupez-le en dés.
 Mélangez avec les légumes en dés, les herbes hachées, le citron et l’huile.
 
-soupe-potiron|Velouté de potiron|35|4|oOOOW|v
+soupe-potiron|Velouté de potiron|35|4|oOOOW|vp
 20044:1000:Potiron;4008:250:Pommes de terre épluchées;oignon:120:Oignon;creme-legere-15:80:Crème légère 15 %;huile-d-olive:10:Huile d’olive
 Faites revenir l’oignon dans l’huile.
 Ajoutez le potiron et les pommes de terre en morceaux, couvrez d’eau et laissez cuire 25 minutes.
 Mixez avec la crème, salez et poivrez.
 
-soupe-lentilles|Soupe de lentilles et carottes|40|4|yBOGB|v
+soupe-lentilles|Soupe de lentilles et carottes|40|4|yBOGB|vp
 20585:240:Lentilles vertes sèches;carotte-crue:300:Carottes;20039:200:Poireau;oignon:120:Oignon;20169:200:Tomates concassées en boîte;huile-d-olive:20:Huile d’olive
 Faites revenir l’oignon, le poireau et les carottes dans l’huile.
 Ajoutez les lentilles rincées, les tomates et 1,2 litre d’eau.
@@ -286,7 +286,7 @@ Faites cuire le brocoli 5 minutes à la vapeur.
 Dorez les gnocchis dans l’huile 6 à 8 minutes, en remuant.
 Ajoutez le coulis et le brocoli, puis la mozzarella en morceaux. Couvrez 2 minutes pour la faire fondre.
 
-minestrone|Minestrone aux haricots blancs|35|3|lRYGO|v
+minestrone|Minestrone aux haricots blancs|35|3|lRYGO|vp
 20511:400:Haricots blancs en boîte, égouttés;carotte-crue:200:Carottes;20020:250:Courgette;20169:400:Tomates concassées en boîte;9810:100:Pâtes sèches;oignon:120:Oignon;huile-d-olive:20:Huile d’olive
 Faites revenir l’oignon, les carottes et la courgette en dés 5 minutes dans l’huile.
 Ajoutez les tomates et 1 litre d’eau, puis laissez mijoter 15 minutes.
@@ -499,4 +499,76 @@ crepes|Crêpes légères|40|4|yYYWB|vd
 Fouettez la farine et les œufs, puis ajoutez le lait peu à peu. Laissez reposer 15 minutes.
 Faites cuire de fines crêpes dans une poêle légèrement beurrée, 1 minute par face.
 Une part correspond à 2 crêpes, sans garniture.
+
+veloute-poireaux|Velouté poireaux et pommes de terre|35|4|lGWYW|vp
+20039:600:Poireaux;4008:400:Pommes de terre épluchées;oignon:100:Oignon;creme-legere-15:80:Crème légère 15 %;huile-d-olive:15:Huile d’olive
+Faites revenir l’oignon et les poireaux émincés 5 minutes dans l’huile.
+Ajoutez les pommes de terre en cubes, couvrez d’eau et laissez cuire 20 minutes.
+Mixez avec la crème, puis salez en goûtant.
+
+soupe-tomate-lentilles|Soupe de tomates et lentilles corail|30|4|rROOY|vp
+20169:800:Tomates concassées en boîte;20535:180:Lentilles corail sèches;carotte-crue:150:Carottes;oignon:120:Oignon;huile-d-olive:15:Huile d’olive;11042:3:Cumin
+Faites revenir l’oignon et les carottes en dés 5 minutes dans l’huile, avec le cumin.
+Ajoutez les tomates, les lentilles rincées et 80 cl d’eau.
+Laissez cuire 20 minutes, puis mixez plus ou moins selon votre goût.
+
+veloute-carottes|Velouté carottes, coco et gingembre|35|4|oOOWY|vp
+carotte-crue:700:Carottes;4008:200:Pommes de terre épluchées;oignon:120:Oignon;18041:200:Lait de coco;11006:3:Gingembre en poudre;huile-de-colza:10:Huile de colza
+Faites revenir l’oignon dans l’huile avec le gingembre.
+Ajoutez les carottes et les pommes de terre en rondelles, couvrez d’eau et laissez cuire 25 minutes.
+Mixez avec le lait de coco.
+
+soupe-pois-casses|Soupe de pois cassés|60|4|lGOGY|vp
+20515:280:Pois cassés secs;carotte-crue:200:Carottes;20039:150:Poireau;oignon:120:Oignon;huile-d-olive:15:Huile d’olive
+Faites revenir l’oignon, le poireau et les carottes 5 minutes dans l’huile.
+Ajoutez les pois cassés rincés et 1,2 litre d’eau.
+Laissez cuire 45 à 50 minutes à couvert, jusqu’à ce que les pois s’écrasent, puis mixez. Salez à la fin.
+
+veloute-brocoli|Velouté de brocoli au fromage frais|25|4|yGGWG|vp
+20057:700:Brocoli;4008:250:Pommes de terre épluchées;oignon:120:Oignon;12069:150:Fromage frais à tartiner allégé;huile-d-olive:10:Huile d’olive
+Faites revenir l’oignon dans l’huile.
+Ajoutez les pommes de terre en petits cubes et le brocoli, couvrez d’eau et laissez cuire 15 minutes.
+Mixez avec le fromage frais.
+
+veloute-champignons|Velouté de champignons|30|4|bBWBG|vp
+champignons-de-paris:700:Champignons;4008:250:Pommes de terre épluchées;oignon:120:Oignon;creme-legere-15:150:Crème légère 15 %;beurre:15:Beurre;11014:5:Persil frais
+Faites revenir l’oignon et les champignons 8 minutes dans le beurre.
+Ajoutez les pommes de terre en petits cubes et 70 cl d’eau, puis laissez cuire 15 minutes.
+Mixez avec la crème et servez avec le persil.
+
+soupe-poulet-nouilles|Soupe de poulet aux nouilles|25|2|yYOWG|p
+36017:240:Filets de poulet crus;9863:110:Nouilles aux œufs sèches;carotte-crue:150:Carottes;champignons-de-paris:120:Champignons;20039:100:Poireau;11104:25:Sauce soja;11006:2:Gingembre en poudre
+Portez 1 litre d’eau à ébullition avec les carottes, le poireau, la sauce soja et le gingembre.
+Ajoutez le poulet en fines lanières et les champignons, et laissez cuire 10 minutes, jusqu’à ce que le poulet soit cuit à cœur.
+Ajoutez les nouilles et poursuivez selon le temps du paquet.
+
+soupe-patate-douce|Soupe de patate douce et pois chiches|35|4|rOTRG|vp
+4101:600:Patates douces épluchées;20532:265:Pois chiches en boîte, égouttés;20169:400:Tomates concassées en boîte;oignon:120:Oignon;11005:6:Curry en poudre;huile-d-olive:15:Huile d’olive
+Faites revenir l’oignon dans l’huile avec le curry.
+Ajoutez les patates douces en cubes, les tomates et 70 cl d’eau, puis laissez cuire 20 minutes.
+Mixez la moitié de la soupe, ajoutez les pois chiches et réchauffez 5 minutes.
+
+soupe-petits-pois|Velouté de petits pois à la menthe|20|4|lGGWG|vp
+20084:700:Petits pois surgelés;4008:150:Pommes de terre épluchées;oignon:120:Oignon;skyr-nature:120:Skyr nature;11027:8:Menthe fraîche;huile-d-olive:10:Huile d’olive
+Faites revenir l’oignon dans l’huile, puis ajoutez les pommes de terre en petits cubes et 80 cl d’eau.
+Après 8 minutes, ajoutez les petits pois et laissez cuire 6 minutes.
+Mixez avec la menthe et servez avec le skyr.
+
+soupe-chou-haricots|Soupe au chou et haricots blancs|45|4|bGWOY|vp
+20069:400:Chou vert;20511:400:Haricots blancs en boîte, égouttés;carotte-crue:200:Carottes;4008:300:Pommes de terre épluchées;oignon:120:Oignon;huile-d-olive:20:Huile d’olive
+Faites revenir l’oignon, les carottes et le chou émincé 8 minutes dans l’huile.
+Ajoutez les pommes de terre en cubes et 1,2 litre d’eau, et laissez cuire 25 minutes.
+Ajoutez les haricots et réchauffez 5 minutes.
+
+soupe-crevettes-coco|Soupe de crevettes au lait de coco|25|2|rOWGW|p
+crevettes-cuites:200:Crevettes cuites décortiquées;18041:200:Lait de coco;9119:100:Riz basmati cru;champignons-de-paris:150:Champignons;carotte-crue:120:Carottes;11005:5:Curry en poudre;2007:15:Jus de citron
+Faites cuire le riz à part.
+Portez à frémissement le lait de coco, 50 cl d’eau et le curry, puis ajoutez les carottes en fines rondelles et les champignons. Laissez cuire 12 minutes.
+Ajoutez les crevettes 2 minutes, puis le citron. Servez sur le riz.
+
+gaspacho|Gaspacho|15|3|bRRGR|vp
+20276:800:Tomates bien mûres;concombre:200:Concombre;20041:150:Poivron rouge;pain-complet:60:Pain complet;huile-d-olive:25:Huile d’olive;11000:4:Ail
+Coupez les légumes en morceaux et mixez-les avec le pain, l’ail et l’huile.
+Allongez avec un peu d’eau froide, puis salez et poivrez.
+Laissez au moins 2 heures au réfrigérateur et servez bien froid.
 `;

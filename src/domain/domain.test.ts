@@ -851,12 +851,13 @@ describe('recettes', () => {
       expect(r.ingredients.filter((i) => meat.test(i.name)), r.name).toEqual([]);
   });
   it('sépare les recettes du matin de celles du midi et du soir', () => {
-    const names = (f: 'breakfast' | 'lunch' | 'main' | 'snack' | 'dessert') => RECIPES.filter((r) => matchesFilter(r, f)).map((r) => r.name);
+    const names = (f: 'breakfast' | 'lunch' | 'main' | 'snack' | 'dessert' | 'soup') => RECIPES.filter((r) => matchesFilter(r, f)).map((r) => r.name);
     expect(names('breakfast').length + names('main').length + names('snack').length + names('dessert').length).toBe(RECIPES.length);
     const at = (m: 'breakfast' | 'dinner' | 'snacks') => ideas({ ...initialState(), profile: p }, '2026-12-25', m, new Date(2026, 11, 25, 8)).map((i) => i.recipe!);
     expect(at('snacks').slice(0, 5).some((r) => r.snack)).toBe(true);
     expect([...at('breakfast'), ...at('dinner')].some((r) => r.snack || r.dessert)).toBe(false);
-    expect(names('main')).toEqual(expect.arrayContaining(names('lunch')));
+    expect(names('main')).toEqual(expect.arrayContaining([...names('lunch'), ...names('soup')]));
+    expect(names('soup')).toContain('Minestrone aux haricots blancs');
     expect(names('lunch')).toContain('Salade de pâtes au thon');
     expect(names('main')).toContain('Shakshuka, œufs à la tomate');
     expect(names('main')).not.toContain('Pancakes à la banane');
