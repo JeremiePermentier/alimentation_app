@@ -219,4 +219,76 @@ pates-epinards|Pâtes ricotta et épinards|20|2|lYGWG|v
 Faites cuire les pâtes et gardez un peu d’eau de cuisson.
 Faites tomber les épinards 3 minutes dans l’huile avec l’ail.
 Mélangez avec la ricotta, les pâtes et un filet d’eau de cuisson.
+
+filet-mignon|Filet mignon à la moutarde et haricots verts|35|2|yBGYW|
+28204:280:Filet mignon de porc cru;20061:350:Haricots verts;4008:400:Pommes de terre épluchées;creme-legere-15:80:Crème légère 15 %;11013:20:Moutarde;huile-d-olive:10:Huile d’olive
+Faites cuire les pommes de terre et les haricots à la vapeur, 15 à 20 minutes.
+Coupez le filet en tranches épaisses et dorez-les dans l’huile, 4 à 5 minutes de chaque côté, jusqu’à ce qu’elles soient cuites à cœur.
+Baissez le feu, ajoutez la crème et la moutarde, et laissez épaissir 2 minutes.
+
+hache-patate-douce|Bœuf haché et purée de patate douce|30|2|oOBGR|
+6250:250:Bœuf haché 5 % cru;4101:450:Patates douces épluchées;20057:300:Brocoli;lait-demi-ecreme:60:Lait demi-écrémé;huile-d-olive:10:Huile d’olive
+Faites cuire les patates douces en cubes dans l’eau, 15 minutes. Ajoutez le brocoli dans un panier vapeur au-dessus.
+Écrasez les patates douces avec le lait, salez et poivrez.
+Formez deux steaks et faites-les cuire à cœur dans l’huile, à la poêle.
+
+dinde-champignons|Escalopes de dinde aux champignons|25|2|lWBGY|
+36304:280:Escalopes de dinde crues;champignons-de-paris:300:Champignons;creme-legere-15:100:Crème légère 15 %;oignon:80:Oignon;9102:120:Riz complet cru;huile-d-olive:10:Huile d’olive
+Lancez la cuisson du riz, selon le temps indiqué sur le paquet.
+Dorez les escalopes dans l’huile, 4 à 5 minutes de chaque côté, puis réservez-les.
+Faites revenir l’oignon et les champignons 6 minutes, ajoutez la crème, puis remettez la dinde 2 minutes.
+
+truite-papillote|Truite en papillote et courgettes|35|2|bOGYW|
+27021:260:Filets de truite saumonée crus;20020:400:Courgettes;4008:400:Pommes de terre épluchées;2007:20:Jus de citron;11014:5:Persil frais;huile-d-olive:15:Huile d’olive
+Préchauffez le four à 200 °C. Faites cuire les pommes de terre dans l’eau, 20 minutes.
+Déposez les courgettes en fines rondelles et le poisson sur du papier cuisson, avec le citron et l’huile, puis refermez.
+Enfournez 15 à 18 minutes et servez avec le persil.
+
+merlu-tomate|Merlu à la tomate et boulgour|25|2|rWRYG|
+26044:320:Dos de merlu cru;20169:400:Tomates concassées en boîte;9690:120:Boulgour cru;oignon:100:Oignon;11000:4:Ail;huile-d-olive:15:Huile d’olive
+Faites revenir l’oignon et l’ail dans l’huile, puis laissez mijoter les tomates 10 minutes.
+Pendant ce temps, faites cuire le boulgour.
+Posez le poisson dans la sauce, couvrez et laissez cuire 8 minutes à feu doux.
+
+fajitas-poulet|Fajitas de poulet aux poivrons|25|2|yRGTB|
+36017:280:Filets de poulet crus;20041:300:Poivrons;oignon:120:Oignon;tortilla-de-ble:160:Tortillas de blé (4);skyr-nature:80:Skyr nature;11049:4:Paprika;11042:2:Cumin;huile-d-olive:10:Huile d’olive
+Coupez le poulet, les poivrons et l’oignon en lanières, puis mélangez avec les épices.
+Saisissez le tout dans l’huile à feu vif, 10 minutes, jusqu’à ce que le poulet soit cuit à cœur.
+Garnissez les tortillas chaudes et ajoutez le skyr en guise de sauce.
+
+aubergines-farcies|Aubergines farcies au bœuf|50|2|lPRBY|
+20053:600:Aubergines;6250:250:Bœuf haché 5 % cru;20169:300:Tomates concassées en boîte;oignon:100:Oignon;parmesan:30:Parmesan;huile-d-olive:15:Huile d’olive
+Coupez les aubergines en deux, huilez-les et enfournez 25 minutes à 200 °C.
+Faites revenir l’oignon et le bœuf, puis ajoutez les tomates et la chair des aubergines. Laissez réduire 10 minutes.
+Garnissez les aubergines, parsemez de parmesan et enfournez 10 minutes.
+
+shakshuka|Shakshuka, œufs à la tomate|30|2|oRWYG|v
+22000:220:Œufs (4);20169:400:Tomates concassées en boîte;20041:200:Poivron;oignon:120:Oignon;11042:3:Cumin;11049:3:Paprika;huile-d-olive:15:Huile d’olive;pain-complet:120:Pain complet
+Faites revenir l’oignon et le poivron 8 minutes dans l’huile, avec les épices.
+Ajoutez les tomates et laissez mijoter 10 minutes.
+Creusez quatre trous, cassez-y les œufs, couvrez et laissez prendre 6 à 8 minutes. Servez avec le pain.
+
+curry-pois-chiches|Curry de pois chiches aux épinards|25|3|bYGRW|v
+20532:400:Pois chiches en boîte, égouttés;20059:300:Épinards frais;20169:400:Tomates concassées en boîte;18041:150:Lait de coco;9119:150:Riz basmati cru;oignon:120:Oignon;11005:8:Curry en poudre;huile-de-colza:10:Huile de colza
+Faites cuire le riz.
+Faites revenir l’oignon dans l’huile avec le curry, puis ajoutez les tomates, les pois chiches et le lait de coco.
+Laissez mijoter 12 minutes, ajoutez les épinards et attendez qu’ils tombent.
+
+lentilles-butternut|Lentilles, butternut rôtie et chèvre|40|2|yOBWG|v
+20585:130:Lentilles vertes sèches;20138:500:Butternut épluchée;fromage-de-chevre-frais:80:Fromage de chèvre frais;15005:20:Noix;11013:10:Moutarde;2007:15:Jus de citron;huile-d-olive:20:Huile d’olive
+Préchauffez le four à 200 °C. Enfournez la butternut en cubes avec la moitié de l’huile, 30 minutes.
+Faites cuire les lentilles 20 à 25 minutes dans l’eau, puis égouttez-les.
+Mélangez avec le reste d’huile, la moutarde et le citron. Ajoutez la butternut, le chèvre et les noix.
+
+gnocchis-brocoli|Gnocchis poêlés, brocoli et mozzarella|20|2|rYGWR|v
+26264:300:Gnocchis à poêler;20057:350:Brocoli;19590:125:Mozzarella;sauce-tomate:200:Coulis de tomate;huile-d-olive:10:Huile d’olive
+Faites cuire le brocoli 5 minutes à la vapeur.
+Dorez les gnocchis dans l’huile 6 à 8 minutes, en remuant.
+Ajoutez le coulis et le brocoli, puis la mozzarella en morceaux. Couvrez 2 minutes pour la faire fondre.
+
+minestrone|Minestrone aux haricots blancs|35|3|lRYGO|v
+20511:400:Haricots blancs en boîte, égouttés;carotte-crue:200:Carottes;20020:250:Courgette;20169:400:Tomates concassées en boîte;9810:100:Pâtes sèches;oignon:120:Oignon;huile-d-olive:20:Huile d’olive
+Faites revenir l’oignon, les carottes et la courgette en dés 5 minutes dans l’huile.
+Ajoutez les tomates et 1 litre d’eau, puis laissez mijoter 15 minutes.
+Ajoutez les pâtes et les haricots, et poursuivez jusqu’à ce que les pâtes soient cuites.
 `;

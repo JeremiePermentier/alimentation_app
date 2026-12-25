@@ -35,7 +35,7 @@ export function Plate({ recipe, size }: { recipe: Recipe; size: number }) {
 }
 
 const FILTERS: { value: RecipeFilter; name: string }[] = [
-  { value: 'all', name: 'Toutes' }, { value: 'mine', name: 'Mes recettes' }, { value: 'breakfast', name: 'Petit-déjeuner' },
+  { value: 'all', name: 'Toutes' }, { value: 'mine', name: 'Mes recettes' }, { value: 'breakfast', name: 'Petit-déjeuner' }, { value: 'main', name: 'Midi et soir' },
   { value: 'vegetarian', name: 'Végétariennes' }, { value: 'protein', name: 'Protéinées' }, { value: 'quick', name: '20 min ou moins' },
 ];
 

@@ -64,6 +64,7 @@ export function aisleOf(foodId: string, name: string): Aisle {
   if (code === undefined) return 'Autres';
   if (foodId === 'skyr-nature') return 'Frais';
   if (foodId === 'salade-verte') return 'Fruits et légumes';
+  if (/gnocchi/i.test(name)) return 'Frais';
   const family = code.padStart(5, '0').slice(0, 2);
   const dry = /bo[iî]te|conserve|égoutt|\bsec(s|he|hes)?\b|sèche|coulis|au naturel|à l.huile|appertis/i.test(name);
   if (family === '11') return /^ail$|frais|fraîche/i.test(name) ? 'Fruits et légumes' : 'À vérifier dans vos placards';

@@ -40,12 +40,13 @@ export const recipeEntry = (recipe: Recipe, servings: number, id: string): Entry
   id, foodId: recipe.id, name: recipe.name, grams: servings * 100, per100: perServing(recipe), unit: 'serving',
 });
 
-export const RECIPE_FILTERS = ['all', 'mine', 'breakfast', 'vegetarian', 'protein', 'quick'] as const;
+export const RECIPE_FILTERS = ['all', 'mine', 'breakfast', 'main', 'vegetarian', 'protein', 'quick'] as const;
 export type RecipeFilter = (typeof RECIPE_FILTERS)[number];
 
 export function matchesFilter(r: Recipe, filter: RecipeFilter): boolean {
   if (filter === 'mine') return !!r.custom;
   if (filter === 'breakfast') return !!r.breakfast;
+  if (filter === 'main') return !r.breakfast;
   if (filter === 'vegetarian') return !!r.vegetarian;
   if (filter === 'protein') return perServing(r).protein >= 25;
   if (filter === 'quick') return r.minutes > 0 && r.minutes <= 20;

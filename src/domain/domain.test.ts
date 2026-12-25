@@ -423,7 +423,7 @@ describe('menus et courses', () => {
     expect(rays).toMatchObject({
       'Pommes de terre épluchées': 'Fruits et légumes', 'Persil frais': 'Fruits et légumes', Ail: 'Fruits et légumes', Salade: 'Fruits et légumes',
       'Lentilles corail sèches': 'Épicerie', 'Maïs en boîte, égoutté': 'Épicerie', 'Thon au naturel, égoutté': 'Épicerie', 'Pâtes sèches': 'Épicerie', 'Lait de coco': 'Épicerie',
-      'Filets de poulet crus': 'Viandes et poissons', 'Dos de cabillaud cru': 'Viandes et poissons', 'Tofu ferme': 'Frais', Œufs: 'Frais', Feta: 'Frais',
+      'Filets de poulet crus': 'Viandes et poissons', 'Dos de cabillaud cru': 'Viandes et poissons', 'Tofu ferme': 'Frais', Œufs: 'Frais', Feta: 'Frais', 'Gnocchis à poêler': 'Frais',
       'Huile d’olive': 'À vérifier dans vos placards', Cumin: 'À vérifier dans vos placards', 'Pain complet': 'Boulangerie',
     });
   });
@@ -737,6 +737,12 @@ describe('recettes', () => {
     const meat = /poulet|bœuf|dinde|saumon|cabillaud|thon|crevette|jambon|lardon|parmesan/i;
     for (const r of RECIPES.filter((x) => matchesFilter(x, 'vegetarian')))
       expect(r.ingredients.filter((i) => meat.test(i.name)), r.name).toEqual([]);
+  });
+  it('sépare les recettes du matin de celles du midi et du soir', () => {
+    const names = (f: 'breakfast' | 'main') => RECIPES.filter((r) => matchesFilter(r, f)).map((r) => r.name);
+    expect(names('breakfast').length + names('main').length).toBe(RECIPES.length);
+    expect(names('main')).toContain('Shakshuka, œufs à la tomate');
+    expect(names('main')).not.toContain('Pancakes à la banane');
   });
   it('compte en parts dans le journal', () => {
     const r = RECIPES[0];
