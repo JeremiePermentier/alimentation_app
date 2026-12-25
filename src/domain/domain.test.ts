@@ -846,7 +846,7 @@ describe('recettes', () => {
     }
   });
   it('ne classe pas de viande ni de poisson en végétarien', () => {
-    const meat = /poulet|bœuf|dinde|saumon|cabillaud|thon|crevette|jambon|lardon|parmesan/i;
+    const meat = /poulet|bœuf|dinde|saumon|cabillaud|thon|crevette|jambon|lardon|parmesan|comté|sardine|maquereau|truite|merlu|porc|steak/i; // parmesan et comté : présure animale
     for (const r of RECIPES.filter((x) => matchesFilter(x, 'vegetarian')))
       expect(r.ingredients.filter((i) => meat.test(i.name)), r.name).toEqual([]);
   });

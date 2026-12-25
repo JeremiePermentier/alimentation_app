@@ -584,7 +584,7 @@ Posez le chèvre en rondelles sur le pain avec un filet de miel, et passez 5 min
 Mélangez la salade et les tomates avec l’huile et le vinaigre.
 Ajoutez les tartines chaudes et les noix.
 
-salade-endives|Salade d’endives, pomme et comté|10|2|yWGYB|va
+salade-endives|Salade d’endives, pomme et comté|10|2|yWGYB|a
 20026:350:Endives;pomme:150:Pomme;comte:70:Comté;15005:30:Noix;11013:10:Moutarde;11090:10:Vinaigre de cidre;huile-de-colza:15:Huile de colza
 Émincez les endives et coupez la pomme et le comté en dés.
 Mélangez la moutarde, le vinaigre et l’huile.
@@ -645,4 +645,82 @@ celeri-remoulade|Céleri rémoulade léger au jambon|15|2|yWWRG|al
 Râpez le céleri et arrosez-le aussitôt de citron.
 Mélangez le skyr, la moutarde et l’huile, puis enrobez le céleri.
 Ajoutez la pomme en petits dés et le jambon en lanières.
+
+lasagnes-epinards|Lasagnes ricotta et épinards|55|4|lGWRW|v
+9810:200:Feuilles de lasagnes sèches;20083:600:Épinards surgelés;19585:400:Ricotta;sauce-tomate:500:Coulis de tomate;gruyere-rape:80:Emmental râpé;11000:4:Ail
+Préchauffez le four à 180 °C. Faites décongeler les épinards à la poêle avec l’ail, puis égouttez-les bien.
+Mélangez-les avec la ricotta et poivrez.
+Alternez coulis, lasagnes et ricotta dans un plat, en finissant par le coulis et l’emmental.
+Enfournez 35 minutes, jusqu’à ce que les pâtes soient tendres.
+
+boulettes-lentilles|Boulettes de lentilles à la tomate|50|3|rBRBG|v
+20585:200:Lentilles vertes sèches;flocons-d-avoine:70:Flocons d’avoine;22000:55:Œuf (1);oignon:120:Oignon;20169:400:Tomates concassées en boîte;huile-d-olive:20:Huile d’olive;11042:4:Cumin
+Faites cuire les lentilles 25 minutes dans l’eau et égouttez-les bien.
+Mixez-les grossièrement avec les flocons, l’œuf, le cumin et la moitié de l’oignon, puis formez une quinzaine de boulettes.
+Dorez-les 8 minutes dans la moitié de l’huile, puis réservez-les.
+Faites revenir le reste de l’oignon, ajoutez les tomates, laissez mijoter 10 minutes et remettez les boulettes.
+
+nouilles-tofu-fume|Nouilles au tofu fumé et brocoli|20|2|yYGTO|v
+20912:200:Tofu fumé;9863:120:Nouilles aux œufs sèches;20057:250:Brocoli;carotte-crue:150:Carottes;11104:15:Sauce soja;huile-de-colza:10:Huile de colza;15010:6:Graines de sésame
+Faites cuire les nouilles selon le paquet, puis égouttez-les.
+Faites sauter les carottes et le brocoli en petits morceaux 8 minutes dans l’huile, avec un fond d’eau.
+Ajoutez le tofu en dés 3 minutes, puis les nouilles, la sauce soja et le sésame.
+
+burger-haricots|Burgers de haricots rouges|25|2|oBRGR|v
+20524:250:Haricots rouges en boîte, égouttés;flocons-d-avoine:50:Flocons d’avoine;22000:55:Œuf (1);pain-complet:140:Pain complet;20276:120:Tomate;salade-verte:40:Salade;skyr-nature:50:Skyr nature;11049:3:Paprika;huile-d-olive:10:Huile d’olive
+Écrasez les haricots, mélangez-les avec les flocons, l’œuf et le paprika, et laissez reposer 5 minutes.
+Formez deux galettes et dorez-les 5 minutes de chaque côté dans l’huile.
+Servez entre des tranches de pain grillé, avec le skyr, la tomate et la salade.
+
+parmentier-lentilles|Parmentier de lentilles et patate douce|55|4|oOBOG|v
+20585:260:Lentilles vertes sèches;4101:700:Patates douces épluchées;carotte-crue:200:Carottes;oignon:120:Oignon;sauce-tomate:200:Coulis de tomate;lait-demi-ecreme:60:Lait demi-écrémé;huile-d-olive:20:Huile d’olive
+Faites cuire les lentilles 25 minutes dans l’eau. Faites cuire les patates douces en cubes 15 minutes à part, puis écrasez-les avec le lait.
+Faites revenir l’oignon et les carottes en petits dés 8 minutes dans l’huile, puis ajoutez les lentilles et le coulis.
+Versez dans un plat, couvrez de purée et enfournez 20 minutes à 200 °C.
+
+risotto-champignons|Risotto aux champignons|35|2|bWBWG|v
+9100:150:Riz rond cru;champignons-de-paris:350:Champignons;oignon:80:Oignon;12069:80:Fromage frais à tartiner allégé;beurre:10:Beurre;huile-d-olive:5:Huile d’olive;11014:5:Persil frais
+Faites dorer les champignons 8 minutes dans l’huile, puis réservez-les.
+Faites revenir l’oignon dans le beurre, ajoutez le riz et remuez 2 minutes.
+Versez 60 cl d’eau chaude, louche après louche, en remuant souvent, pendant 18 à 20 minutes.
+Ajoutez hors du feu le fromage frais, les champignons et le persil.
+
+frittata|Frittata poivron, pommes de terre et feta|35|3|yYRWG|v
+22000:330:Œufs (6);4008:300:Pommes de terre épluchées;20041:200:Poivron;oignon:100:Oignon;feta:70:Feta;huile-d-olive:15:Huile d’olive
+Faites cuire les pommes de terre en petits dés 10 minutes dans l’eau.
+Faites revenir l’oignon et le poivron 8 minutes dans l’huile, puis ajoutez les pommes de terre.
+Versez les œufs battus, émiettez la feta et laissez prendre 10 à 12 minutes à feu doux, à couvert. Bon chaud ou froid.
+
+poivrons-farcis|Poivrons farcis au quinoa et pois chiches|50|2|rRWTG|v
+20041:500:Poivrons (4);9340:100:Quinoa cru;20532:150:Pois chiches en boîte, égouttés;20169:200:Tomates concassées en boîte;feta:70:Feta;huile-d-olive:10:Huile d’olive;11042:2:Cumin
+Préchauffez le four à 200 °C et faites cuire le quinoa.
+Mélangez-le avec les pois chiches, les tomates, le cumin et la moitié de la feta.
+Garnissez les poivrons coupés en deux, ajoutez l’huile et le reste de feta.
+Enfournez 30 minutes avec un fond d’eau dans le plat.
+
+polenta-oeufs|Polenta crémeuse, champignons et œufs|20|2|bYBWY|v
+9614:120:Polenta précuite;lait-demi-ecreme:300:Lait demi-écrémé;champignons-de-paris:300:Champignons;22000:220:Œufs (4);gruyere-rape:30:Emmental râpé;huile-d-olive:10:Huile d’olive
+Dorez les champignons 8 minutes dans la moitié de l’huile.
+Portez le lait et 30 cl d’eau à frémissement, versez la polenta en pluie et remuez 5 minutes. Ajoutez l’emmental.
+Faites cuire les œufs au plat dans le reste d’huile, et servez-les sur la polenta avec les champignons.
+
+tofu-cacahuete|Tofu sauce cacahuète et haricots verts|25|2|oTGWB|v
+20904:260:Tofu ferme;9119:110:Riz basmati cru;20061:300:Haricots verts;15202:40:Beurre de cacahuète;11104:20:Sauce soja;2007:15:Jus de citron;huile-de-colza:5:Huile de colza
+Faites cuire le riz et les haricots verts.
+Dorez le tofu en dés 8 minutes dans l’huile.
+Délayez le beurre de cacahuète avec la sauce soja, le citron et 5 cuillères à soupe d’eau chaude.
+Versez sur le tofu et les haricots, réchauffez 1 minute et servez avec le riz.
+
+ratatouille-oeufs|Ratatouille aux œufs|45|2|lPGRY|v
+20053:300:Aubergine;20020:300:Courgettes;20041:150:Poivron;20169:400:Tomates concassées en boîte;oignon:100:Oignon;22000:220:Œufs (4);huile-d-olive:20:Huile d’olive;pain-complet:80:Pain complet
+Faites revenir l’oignon, l’aubergine et le poivron en dés 10 minutes dans l’huile.
+Ajoutez les courgettes et les tomates, et laissez mijoter 25 minutes.
+Creusez quatre trous, cassez-y les œufs et couvrez 6 à 8 minutes. Servez avec le pain.
+
+pizza-legumes|Pizza aux légumes et mozzarella|30|3|yTRGW|v
+23402:260:Pâte à pizza;sauce-tomate:150:Coulis de tomate;19590:150:Mozzarella;20020:200:Courgette;20041:100:Poivron;20217:40:Roquette;huile-d-olive:5:Huile d’olive
+Préchauffez le four à 220 °C.
+Faites revenir la courgette et le poivron en fines lamelles 5 minutes dans l’huile.
+Étalez la pâte, puis le coulis, les légumes et la mozzarella en morceaux.
+Enfournez 12 à 15 minutes et ajoutez la roquette à la sortie du four.
 `;
