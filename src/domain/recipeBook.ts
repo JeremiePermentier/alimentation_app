@@ -51,6 +51,75 @@ Mixez les bananes, les œufs, les flocons et la levure.
 Laissez reposer 5 minutes.
 Faites cuire de petites louches 2 minutes de chaque côté dans une poêle huilée.
 
+skyr-kiwi|Skyr, kiwi et noix|5|1|lWGBY|vm
+skyr-nature:200:Skyr nature;13021:150:Kiwis;flocons-d-avoine:40:Flocons d’avoine;15005:15:Noix;miel:8:Miel
+Versez le skyr dans un bol et mélangez-le avec les flocons.
+Ajoutez les kiwis en morceaux, les noix concassées et le miel.
+
+avoine-nuit|Avoine de la veille aux framboises|5|1|rWYRB|vm
+flocons-d-avoine:50:Flocons d’avoine;skyr-nature:100:Skyr nature;lait-demi-ecreme:120:Lait demi-écrémé;framboises:80:Framboises;15034:10:Graines de lin
+La veille, mélangez les flocons, le skyr, le lait et les graines de lin dans un bocal.
+Fermez et laissez une nuit au réfrigérateur.
+Le matin, ajoutez les framboises et mangez froid.
+
+porridge-pomme|Porridge pomme et cannelle|10|1|oWYBG|vm
+flocons-d-avoine:50:Flocons d’avoine;lait-demi-ecreme:250:Lait demi-écrémé;pomme:120:Pomme;11025:1:Cannelle;15005:15:Noix
+Coupez la pomme en petits dés.
+Faites chauffer les flocons, la pomme et la cannelle dans le lait 5 à 7 minutes en remuant.
+Parsemez de noix concassées.
+
+porridge-cacao|Porridge cacao et beurre de cacahuète|10|1|yBYWB|vm
+flocons-d-avoine:50:Flocons d’avoine;lait-demi-ecreme:250:Lait demi-écrémé;18100:8:Cacao non sucré;banane:80:Banane;15202:15:Beurre de cacahuète
+Mélangez les flocons et le cacao, puis versez le lait.
+Faites chauffer 5 minutes en remuant.
+Ajoutez la banane en rondelles et le beurre de cacahuète.
+
+oeufs-saumon|Œufs brouillés au saumon fumé|10|1|bYOBG|m
+22000:110:Œufs (2);26037:50:Saumon fumé;pain-complet:60:Pain complet;beurre:5:Beurre;11003:3:Ciboulette fraîche
+Battez les œufs et poivrez-les. Ne salez pas, le saumon l’est déjà.
+Faites-les cuire dans le beurre à feu doux, en remuant sans arrêt.
+Servez sur le pain grillé, avec le saumon et la ciboulette.
+
+tartine-jambon|Tartines jambon et fromage frais|5|1|yBPWR|m
+pain-complet:70:Pain complet;12069:30:Fromage frais à tartiner allégé;28900:60:Jambon cuit supérieur;tomates-cerises:80:Tomates cerises
+Faites griller le pain et étalez le fromage frais.
+Ajoutez le jambon et les tomates cerises coupées en deux.
+
+omelette-epinards|Omelette épinards et feta|10|1|lYGWB|vm
+22000:165:Œufs (3);20270:60:Pousses d’épinards;feta:30:Feta;huile-d-olive:5:Huile d’olive;pain-complet:40:Pain complet
+Faites tomber les épinards 1 minute dans l’huile.
+Versez les œufs battus et laissez prendre à feu doux.
+Émiettez la feta, pliez l’omelette et servez avec le pain.
+
+smoothie-fraise|Smoothie banane, fraises et avoine|5|1|rPWYR|vm
+banane:100:Banane;13014:100:Fraises;lait-demi-ecreme:200:Lait demi-écrémé;skyr-nature:100:Skyr nature;flocons-d-avoine:25:Flocons d’avoine
+Mettez tous les ingrédients dans un mixeur.
+Mixez 1 minute, jusqu’à ce que les flocons disparaissent, et buvez aussitôt.
+
+tartine-ricotta|Tartines ricotta, poire et noix|5|1|yBWGB|vm
+pain-complet:70:Pain complet;19585:80:Ricotta;13037:100:Poire;15005:10:Noix;miel:5:Miel
+Faites griller le pain et étalez la ricotta.
+Ajoutez la poire en lamelles, les noix concassées et le miel.
+
+pain-perdu|Pain perdu aux fraises|15|2|oBYRW|vm
+pain-complet:160:Pain complet;22000:110:Œufs (2);lait-demi-ecreme:150:Lait demi-écrémé;11025:1:Cannelle;beurre:8:Beurre;13014:200:Fraises
+Battez les œufs avec le lait et la cannelle.
+Trempez les tranches de pain des deux côtés, le temps qu’elles s’imbibent.
+Faites-les dorer dans le beurre 2 à 3 minutes de chaque côté. Servez avec les fraises.
+
+tofu-brouille|Tofu brouillé aux tomates|10|1|yYRBG|vm
+20904:150:Tofu ferme;tomates-cerises:100:Tomates cerises;huile-d-olive:5:Huile d’olive;11005:2:Curry en poudre;pain-complet:60:Pain complet
+Émiettez le tofu à la fourchette.
+Faites-le dorer 5 minutes dans l’huile avec le curry, puis ajoutez les tomates coupées en deux.
+Laissez cuire 2 minutes, salez et servez avec le pain grillé.
+
+muffins-avoine|Muffins banane, avoine et chocolat|35|6|bBYBW|vm
+banane:250:Bananes;22000:110:Œufs (2);flocons-d-avoine:150:Flocons d’avoine;skyr-nature:100:Skyr nature;31074:40:Chocolat noir 70 %;11046:8:Levure chimique
+Préchauffez le four à 180 °C.
+Mixez les bananes, les œufs, les flocons, le skyr et la levure, puis ajoutez le chocolat haché.
+Répartissez dans 6 moules et enfournez 20 à 25 minutes. Une part correspond à un muffin.
+Gardez-les 2 à 3 jours au réfrigérateur, ou congelez-les.
+
 poulet-legumes|Poulet rôti aux légumes|45|4|oBGRY|
 36017:560:Filets de poulet crus;20020:400:Courgettes;20041:300:Poivrons;4008:600:Pommes de terre épluchées;huile-d-olive:30:Huile d’olive;11000:8:Ail
 Préchauffez le four à 200 °C.
