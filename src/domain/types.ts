@@ -59,6 +59,8 @@ export interface Recipe {
   steps: string[];
   vegetarian?: boolean;
   breakfast?: boolean;
+  /** Rapide ou facile à emporter. */
+  lunch?: boolean;
   /** Fond puis quatre ingrédients, pour l'illustration. */
   colors?: string;
   custom?: boolean;

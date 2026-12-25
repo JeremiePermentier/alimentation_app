@@ -19,7 +19,7 @@ function buildBook(): Recipe[] {
       if (!food) throw new Error(`Ingrédient inconnu : ${ref} (${name})`);
       return toIngredient(food, +grams, `${id}-${i}`, label);
     });
-    return { id: `recette-${id}`, name, minutes: +minutes, servings: +servings, colors, vegetarian: flags.includes('v'), breakfast: flags.includes('m'), ingredients, steps };
+    return { id: `recette-${id}`, name, minutes: +minutes, servings: +servings, colors, vegetarian: flags.includes('v'), breakfast: flags.includes('m'), lunch: flags.includes('l'), ingredients, steps };
   });
 }
 
@@ -40,12 +40,13 @@ export const recipeEntry = (recipe: Recipe, servings: number, id: string): Entry
   id, foodId: recipe.id, name: recipe.name, grams: servings * 100, per100: perServing(recipe), unit: 'serving',
 });
 
-export const RECIPE_FILTERS = ['all', 'mine', 'breakfast', 'main', 'vegetarian', 'protein', 'quick'] as const;
+export const RECIPE_FILTERS = ['all', 'mine', 'breakfast', 'lunch', 'main', 'vegetarian', 'protein', 'quick'] as const;
 export type RecipeFilter = (typeof RECIPE_FILTERS)[number];
 
 export function matchesFilter(r: Recipe, filter: RecipeFilter): boolean {
   if (filter === 'mine') return !!r.custom;
   if (filter === 'breakfast') return !!r.breakfast;
+  if (filter === 'lunch') return !!r.lunch;
   if (filter === 'main') return !r.breakfast;
   if (filter === 'vegetarian') return !!r.vegetarian;
   if (filter === 'protein') return perServing(r).protein >= 25;

@@ -851,8 +851,10 @@ describe('recettes', () => {
       expect(r.ingredients.filter((i) => meat.test(i.name)), r.name).toEqual([]);
   });
   it('sépare les recettes du matin de celles du midi et du soir', () => {
-    const names = (f: 'breakfast' | 'main') => RECIPES.filter((r) => matchesFilter(r, f)).map((r) => r.name);
+    const names = (f: 'breakfast' | 'lunch' | 'main') => RECIPES.filter((r) => matchesFilter(r, f)).map((r) => r.name);
     expect(names('breakfast').length + names('main').length).toBe(RECIPES.length);
+    expect(names('main')).toEqual(expect.arrayContaining(names('lunch')));
+    expect(names('lunch')).toContain('Salade de pâtes au thon');
     expect(names('main')).toContain('Shakshuka, œufs à la tomate');
     expect(names('main')).not.toContain('Pancakes à la banane');
   });

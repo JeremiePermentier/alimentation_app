@@ -1,10 +1,10 @@
 /**
  * Catalogue de recettes. Première ligne : id|nom|minutes|parts|couleurs|drapeaux
- * (v = végétarien, m = petit-déjeuner). Puis les ingrédients, pesés crus sauf mention contraire,
+ * (v = végétarien, m = petit-déjeuner, l = pratique le midi). Puis les ingrédients, pesés crus sauf mention contraire,
  * « identifiant:grammes:libellé » (un nombre est un code Ciqual), et enfin les étapes.
  */
 export const RECIPE_BOOK = `
-bol-saumon|Bol saumon, riz et avocat|25|2|rWOGK|
+bol-saumon|Bol saumon, riz et avocat|25|2|rWOGK|l
 9119:140:Riz basmati cru;26036:240:Pavé de saumon cru;avocat:140:Avocat;concombre:150:Concombre;11104:20:Sauce soja;15010:6:Graines de sésame
 Faites cuire le riz, puis laissez-le tiédir.
 Saisissez le saumon à la poêle, 3 à 4 minutes de chaque côté, sans matière grasse.
@@ -17,7 +17,7 @@ Faites revenir l’oignon et l’ail hachés dans l’huile, puis ajoutez le cur
 Versez les lentilles rincées, les tomates, le lait de coco et 40 cl d’eau.
 Laissez mijoter 20 minutes en remuant. Salez en fin de cuisson.
 
-salade-pois-chiches|Salade de pois chiches et feta|10|2|lBGRW|v
+salade-pois-chiches|Salade de pois chiches et feta|10|2|lBGRW|vl
 20532:265:Pois chiches en boîte, égouttés;feta:80:Feta;tomates-cerises:200:Tomates cerises;concombre:200:Concombre;20238:40:Oignon rouge;huile-d-olive:15:Huile d’olive;2007:20:Jus de citron
 Rincez et égouttez les pois chiches.
 Coupez les tomates, le concombre et l’oignon.
@@ -177,7 +177,7 @@ Faites dorer le tofu en dés dans l’huile, puis réservez-le.
 Faites sauter les légumes 6 minutes, puis remettez le tofu avec la sauce soja.
 Parsemez de sésame et servez avec le riz.
 
-taboule|Taboulé aux herbes et poulet|20|4|lWGRG|
+taboule|Taboulé aux herbes et poulet|20|4|lWGRG|l
 9610:240:Semoule crue;36017:320:Filets de poulet crus;20276:300:Tomates;concombre:250:Concombre;11014:30:Persil frais;11027:15:Menthe fraîche;2007:60:Jus de citron;huile-d-olive:35:Huile d’olive
 Versez le même volume d’eau bouillante sur la semoule, couvrez 5 minutes, puis égrainez.
 Faites cuire le poulet à la poêle, à cœur, et coupez-le en dés.
@@ -202,13 +202,13 @@ Faites revenir l’oignon et les courgettes en rondelles 10 minutes dans l’hui
 Versez dans un plat avec les œufs battus et la crème.
 Couvrez de fromage et enfournez 25 minutes.
 
-wrap-dinde|Wrap dinde et crudités|10|1|oTGRW|
+wrap-dinde|Wrap dinde et crudités|10|1|oTGRW|l
 tortilla-de-ble:60:Tortilla de blé;blanc-de-dinde-en-tranches:80:Blanc de dinde;salade-verte:30:Salade;20276:80:Tomate;fromage-de-chevre-frais:30:Fromage de chèvre frais
 Tartinez la tortilla de fromage frais.
 Ajoutez la dinde, la salade et la tomate en tranches.
 Roulez serré et coupez en deux.
 
-salade-thon|Salade de pommes de terre et thon|30|2|bYPGW|
+salade-thon|Salade de pommes de terre et thon|30|2|bYPGW|l
 4008:400:Pommes de terre épluchées;thon-en-conserve-au-naturel:140:Thon au naturel, égoutté;20061:200:Haricots verts;22000:110:Œufs (2);20276:150:Tomates;vinaigrette:30:Vinaigrette
 Faites cuire les pommes de terre et les haricots verts à l’eau.
 Faites durcir les œufs 9 minutes.
@@ -291,4 +291,75 @@ minestrone|Minestrone aux haricots blancs|35|3|lRYGO|v
 Faites revenir l’oignon, les carottes et la courgette en dés 5 minutes dans l’huile.
 Ajoutez les tomates et 1 litre d’eau, puis laissez mijoter 15 minutes.
 Ajoutez les pâtes et les haricots, et poursuivez jusqu’à ce que les pâtes soient cuites.
+
+pates-thon|Salade de pâtes au thon|20|2|bYPRY|l
+9810:160:Pâtes sèches;thon-en-conserve-au-naturel:140:Thon au naturel, égoutté;tomates-cerises:200:Tomates cerises;mais-en-conserve:100:Maïs en boîte, égoutté;huile-d-olive:20:Huile d’olive;2007:15:Jus de citron
+Faites cuire les pâtes, puis rincez-les à l’eau froide.
+Mélangez avec le thon, les tomates coupées en deux et le maïs.
+Assaisonnez avec l’huile et le citron. Se garde jusqu’au lendemain au réfrigérateur.
+
+bol-poulet-quinoa|Bol poulet, quinoa et avocat|25|2|lWGOB|l
+9340:130:Quinoa cru;36017:260:Filets de poulet crus;avocat:100:Avocat;carotte-crue:150:Carottes;concombre:150:Concombre;11104:20:Sauce soja;huile-d-olive:10:Huile d’olive
+Faites cuire le quinoa, puis laissez-le tiédir.
+Coupez le poulet en lanières et faites-le cuire à cœur dans l’huile, 8 à 10 minutes. Ajoutez la sauce soja.
+Servez avec les carottes râpées, le concombre et l’avocat.
+
+riz-nicoise|Salade de riz niçoise|25|2|yWGRY|vl
+9119:140:Riz basmati cru;22000:220:Œufs (4);20061:200:Haricots verts;20276:200:Tomates;vinaigrette:40:Vinaigrette
+Faites cuire le riz et refroidissez-le vite sous l’eau froide.
+Faites cuire les œufs 10 minutes et les haricots 8 minutes à l’eau bouillante.
+Mélangez le tout avec les tomates et la vinaigrette. Gardez au réfrigérateur et mangez dans la journée.
+
+sandwich-poulet|Sandwich poulet et crudités|10|1|oBWRG|l
+pain-complet:110:Pain complet;poulet-blanc-cuit:90:Blanc de poulet cuit;12069:30:Fromage frais à tartiner allégé;20276:80:Tomate;salade-verte:30:Salade
+Étalez le fromage frais sur le pain.
+Ajoutez le poulet en tranches, la tomate et la salade, puis refermez.
+
+wrap-thon|Wraps thon et carottes râpées|10|1|rTPOG|l
+tortilla-de-ble:120:Tortillas de blé (2);thon-en-conserve-au-naturel:100:Thon au naturel, égoutté;skyr-nature:50:Skyr nature;carotte-crue:80:Carotte;salade-verte:30:Salade;2007:5:Jus de citron
+Écrasez le thon avec le skyr et le citron, poivrez.
+Répartissez sur les tortillas avec la carotte râpée et la salade.
+Roulez en serrant et coupez en deux.
+
+lentilles-saumon|Salade de lentilles au saumon fumé|30|2|bBOGW|l
+20585:160:Lentilles vertes sèches;26037:100:Saumon fumé;concombre:150:Concombre;skyr-nature:80:Skyr nature;11013:10:Moutarde;2007:15:Jus de citron;huile-d-olive:15:Huile d’olive
+Faites cuire les lentilles 20 à 25 minutes dans l’eau, puis rincez-les à l’eau froide.
+Mélangez le skyr, la moutarde, le citron et l’huile.
+Ajoutez le concombre en dés, le saumon en lanières et la sauce.
+
+boulgour-betterave|Boulgour, betterave et feta|20|2|rWPWB|vl
+9690:140:Boulgour cru;20003:250:Betterave cuite;feta:100:Feta;15005:20:Noix;salade-verte:40:Salade;huile-d-olive:10:Huile d’olive;2007:15:Jus de citron
+Faites cuire le boulgour, puis laissez-le refroidir.
+Ajoutez la betterave en dés, la feta émiettée et les noix.
+Assaisonnez avec l’huile et le citron, et servez sur la salade.
+
+semoule-pois-chiches|Semoule aux légumes et pois chiches|20|2|oYGRB|vl
+9681:130:Semoule de couscous sèche;20532:265:Pois chiches en boîte, égouttés;20020:250:Courgette;20041:150:Poivron;huile-d-olive:20:Huile d’olive;11042:3:Cumin
+Faites dorer la courgette et le poivron en dés 10 minutes dans l’huile, avec le cumin.
+Ajoutez les pois chiches et réchauffez 3 minutes.
+Versez de l’eau bouillante sur la semoule, couvrez 5 minutes, puis mélangez. Bon chaud ou froid.
+
+tartine-sardines|Tartines de sardines à la tomate|5|1|bBPRG|l
+pain-complet:110:Pain complet;26034:95:Sardines en boîte, égouttées;20276:120:Tomate;salade-verte:30:Salade;2007:5:Jus de citron
+Écrasez les sardines avec le citron et poivrez.
+Étalez sur le pain grillé, ajoutez la tomate en tranches et servez avec la salade.
+
+riz-saute|Riz sauté au jambon et petits pois|20|2|lWGRY|l
+9119:150:Riz basmati cru;22000:110:Œufs (2);20084:150:Petits pois surgelés;28900:100:Jambon cuit supérieur;carotte-crue:100:Carotte;11104:15:Sauce soja;huile-de-colza:10:Huile de colza
+Faites cuire le riz.
+Faites revenir la carotte en petits dés et les petits pois 6 minutes dans l’huile.
+Ajoutez les œufs battus et remuez, puis le riz, le jambon en dés et la sauce soja.
+
+salade-cesar|Salade César légère|20|2|yGBWG|l
+36017:280:Filets de poulet crus;20270:150:Salade;pain-complet:100:Pain complet;parmesan:30:Parmesan;skyr-nature:100:Skyr nature;11013:10:Moutarde;2007:10:Jus de citron;huile-d-olive:20:Huile d’olive
+Coupez le pain en dés et dorez-le avec la moitié de l’huile.
+Faites cuire le poulet à cœur dans le reste d’huile, 5 à 6 minutes de chaque côté, puis tranchez-le.
+Mélangez le skyr, la moutarde, le citron et la moitié du parmesan.
+Servez la salade avec le poulet, la sauce, les croûtons et le reste du parmesan.
+
+quesadillas|Quesadillas aux haricots rouges|15|2|rTRYG|vl
+tortilla-de-ble:160:Tortillas de blé (4);20524:250:Haricots rouges en boîte, égouttés;gruyere-rape:60:Emmental râpé;20041:150:Poivron;mais-en-conserve:80:Maïs en boîte, égoutté;11049:3:Paprika
+Écrasez grossièrement les haricots avec le paprika, puis ajoutez le maïs et le poivron en petits dés.
+Étalez sur deux tortillas, parsemez de fromage et couvrez avec les deux autres.
+Faites dorer 3 minutes de chaque côté à la poêle, sans matière grasse, et coupez en parts.
 `;
