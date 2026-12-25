@@ -57,6 +57,15 @@ export interface Recipe {
   custom?: boolean;
 }
 
+/** Un repas habituel, copié depuis le journal. */
+export interface SavedMeal {
+  id: string;
+  name: string;
+  /** Moment de la journée où il a été enregistré. */
+  meal: MealId;
+  entries: Entry[];
+}
+
 export type Level = 'easy' | 'medium' | 'hard';
 
 export interface Exercise {
@@ -120,6 +129,7 @@ export interface AppState {
   customFoods: Food[];
   favorites: string[];
   recipes: Recipe[];
+  savedMeals: SavedMeal[];
   supplements: Supplement[];
   /** Séances et pesées de Muscu déjà reprises. */
   muscuSeen: string[];

@@ -8,6 +8,7 @@ import { burned, lastExercise, SPORTS, weightOn } from './sports';
 import { calendarFile, firstDate, googleLink, REMINDERS } from './reminders';
 import { adjustment, shouldNotify } from './adjust';
 import { fromMuscu, importMuscu, readPaste } from './muscu';
+import { matching, savedFor, saveMeal, suggestName } from './savedMeals';
 import { proteinMeal, supplementReminder } from './supplements';
 import { initialState, parseState } from './state';
 import type { Entry, Profile } from './types';
@@ -256,6 +257,38 @@ describe('séances de Muscu', () => {
   it('ignore des données illisibles', () => {
     const s = start();
     for (const bad of [null, 'x', [], {}, { history: 'x', weights: 3 }, { history: [null, { id: 'a' }, { id: 'b', start: 5, end: 1 }, { id: 3, start: 1, end: 2 }], weights: [{ id: 'w', d: 1, kg: 'x' }] }]) expect(importMuscu(s, bad, today)).toBe(s);
+  });
+});
+
+describe('repas enregistrés', () => {
+  const a = { ...e(100), id: 'a' };
+  const b = { ...e(200, 50), id: 'b', foodId: 'pain', name: 'Pain, complet' };
+  const meal = (id: string, name: string, at: 'breakfast' | 'dinner' = 'breakfast') => ({ id, name, meal: at, entries: [a, b] });
+  it('remplace le repas du même nom, sans tenir compte des accents ni des majuscules', () => {
+    let s = saveMeal(initialState(), meal('1', 'Matin pressé'));
+    s = saveMeal(s, { ...meal('2', 'matin PRESSE'), entries: [a] });
+    expect(s.savedMeals).toEqual([{ ...meal('1', 'matin PRESSE'), entries: [a] }]);
+    expect(saveMeal(s, meal('3', 'Autre')).savedMeals).toHaveLength(2);
+  });
+  it('montre d’abord les repas du même moment et cherche par nom', () => {
+    const s = [meal('1', 'Zeste'), meal('2', 'Pâtes', 'dinner'), meal('3', 'Avoine')].reduce(saveMeal, initialState());
+    expect(savedFor(s, 'breakfast').map((m) => m.id)).toEqual(['3', '1', '2']);
+    expect(savedFor(s, 'dinner')[0].id).toBe('2');
+    expect(savedFor(s, 'breakfast', 'pates').map((m) => m.id)).toEqual(['2']);
+  });
+  it('reconnaît un repas déjà noté, une seule fois par aliment', () => {
+    const m = meal('1', 'x');
+    expect(matching([{ ...b, id: '8' }, { ...a, id: '9' }], m)).toEqual(['9', '8']);
+    expect(matching([a], m)).toBeNull();
+    expect(matching([a, { ...b, grams: 60 }], m)).toBeNull();
+    expect(matching([a], { ...m, entries: [a, a] })).toBeNull();
+  });
+  it('propose un nom et survit à une sauvegarde', () => {
+    expect(suggestName([a, b])).toBe('Pomme et Pain');
+    const s = saveMeal(initialState(), meal('1', 'x'));
+    expect(parseState(JSON.parse(JSON.stringify(s)))).toEqual(s);
+    const { savedMeals: _, ...old } = initialState();
+    expect(parseState(old)?.savedMeals).toEqual([]);
   });
 });
 

@@ -5,6 +5,7 @@ import { dayEntries, dayTarget, scale, total } from '../domain/nutrition';
 import { MEALS, type Food, type MealId } from '../domain/types';
 import { back, navigate } from '../router';
 import { addFood, newId, updateMeal, useAppState } from '../store';
+import { SavedMealsCard, SaveMealButton } from './SavedMeals';
 import { Choices, dec, Icon, IconButton, int, PageHeader, quantity, useHistoryState, useNow } from '../ui';
 
 type At = { date: string; meal: MealId };
@@ -46,6 +47,7 @@ export function MealScreen({ date, meal }: At) {
         ))}
         {!entries.length && <p className="empty">Ce repas est vide.</p>}
       </section>
+      <SaveMealButton key={`${date}/${meal}`} meal={meal} entries={entries} />
       <CopyButton date={date} meal={meal} />
       <div className="action"><button type="button" className="btn primary" onClick={() => navigate(`/ajouter/${date}/${meal}`)}><Icon name="plus" />Ajouter un aliment</button></div>
     </main>
@@ -76,6 +78,7 @@ export function AddScreen({ date, meal }: At) {
         <label className="search"><Icon name="search" size={20} /><input type="search" enterKeyHint="search" autoComplete="off" aria-label="Chercher un aliment" placeholder="Chercher un aliment" value={query} onChange={(e) => setQuery(e.target.value)} /></label>
         <button type="button" className="scan-btn" aria-label="Scanner un code-barres" onClick={() => navigate(`/scanner/${date}/${meal}`)}><Icon name="scan" size={24} /></button>
       </div>
+      <SavedMealsCard date={date} meal={meal} query={query} />
       <Choices label="Liste" value={tab} onChange={setTab} options={[{ value: 'frequent', name: 'Fréquents' }, { value: 'favorites', name: 'Favoris' }, { value: 'mine', name: 'Mes aliments' }]} />
       {!query && <button type="button" className="btn outline" onClick={() => navigate(`/recettes/${date}/${meal}`)}><Icon name="recipes" />Choisir une recette</button>}
       {!entries.length && !query && <CopyButton date={date} meal={meal} />}

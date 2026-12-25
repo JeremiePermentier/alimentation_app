@@ -243,3 +243,4 @@ button.row { width: 100%; padding-right: 8px; }
 .adjust .link { align-self: flex-start; }
 .notice { display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; }
 .notice b, .notice small { display: block; }
+.list-title { padding: 14px 0 4px; }

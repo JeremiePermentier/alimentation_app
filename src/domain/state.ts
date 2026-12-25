@@ -2,7 +2,7 @@ import { isKey } from './dates';
 import { emptyDay } from './nutrition';
 import { isTime, REMINDERS } from './reminders';
 import { reminderId } from './supplements';
-import { MEALS, type AppState, type Day, type Entry, type Exercise, type Fast, type Food, type Nutrients, type Profile, type Recipe, type Supplement } from './types';
+import { MEALS, type AppState, type Day, type Entry, type Exercise, type Fast, type Food, type Nutrients, type Profile, type Recipe, type SavedMeal, type Supplement } from './types';
 
 export const initialState = (): AppState => ({
   version: 1,
@@ -16,6 +16,7 @@ export const initialState = (): AppState => ({
   customFoods: [],
   favorites: [],
   recipes: [],
+  savedMeals: [],
   supplements: [],
   muscuSeen: [],
   reminders: { times: {}, weekday: 1 },
@@ -68,6 +69,12 @@ function recipe(v: unknown): Recipe | null {
   };
 }
 
+function savedMeal(v: unknown): SavedMeal | null {
+  if (!isObj(v) || typeof v.id !== 'string' || typeof v.name !== 'string' || !v.name.trim() || !MEALS.some((m) => m.id === v.meal)) return null;
+  const entries = list(v.entries, entry);
+  return entries.length ? { id: v.id, name: v.name, meal: v.meal as SavedMeal['meal'], entries } : null;
+}
+
 function supplement(v: unknown): Supplement | null {
   if (!isObj(v) || typeof v.id !== 'string' || typeof v.name !== 'string' || !v.name.trim() || !MEALS.some((m) => m.id === v.meal)) return null;
   return { id: v.id, name: v.name, dose: typeof v.dose === 'string' ? v.dose : '', meal: v.meal as Supplement['meal'] };
@@ -118,6 +125,7 @@ export function parseState(v: unknown): AppState | null {
   s.customFoods = list(v.customFoods, food);
   s.favorites = list(v.favorites, text);
   s.recipes = list(v.recipes, recipe);
+  s.savedMeals = list(v.savedMeals, savedMeal);
   s.supplements = list(v.supplements, supplement);
   s.muscuSeen = list(v.muscuSeen, text);
   if (isObj(v.reminders)) {

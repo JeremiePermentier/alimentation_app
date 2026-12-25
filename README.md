@@ -10,6 +10,11 @@ Ouvrir https://jeremiepermentier.github.io/alimentation_app/ puis :
 - **iPhone** (Safari) : Partager, puis « Sur l’écran d’accueil ».
 - **Android** (Chrome) : menu ⋮, puis « Installer l’application ».
 
+## Repas enregistrés
+
+Dans un repas du journal, « Enregistrer ce repas » garde ses aliments et leurs quantités. Il apparaît ensuite en haut de l’écran d’ajout,
+où un geste le note en entier. Enregistrer sous le même nom remplace l’ancien.
+
 ## Avec l’application Muscu
 
 [Muscu](https://github.com/JeremiePermentier/app_muscu) : « Copier pour Alimentation » à la fin d’une séance, puis ici, dans le journal,
