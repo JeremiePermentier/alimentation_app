@@ -12,9 +12,9 @@ Ouvrir https://jeremiepermentier.github.io/alimentation_app/ puis :
 
 ## Avec l’application Muscu
 
-[Muscu](https://github.com/JeremiePermentier/app_muscu) s’ouvre dans l’application (Journal, « Ouvrir Muscu »). Servie à la même adresse, elle
-partage le stockage du navigateur : ses séances et ses pesées s’ajoutent au journal. Sur iPhone, chaque icône de
-l’écran d’accueil a son propre stockage ; il faut donc utiliser Muscu depuis cette application.
+[Muscu](https://github.com/JeremiePermentier/app_muscu) : « Copier pour Alimentation » à la fin d’une séance, puis ici, dans le journal,
+« Coller ma séance ». La copie contient tout l’historique et chaque séance n’est reprise qu’une fois. Sur iPhone, chaque
+icône de l’écran d’accueil a son propre stockage : les deux applications ne peuvent pas lire leurs données directement.
 
 ## Développer
 

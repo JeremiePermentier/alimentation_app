@@ -61,6 +61,7 @@ const PATHS = {
   search: 'M11 5a6 6 0 1 0 0 12 6 6 0 0 0 0-12zM16 16l4 4',
   heart: 'M12 20S4 15 4 9a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 6-8 11-8 11z',
   trash: 'M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13',
+  paste: 'M9 5H6v15h12V5h-3M9 3h6v4H9zM12 10v6M9 14l3 3 3-3',
   edit: 'M4 20l1-5L16 4l4 4L9 19z',
 };
 

@@ -6,7 +6,7 @@ import { cleanBarcode, parseProduct } from './products';
 import { matchesFilter, perServing, recipeEntry, RECIPES } from './recipes';
 import { burned, lastExercise, SPORTS, weightOn } from './sports';
 import { calendarFile, firstDate, googleLink, REMINDERS } from './reminders';
-import { fromMuscu, importMuscu } from './muscu';
+import { fromMuscu, importMuscu, readPaste } from './muscu';
 import { proteinMeal, supplementReminder } from './supplements';
 import { initialState, parseState } from './state';
 import type { Entry, Profile } from './types';
@@ -236,6 +236,21 @@ describe('séances de Muscu', () => {
   it('reprend les pesées sans écraser celles des jours passés', () => {
     const s = importMuscu({ ...start(), weights: { '2026-12-20': 75, [today]: 75 } }, { weights: [{ id: 'w1', d: at(20, 8), kg: 80 }, { id: 'w2', d: at(22, 8), kg: 74.5 }, { id: 'w3', d: at(25, 8), kg: 74 }] }, today);
     expect(s.weights).toEqual({ '2026-12-20': 75, '2026-12-22': 74.5, [today]: 74 });
+  });
+  it('lit le texte copié et dit ce qui a été ajouté', () => {
+    const copy = (n: number) => JSON.stringify({ app: 'muscu', history: Array.from({ length: n }, (_, i) => ({ id: `s${i}`, name: 'Legs', start: at(20 + i, 18), end: at(20 + i, 19), sets: 12 })), weights: [{ id: 'w', d: at(22, 8), kg: 74 }] });
+    const first = readPaste(start(), copy(2), today)!;
+    expect(first.message).toBe('2 séances et 1 pesée ajoutées.');
+    expect(readPaste(first.state, copy(2), today)).toEqual({ state: first.state, message: 'Tout est déjà à jour.' });
+    expect(readPaste(first.state, copy(3), today)!.message).toBe('1 séance ajoutée.');
+    for (const other of ['', 'Bonjour', '12', 'null', '{}', '{"history":3}']) expect(readPaste(start(), other, today)).toBeNull();
+    const open = JSON.stringify({ history: [{ id: 'o', start: at(24, 8), end: at(24, 20), sets: 20 }] });
+    expect(readPaste(start(), open, today)!.state.days['2026-12-24'].exercises[0].minutes).toBe(60);
+  });
+  it('signale une séance déjà notée à la main', () => {
+    const s = start();
+    s.days[today] = { ...emptyDay(), exercises: [{ id: 'm', sport: 'musculation', name: 'Musculation', level: 'hard', minutes: 50, kcal: 320 }] };
+    expect(readPaste(s, JSON.stringify({ history: [session('a', 25, 60)] }), today)!.message).toMatch(/^Rien à ajouter/);
   });
   it('ignore des données illisibles', () => {
     const s = start();

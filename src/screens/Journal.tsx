@@ -5,6 +5,7 @@ import { sum } from '../domain/sports';
 import { MEALS } from '../domain/types';
 import { navigate, replace } from '../router';
 import { updateDay, useAppState } from '../store';
+import { PasteMuscu } from './PasteMuscu';
 import { SupplementsCard } from './Supplement';
 import { Icon, IconButton, int, litres, useNow } from '../ui';
 
@@ -109,7 +110,7 @@ export function JournalScreen({ date }: { date?: string }) {
             </button>
           </div>
         ))}
-        <button type="button" className="row row-main" onClick={() => navigate('/muscu')}><span className="grow"><b>Ouvrir Muscu</b><small>Vos séances s’ajoutent ici toutes seules</small></span><Icon name="next" /></button>
+        <PasteMuscu />
       </section>
 
       <SupplementsCard items={state.supplements} taken={day.taken} onAdd={() => navigate('/complement')} onOpen={(id) => navigate(`/complement/${id}`)}

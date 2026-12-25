@@ -1,7 +1,5 @@
 import { isKey } from './domain/dates';
 import { MEALS, type MealId } from './domain/types';
-import { useEffect } from 'react';
-import { syncMuscu } from './muscu';
 import { usePath } from './router';
 import { ExerciseScreen } from './screens/Exercise';
 import { FastingScreen } from './screens/Fasting';
@@ -9,7 +7,6 @@ import { CustomFoodScreen, FoodScreen } from './screens/Food';
 import { JournalScreen } from './screens/Journal';
 import { AddScreen, MealScreen } from './screens/Meal';
 import { GoalsScreen, Onboarding } from './screens/Goals';
-import { MuscuScreen } from './screens/Muscu';
 import { RecipeEditor, RecipeScreen, RecipesScreen, ServingScreen } from './screens/Recipes';
 import { RemindersScreen } from './screens/Reminders';
 import { ProgressScreen } from './screens/Progress';
@@ -33,7 +30,6 @@ function Screen({ path }: { path: string }) {
   const [page, date, meal, id] = parts;
   if (page === 'jeune') return <><FastingScreen /><Tabs active="/jeune" /></>;
   if (page === 'progres') return <><ProgressScreen /><Tabs active="/progres" /></>;
-  if (page === 'muscu') return <MuscuScreen />;
   if (page === 'complement') return <SupplementScreen key={path} id={parts[1]} />;
   if (page === 'rappels') return <RemindersScreen />;
   if (page === 'objectifs') return <><GoalsScreen /><Tabs active="/objectifs" /></>;
@@ -56,7 +52,6 @@ export function App() {
   const path = usePath();
   const { profile } = useAppState();
   const saveFailed = useSaveFailed();
-  useEffect(syncMuscu, [path, !profile]);
   return (
     <div className="app">
       {saveFailed && <p role="alert" className="banner">Enregistrement impossible : l’espace du téléphone est plein ou bloqué. Vos derniers changements seront perdus à la fermeture.</p>}

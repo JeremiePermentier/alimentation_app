@@ -3,8 +3,6 @@ import { emptyDay } from './nutrition';
 import { burned, weightOn } from './sports';
 import type { AppState, Exercise } from './types';
 
-/** Clé des données de l'application Muscu, servie à la même adresse. */
-export const MUSCU_KEY = 'muscu-v1';
 const SPORT = 'musculation';
 
 type Obj = Record<string, unknown>;
@@ -17,7 +15,7 @@ const LONGEST = 180;
 function minutesOf(s: Obj): number {
   const minutes = Math.round((Number(s.end) - Number(s.start)) / 60_000);
   if (minutes <= LONGEST) return Math.max(1, minutes);
-  const sets = items(s.exercises).reduce((n, e) => n + items(e.sets).length, 0);
+  const sets = typeof s.sets === 'number' ? s.sets : items(s.exercises).reduce((n, e) => n + items(e.sets).length, 0);
   return Math.min(LONGEST, Math.max(10, sets * 3));
 }
 
@@ -59,3 +57,28 @@ export function importMuscu(state: AppState, data: unknown, today: string): AppS
 
 const PREFIX = 'muscu-';
 export const fromMuscu = (e: Exercise) => e.id.startsWith(PREFIX);
+
+const plural = (n: number, word: string) => `${n} ${word}${n > 1 ? 's' : ''}`;
+
+/**
+ * Lit le texte copié par Muscu (« Copier pour Alimentation »), ou le contenu d'une de ses sauvegardes.
+ * Il contient tout l'historique : une séance oubliée est donc rattrapée la fois suivante.
+ * Renvoie null si le texte vient d'ailleurs.
+ */
+export function readPaste(state: AppState, text: string, today: string): { state: AppState; message: string } | null {
+  let data: unknown;
+  try {
+    data = JSON.parse(text);
+  } catch {
+    return null;
+  }
+  if (!isObj(data) || !Array.isArray(data.history)) return null;
+  const next = importMuscu(state, data, today);
+  if (next === state) return { state, message: 'Tout est déjà à jour.' };
+  const count = (s: AppState) => Object.values(s.days).reduce((n, d) => n + d.exercises.filter(fromMuscu).length, 0);
+  const sessions = count(next) - count(state);
+  const weighings = Object.keys(next.weights).filter((k) => next.weights[k] !== state.weights[k]).length;
+  const added = [sessions && plural(sessions, 'séance'), weighings && plural(weighings, 'pesée')].filter(Boolean).join(' et ');
+  if (!added) return { state: next, message: 'Rien à ajouter : c’est déjà noté dans votre journal.' };
+  return { state: next, message: `${added} ajoutée${sessions + weighings > 1 ? 's' : ''}.` };
+}
