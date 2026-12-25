@@ -846,12 +846,12 @@ describe('recettes', () => {
     }
   });
   it('ne classe pas de viande ni de poisson en végétarien', () => {
-    const meat = /poulet|bœuf|dinde|saumon|cabillaud|thon|crevette|jambon|lardon|parmesan|comté|sardine|maquereau|truite|merlu|porc|steak/i; // parmesan et comté : présure animale
+    const meat = /poulet|bœuf|dinde|saumon|cabillaud|thon|crevette|jambon|lardon|parmesan|pesto|gorgonzola|comté|sardine|maquereau|truite|merlu|porc|steak/i; // parmesan, pesto, gorgonzola et comté : présure animale
     for (const r of RECIPES.filter((x) => matchesFilter(x, 'vegetarian')))
       expect(r.ingredients.filter((i) => meat.test(i.name)), r.name).toEqual([]);
   });
   it('sépare les recettes du matin de celles du midi et du soir', () => {
-    const names = (f: 'breakfast' | 'lunch' | 'main' | 'snack' | 'dessert' | 'soup' | 'salad' | 'fish' | 'meat') => RECIPES.filter((r) => matchesFilter(r, f)).map((r) => r.name);
+    const names = (f: 'breakfast' | 'lunch' | 'main' | 'snack' | 'dessert' | 'soup' | 'salad' | 'fish' | 'meat' | 'pasta') => RECIPES.filter((r) => matchesFilter(r, f)).map((r) => r.name);
     expect(names('breakfast').length + names('main').length + names('snack').length + names('dessert').length).toBe(RECIPES.length);
     const at = (m: 'breakfast' | 'dinner' | 'snacks') => ideas({ ...initialState(), profile: p }, '2026-12-25', m, new Date(2026, 11, 25, 8)).map((i) => i.recipe!);
     expect(at('snacks').slice(0, 5).some((r) => r.snack)).toBe(true);
@@ -862,6 +862,8 @@ describe('recettes', () => {
     expect(names('fish')).toEqual(RECIPES.filter((r) => r.ingredients.some((i) => sea.test(i.name))).map((r) => r.name));
     const land = /poulet|dinde|bœuf|rumsteck|porc|jambon|lardon|saucisse|veau|agneau|lapin|canard/i;
     expect(names('meat')).toEqual(RECIPES.filter((r) => r.ingredients.some((i) => land.test(i.name))).map((r) => r.name));
+    const noodles = /pâtes|nouilles|gnocchi|lasagnes|macaroni|spaghetti|linguine|penne|tagliatelle/i;
+    expect(names('pasta')).toEqual(RECIPES.filter((r) => !r.soup && r.ingredients.some((i) => noodles.test(i.name))).map((r) => r.name));
     expect(RECIPES.filter((r) => r.vegetarian && (r.fish || r.meat))).toEqual([]);
     expect(names('soup')).toContain('Minestrone aux haricots blancs');
     expect(names('lunch')).toContain('Salade de pâtes au thon');

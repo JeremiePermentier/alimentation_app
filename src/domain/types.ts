@@ -67,6 +67,7 @@ export interface Recipe {
   salad?: boolean;
   fish?: boolean;
   meat?: boolean;
+  pasta?: boolean;
   /** Fond puis quatre ingrédients, pour l'illustration. */
   colors?: string;
   custom?: boolean;

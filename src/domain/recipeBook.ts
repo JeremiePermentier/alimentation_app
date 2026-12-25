@@ -1,6 +1,6 @@
 /**
  * Catalogue de recettes. Première ligne : id|nom|minutes|parts|couleurs|drapeaux
- * (v = végétarien, m = petit-déjeuner, l = pratique le midi, s = collation, d = dessert, p = soupe, a = salade, f = poisson, b = viande). Puis les ingrédients, pesés crus sauf mention contraire,
+ * (v = végétarien, m = petit-déjeuner, l = pratique le midi, s = collation, d = dessert, p = soupe, a = salade, f = poisson, b = viande, t = pâtes). Puis les ingrédients, pesés crus sauf mention contraire,
  * « identifiant:grammes:libellé » (un nombre est un code Ciqual), et enfin les étapes.
  */
 export const RECIPE_BOOK = `
@@ -133,7 +133,7 @@ Faites dorer l’oignon et le poulet en dés dans l’huile.
 Ajoutez le poivron, le curry et le lait de coco, puis laissez mijoter 15 minutes.
 Vérifiez que le poulet est cuit à cœur et servez avec le riz.
 
-pates-bolognaise|Pâtes à la bolognaise|35|4|rYRRG|b
+pates-bolognaise|Pâtes à la bolognaise|35|4|rYRRG|bt
 9810:320:Pâtes sèches;6250:400:Bœuf haché 5 % cru;sauce-tomate:400:Coulis de tomate;oignon:120:Oignon;carotte-crue:120:Carottes;huile-d-olive:15:Huile d’olive;parmesan:30:Parmesan
 Faites revenir l’oignon et les carottes en petits dés dans l’huile.
 Ajoutez le bœuf et faites-le bien cuire en l’émiettant.
@@ -164,7 +164,7 @@ Enfournez le saumon 12 à 15 minutes à 200 °C.
 Faites cuire le quinoa, et le brocoli 6 minutes à la vapeur.
 Assaisonnez d’huile et de citron.
 
-wok-crevettes|Nouilles sautées aux crevettes|20|2|yYOGR|f
+wok-crevettes|Nouilles sautées aux crevettes|20|2|yYOGR|ft
 9821:140:Nouilles aux œufs sèches;crevettes-cuites:200:Crevettes cuites décortiquées;carotte-crue:150:Carottes;20057:150:Brocoli;11104:30:Sauce soja;11000:4:Ail;huile-de-colza:15:Huile de colza
 Faites cuire les nouilles, puis égouttez-les.
 Faites sauter les carottes et le brocoli en petits morceaux 6 minutes dans l’huile, avec l’ail.
@@ -214,7 +214,7 @@ Faites cuire les pommes de terre et les haricots verts à l’eau.
 Faites durcir les œufs 9 minutes.
 Mélangez avec le thon et les tomates, puis assaisonnez.
 
-pates-epinards|Pâtes ricotta et épinards|20|2|lYGWG|v
+pates-epinards|Pâtes ricotta et épinards|20|2|lYGWG|vt
 9810:160:Pâtes sèches;20059:300:Épinards frais;19585:150:Ricotta;11000:4:Ail;huile-d-olive:10:Huile d’olive
 Faites cuire les pâtes et gardez un peu d’eau de cuisson.
 Faites tomber les épinards 3 minutes dans l’huile avec l’ail.
@@ -280,7 +280,7 @@ Préchauffez le four à 200 °C. Enfournez la butternut en cubes avec la moitié
 Faites cuire les lentilles 20 à 25 minutes dans l’eau, puis égouttez-les.
 Mélangez avec le reste d’huile, la moutarde et le citron. Ajoutez la butternut, le chèvre et les noix.
 
-gnocchis-brocoli|Gnocchis poêlés, brocoli et mozzarella|20|2|rYGWR|v
+gnocchis-brocoli|Gnocchis poêlés, brocoli et mozzarella|20|2|rYGWR|vt
 26264:300:Gnocchis à poêler;20057:350:Brocoli;19590:125:Mozzarella;sauce-tomate:200:Coulis de tomate;huile-d-olive:10:Huile d’olive
 Faites cuire le brocoli 5 minutes à la vapeur.
 Dorez les gnocchis dans l’huile 6 à 8 minutes, en remuant.
@@ -292,7 +292,7 @@ Faites revenir l’oignon, les carottes et la courgette en dés 5 minutes dans l
 Ajoutez les tomates et 1 litre d’eau, puis laissez mijoter 15 minutes.
 Ajoutez les pâtes et les haricots, et poursuivez jusqu’à ce que les pâtes soient cuites.
 
-pates-thon|Salade de pâtes au thon|20|2|bYPRY|laf
+pates-thon|Salade de pâtes au thon|20|2|bYPRY|laft
 9810:160:Pâtes sèches;thon-en-conserve-au-naturel:140:Thon au naturel, égoutté;tomates-cerises:200:Tomates cerises;mais-en-conserve:100:Maïs en boîte, égoutté;huile-d-olive:20:Huile d’olive;2007:15:Jus de citron
 Faites cuire les pâtes, puis rincez-les à l’eau froide.
 Mélangez avec le thon, les tomates coupées en deux et le maïs.
@@ -646,7 +646,7 @@ Râpez le céleri et arrosez-le aussitôt de citron.
 Mélangez le skyr, la moutarde et l’huile, puis enrobez le céleri.
 Ajoutez la pomme en petits dés et le jambon en lanières.
 
-lasagnes-epinards|Lasagnes ricotta et épinards|55|4|lGWRW|v
+lasagnes-epinards|Lasagnes ricotta et épinards|55|4|lGWRW|vt
 9810:200:Feuilles de lasagnes sèches;20083:600:Épinards surgelés;19585:400:Ricotta;sauce-tomate:500:Coulis de tomate;gruyere-rape:80:Emmental râpé;11000:4:Ail
 Préchauffez le four à 180 °C. Faites décongeler les épinards à la poêle avec l’ail, puis égouttez-les bien.
 Mélangez-les avec la ricotta et poivrez.
@@ -660,7 +660,7 @@ Mixez-les grossièrement avec les flocons, l’œuf, le cumin et la moitié de l
 Dorez-les 8 minutes dans la moitié de l’huile, puis réservez-les.
 Faites revenir le reste de l’oignon, ajoutez les tomates, laissez mijoter 10 minutes et remettez les boulettes.
 
-nouilles-tofu-fume|Nouilles au tofu fumé et brocoli|20|2|yYGTO|v
+nouilles-tofu-fume|Nouilles au tofu fumé et brocoli|20|2|yYGTO|vt
 20912:200:Tofu fumé;9863:120:Nouilles aux œufs sèches;20057:250:Brocoli;carotte-crue:150:Carottes;11104:15:Sauce soja;huile-de-colza:10:Huile de colza;15010:6:Graines de sésame
 Faites cuire les nouilles selon le paquet, puis égouttez-les.
 Faites sauter les carottes et le brocoli en petits morceaux 8 minutes dans l’huile, avec un fond d’eau.
@@ -793,7 +793,7 @@ Enrobez le poisson de paprika et faites-le cuire 3 minutes de chaque côté dans
 Mélangez le skyr et le reste du citron. Réchauffez les tortillas à la poêle.
 Garnissez de chou, de poisson émietté, d’avocat et de sauce.
 
-pates-saumon|Pâtes au saumon et aux courgettes|20|2|oYOGW|f
+pates-saumon|Pâtes au saumon et aux courgettes|20|2|oYOGW|ft
 9810:140:Pâtes sèches;26036:180:Pavés de saumon crus;20020:350:Courgettes;12069:80:Fromage frais à tartiner allégé;2007:15:Jus de citron;huile-d-olive:5:Huile d’olive;11093:5:Aneth frais
 Faites cuire les pâtes et gardez un verre d’eau de cuisson.
 Faites revenir les courgettes en petits dés 8 minutes dans l’huile, puis ajoutez le saumon en cubes 4 minutes.
@@ -864,7 +864,7 @@ Dorez le porc en cubes 6 minutes dans l’huile, puis réservez-le.
 Faites sauter l’oignon et le poivron 6 minutes, puis ajoutez l’ananas en morceaux et le gingembre.
 Remettez le porc avec la sauce soja et 5 cl d’eau, et laissez cuire 5 minutes, jusqu’à ce qu’il soit cuit à cœur.
 
-escalope-milanaise|Escalopes de veau panées et tagliatelles|30|2|bYRTG|b
+escalope-milanaise|Escalopes de veau panées et tagliatelles|30|2|bYRTG|bt
 6521:260:Escalopes de veau crues;22000:55:Œuf (1);7500:40:Chapelure;9810:130:Tagliatelles sèches;sauce-tomate:200:Coulis de tomate;huile-d-olive:20:Huile d’olive;salade-verte:80:Salade
 Aplatissez les escalopes, passez-les dans l’œuf battu puis dans la chapelure.
 Faites cuire les pâtes et réchauffez le coulis.
@@ -891,4 +891,85 @@ Faites cuire les pommes de terre 20 minutes dans l’eau, puis écrasez-les avec
 Faites revenir l’oignon et les carottes en petits dés 8 minutes dans l’huile.
 Ajoutez le bœuf et faites-le cuire 6 à 8 minutes, puis ajoutez le coulis.
 Versez dans un plat, couvrez de purée et d’emmental, puis enfournez 20 minutes à 200 °C.
+
+carbonara|Spaghettis à la carbonara|20|2|yYBWY|bt
+9810:160:Spaghettis secs;28720:80:Lardons fumés;22000:165:Œufs (3);parmesan:30:Parmesan
+Faites cuire les pâtes et gardez un verre d’eau de cuisson.
+Dorez les lardons à la poêle sans matière grasse, puis jetez le gras rendu.
+Battez les œufs avec le parmesan et du poivre.
+Hors du feu, mélangez les pâtes bien chaudes, les lardons, les œufs et un peu d’eau de cuisson, en remuant vite pour obtenir une sauce crémeuse.
+
+pates-pesto|Pâtes au pesto, haricots verts et mozzarella|20|2|lYGWG|t
+9810:150:Pâtes sèches;20061:300:Haricots verts;pesto:40:Pesto;19590:100:Mozzarella;tomates-cerises:150:Tomates cerises
+Faites cuire les pâtes, et ajoutez les haricots verts pour les 10 dernières minutes.
+Égouttez en gardant un peu d’eau de cuisson.
+Mélangez hors du feu avec le pesto et l’eau de cuisson, puis ajoutez les tomates coupées en deux et la mozzarella en dés.
+
+penne-arrabbiata|Penne à l’arrabbiata et pois chiches|25|2|rYRTG|vt
+9810:140:Penne sèches;20169:400:Tomates concassées en boîte;20532:200:Pois chiches en boîte, égouttés;20151:5:Piment;11000:8:Ail;huile-d-olive:15:Huile d’olive;11014:6:Persil frais
+Faites revenir l’ail et le piment émincés 1 minute dans l’huile, à feu doux.
+Ajoutez les tomates et les pois chiches, et laissez mijoter 15 minutes.
+Faites cuire les pâtes pendant ce temps.
+Mélangez avec la sauce et le persil.
+
+pates-poulet|Pâtes au poulet et aux champignons|25|2|bYBWG|bt
+9810:140:Tagliatelles sèches;36017:260:Filets de poulet crus;champignons-de-paris:300:Champignons;oignon:80:Oignon;creme-legere-15:100:Crème légère 15 %;huile-d-olive:10:Huile d’olive;11014:6:Persil frais
+Faites dorer le poulet en lanières 6 minutes dans l’huile, puis réservez-le.
+Faites revenir l’oignon et les champignons 8 minutes dans la même poêle.
+Faites cuire les pâtes pendant ce temps.
+Remettez le poulet avec la crème et laissez cuire 3 minutes, jusqu’à ce qu’il soit cuit à cœur. Mélangez avec les pâtes et le persil.
+
+pates-sardines|Pâtes aux sardines et au citron|20|2|yYBOG|ft
+9810:150:Spaghettis secs;26040:120:Sardines à l’huile d’olive, égouttées;20028:250:Fenouil;7500:20:Chapelure;2007:20:Jus de citron;huile-d-olive:10:Huile d’olive;11000:4:Ail
+Faites revenir le fenouil émincé 12 minutes dans l’huile avec l’ail et un fond d’eau.
+Faites cuire les pâtes et gardez un verre d’eau de cuisson.
+Dorez la chapelure 2 minutes à sec dans une autre poêle.
+Ajoutez les sardines écrasées, le citron et les pâtes au fenouil, allongez d’eau de cuisson et parsemez de chapelure.
+
+linguine-crevettes|Linguines aux crevettes, tomates et ail|20|2|rYORG|ft
+9810:160:Linguines sèches;crevettes-cuites:220:Crevettes cuites décortiquées;tomates-cerises:300:Tomates cerises;20217:60:Roquette;11000:8:Ail;huile-d-olive:20:Huile d’olive;2007:10:Jus de citron
+Faites cuire les pâtes et gardez un verre d’eau de cuisson.
+Faites revenir l’ail 1 minute dans l’huile, puis ajoutez les tomates coupées en deux et laissez cuire 6 minutes.
+Ajoutez les crevettes 2 minutes, puis le citron.
+Mélangez avec les pâtes, un peu d’eau de cuisson et la roquette.
+
+bolognaise-lentilles|Bolognaise de lentilles corail|35|4|oYROG|vt
+9870:280:Pâtes complètes sèches;20535:180:Lentilles corail sèches;20169:800:Tomates concassées en boîte;carotte-crue:200:Carottes;oignon:150:Oignon;20068:40:Concentré de tomate;huile-d-olive:20:Huile d’olive;11000:6:Ail
+Faites revenir l’oignon, l’ail et les carottes en petits dés 8 minutes dans l’huile.
+Ajoutez les lentilles rincées, les tomates, le concentré et 25 cl d’eau.
+Laissez mijoter 20 minutes en remuant de temps en temps, en ajoutant de l’eau si la sauce accroche.
+Faites cuire les pâtes et servez-les avec la sauce.
+
+pates-dinde-brocoli|Pâtes complètes à la dinde et au brocoli|25|2|lYGTR|bt
+9870:140:Pâtes complètes sèches;36304:260:Escalopes de dinde crues;20057:350:Brocoli;12069:70:Fromage frais à tartiner allégé;huile-d-olive:10:Huile d’olive;11000:4:Ail
+Faites cuire les pâtes, et ajoutez le brocoli en petits bouquets pour les 5 dernières minutes. Gardez un verre d’eau de cuisson.
+Faites dorer la dinde en lanières 7 à 8 minutes dans l’huile avec l’ail, jusqu’à ce qu’elle soit cuite à cœur.
+Ajoutez le fromage frais et un peu d’eau de cuisson, puis mélangez le tout.
+
+pates-gorgonzola|Pâtes au gorgonzola, épinards et noix|20|2|bYGWB|t
+9810:150:Pâtes sèches;12524:70:Gorgonzola;20059:300:Épinards frais;lait-demi-ecreme:80:Lait demi-écrémé;15005:20:Noix
+Faites cuire les pâtes.
+Faites fondre les épinards 3 minutes à la poêle, puis pressez-les pour retirer l’eau.
+Faites fondre le gorgonzola dans le lait à feu doux.
+Mélangez avec les pâtes et les épinards, puis ajoutez les noix concassées.
+
+gratin-pates|Gratin de pâtes au jambon et courgettes|45|4|yYRGW|bt
+9810:260:Macaronis secs;28900:240:Jambon cuit supérieur;20020:500:Courgettes;lait-demi-ecreme:400:Lait demi-écrémé;9435:30:Farine de blé;beurre:20:Beurre;gruyere-rape:80:Emmental râpé
+Préchauffez le four à 200 °C. Faites cuire les pâtes 2 minutes de moins que sur le paquet.
+Faites revenir les courgettes en dés 8 minutes dans une poêle antiadhésive.
+Faites fondre le beurre, ajoutez la farine, puis le lait peu à peu en fouettant jusqu’à ce que la sauce épaississe.
+Mélangez le tout avec le jambon dans un plat, couvrez d’emmental et enfournez 20 minutes.
+
+pates-aubergine|Pâtes à l’aubergine et à la ricotta|35|2|rYPRW|vt
+9810:150:Pâtes sèches;20053:400:Aubergine;20169:400:Tomates concassées en boîte;19585:120:Ricotta;11000:6:Ail;huile-d-olive:20:Huile d’olive;11033:6:Basilic frais
+Faites dorer l’aubergine en dés 12 minutes dans l’huile, en remuant souvent.
+Ajoutez l’ail et les tomates, et laissez mijoter 12 minutes.
+Faites cuire les pâtes et mélangez-les avec la sauce.
+Servez avec la ricotta et le basilic.
+
+pates-grecque|Salade de pâtes à la grecque|20|2|bYRPW|vlat
+9870:140:Pâtes complètes sèches;feta:90:Feta;13032:40:Olives noires en bocal, égouttées;tomates-cerises:200:Tomates cerises;concombre:200:Concombre;20238:40:Oignon rouge;huile-d-olive:10:Huile d’olive;2007:15:Jus de citron
+Faites cuire les pâtes, puis rincez-les à l’eau froide et égouttez-les bien.
+Coupez les tomates, le concombre et l’oignon.
+Mélangez avec les olives, la feta, l’huile et le citron. Goûtez avant de saler.
 `;
