@@ -20,10 +20,10 @@ function WeightChart({ points, target, today }: { points: [string, number][]; ta
   const ty = y(target);
   return (
     <svg className="chart" viewBox={`0 0 ${W} 136`} role="img" aria-label={`Poids : de ${dec(points[0][1])} à ${dec(last)} kg depuis le ${shortDate(first)}`}>
-      <path d={`M0 ${ty}H${W}`} stroke="#8a7d90" strokeWidth="1.5" strokeDasharray="4 5" />
+      <path d={`M0 ${ty}H${W}`} stroke="var(--field)" strokeWidth="1.5" strokeDasharray="4 5" />
       <text x="0" y={ty < 30 ? ty + 16 : ty - 6}>Objectif {dec(target)} kg</text>
-      <polyline points={points.map(([k, v]) => `${x(k)},${y(v)}`).join(' ')} fill="none" stroke="#5b2a70" strokeWidth="3" strokeLinejoin="round" strokeLinecap="round" />
-      <circle cx={x(lastKey)} cy={y(last)} r="7" fill="#ddf25b" stroke="#5b2a70" strokeWidth="3" />
+      <polyline points={points.map(([k, v]) => `${x(k)},${y(v)}`).join(' ')} fill="none" stroke="var(--curve)" strokeWidth="3" strokeLinejoin="round" strokeLinecap="round" />
+      <circle cx={x(lastKey)} cy={y(last)} r="7" fill="#ddf25b" stroke="var(--curve)" strokeWidth="3" />
       {points.length > 1 && <><text x="0" y="132">{shortDate(first)}</text><text x={W} y="132" textAnchor="end">Aujourd’hui</text></>}
     </svg>
   );

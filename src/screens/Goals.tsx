@@ -4,6 +4,7 @@ import { computeTarget, currentTarget, deficitBlocked, latestWeight } from '../d
 import { parseState } from '../domain/state';
 import type { Activity, Goal, Profile, Sex } from '../domain/types';
 import { getState, update, useAppState } from '../store';
+import { setTheme, useTheme } from '../theme';
 import { Choices, Field, IconButton, int, dec, litres, parseNum, useNow } from '../ui';
 
 const str = (n: number | null | undefined) => (n == null ? '' : String(n).replace('.', ','));
@@ -133,6 +134,7 @@ function CustomTarget({ onDone }: { onDone: () => void }) {
 export function GoalsScreen() {
   const state = useAppState();
   const [mode, setMode] = useState<'view' | 'profile' | 'target'>('view');
+  const theme = useTheme();
   const t = currentTarget(state, useNow().getFullYear());
   const p = state.profile!;
   const energy = 4 * t.carbs + 4 * t.protein + 9 * t.fat || 1;
@@ -161,6 +163,11 @@ export function GoalsScreen() {
         <div><dt>Eau par jour</dt><dd className="stepper"><IconButton icon="minus" label="Moins d’eau" onClick={() => water(-250)} />{litres(state.waterGoal)} L<IconButton icon="plus" label="Plus d’eau" onClick={() => water(250)} /></dd></div>
       </dl>
       <button type="button" className="btn outline" onClick={() => show('profile')}>Modifier mon profil</button>
+      <section className="card form">
+        <h2>Apparence</h2>
+        <Choices label="Apparence" value={theme} onChange={setTheme} options={[{ value: 'auto', name: 'Automatique' }, { value: 'light', name: 'Clair' }, { value: 'dark', name: 'Sombre' }]} />
+        <p className="muted">Automatique suit le réglage du téléphone.</p>
+      </section>
       <section className="card">
         <h2>Mes données</h2>
         <p className="muted">Tout reste sur ce téléphone. Faites une sauvegarde de temps en temps : supprimer l’application efface vos données.</p>

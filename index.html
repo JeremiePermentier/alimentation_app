@@ -7,6 +7,16 @@
     <meta name="apple-mobile-web-app-title" content="Alimentation" />
     <link rel="icon" type="image/png" href="/icon-192.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <script>
+      // Avant le premier affichage, pour ne pas éblouir en mode sombre. Suite dans src/theme.ts.
+      (function () {
+        var t = null;
+        try { t = localStorage.getItem('app-alimentation-theme'); } catch (e) {}
+        var dark = t === 'dark' || (t !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+        document.documentElement.style.background = dark ? '#17101b' : '';
+      })();
+    </script>
     <title>Mon alimentation</title>
   </head>
   <body>

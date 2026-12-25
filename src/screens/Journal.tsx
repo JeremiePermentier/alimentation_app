@@ -96,7 +96,7 @@ export function JournalScreen({ date }: { date?: string }) {
           {Array.from({ length: glasses }, (_, i) => (
             <button type="button" key={i} aria-label={`Verre ${i + 1}`} aria-pressed={i < full}
               onClick={() => updateDay(key, (d) => ({ ...d, water: (full === i + 1 ? i : i + 1) * GLASS }))}>
-              <svg width="28" height="36" viewBox="0 0 28 36" aria-hidden="true"><path d="M3 3h22l-3 30H6z" fill={i < full ? '#8fc7f5' : '#fff'} stroke="#2f6fa3" strokeWidth="2" strokeLinejoin="round" /></svg>
+              <svg width="28" height="36" viewBox="0 0 28 36" aria-hidden="true"><path d="M3 3h22l-3 30H6z" fill={i < full ? '#8fc7f5' : 'var(--surface)'} stroke="var(--glass)" strokeWidth="2" strokeLinejoin="round" /></svg>
             </button>
           ))}
         </div>
