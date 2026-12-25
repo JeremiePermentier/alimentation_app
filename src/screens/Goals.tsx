@@ -4,6 +4,7 @@ import { computeTarget, currentTarget, deficitBlocked, latestWeight } from '../d
 import { parseState } from '../domain/state';
 import type { Activity, Goal, Profile, Sex } from '../domain/types';
 import { AdjustCard } from './Adjust';
+import { SharesCard } from './Shares';
 import { ProteinCard } from './Protein';
 import { giveFile } from '../files';
 import { navigate } from '../router';
@@ -149,6 +150,7 @@ export function GoalsScreen() {
         <div className="macros">{parts.map(([n, g, , c]) => <div key={n}><span><i style={{ background: c }} />{n}</span><b>{int(g)} g</b></div>)}</div>
       </section>
       <button type="button" className="btn outline" onClick={() => show('target')}>Personnaliser l’objectif</button>
+      <SharesCard />
       <ProteinCard />
       <AdjustCard />
       <dl className="card table">

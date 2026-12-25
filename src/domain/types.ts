@@ -138,6 +138,11 @@ export interface Fast {
   hours: number;
 }
 
+/** Part de l'objectif du jour pour chaque repas, en pour cent ; le total fait 100. */
+export type MealShares = Record<MealId, number>;
+/** Point de départ courant, à adapter à ses habitudes. */
+export const DEFAULT_SHARES: MealShares = { breakfast: 25, lunch: 35, dinner: 30, snacks: 10 };
+
 export interface AppState {
   version: 1;
   /** null tant que le premier lancement n'est pas terminé. */
@@ -152,6 +157,7 @@ export interface AppState {
   needLater: string | null;
   /** Lundi du dernier bilan de semaine ouvert. */
   reviewSeen: string | null;
+  mealShares: MealShares;
   waterGoal: number;
   weights: Record<string, number>;
   days: Record<string, Day>;

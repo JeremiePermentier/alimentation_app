@@ -2,7 +2,7 @@ import { isKey } from './dates';
 import { emptyDay } from './nutrition';
 import { isTime, REMINDERS } from './reminders';
 import { reminderId } from './supplements';
-import { MEALS, type AppState, type Day, type Entry, type Exercise, type Extra, type Fast, type Food, type Nutrients, type PlannedMeal, type Profile, type Recipe, type SavedMeal, type Supplement } from './types';
+import { DEFAULT_SHARES, MEALS, type AppState, type Day, type Entry, type Exercise, type Extra, type Fast, type Food, type MealShares, type Nutrients, type PlannedMeal, type Profile, type Recipe, type SavedMeal, type Supplement } from './types';
 
 export const initialState = (): AppState => ({
   version: 1,
@@ -12,6 +12,7 @@ export const initialState = (): AppState => ({
   needLater: null,
   proteinPerKg: null,
   reviewSeen: null,
+  mealShares: DEFAULT_SHARES,
   waterGoal: 2000,
   weights: {},
   days: {},
@@ -133,6 +134,11 @@ export function parseState(v: unknown): AppState | null {
   if (num(v.proteinPerKg, 1, 2.5)) s.proteinPerKg = v.proteinPerKg;
   if (isKey(v.needLater)) s.needLater = v.needLater;
   if (isKey(v.reviewSeen)) s.reviewSeen = v.reviewSeen;
+  if (isObj(v.mealShares)) {
+    const m = v.mealShares;
+    const read = MEALS.map(({ id }) => m[id]);
+    if (read.every((n): n is number => num(n, 0, 100)) && read.reduce((a, b) => a + b, 0) === 100) s.mealShares = Object.fromEntries(MEALS.map(({ id }, i) => [id, read[i]])) as MealShares;
+  }
   if (num(v.waterGoal, 250, 6000)) s.waterGoal = v.waterGoal;
   for (const [key, w] of Object.entries(v.weights)) if (isKey(key) && num(w, 25, 350)) s.weights[key] = w;
   for (const [key, d] of Object.entries(v.days)) {

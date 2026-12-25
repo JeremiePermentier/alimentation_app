@@ -3,6 +3,7 @@ import { currentTarget, dayEntries, dayTarget, emptyDay, total } from '../domain
 import { fromMuscu } from '../domain/muscu';
 import { plannedFor } from '../domain/plan';
 import { mealPassed, proteinAim } from '../domain/protein';
+import { kcalGoal, tens } from '../domain/shares';
 import { sum } from '../domain/sports';
 import { MEALS } from '../domain/types';
 import { navigate, replace } from '../router';
@@ -91,6 +92,8 @@ export function JournalScreen({ date }: { date?: string }) {
         {MEALS.map((m) => {
           const items = day.meals[m.id];
           const planned = plannedFor(state, key, m.id).map((p) => p.name).join(', ');
+          const goal = tens(kcalGoal(state, key, m.id, now));
+          const coming = key > today || (key === today && !mealPassed(m.id, now));
           const aim = items.length || mealPassed(m.id, now) ? null : proteinAim(state, key, m.id, now);
           return (
             <div className="row" key={m.id}>
@@ -98,9 +101,9 @@ export function JournalScreen({ date }: { date?: string }) {
                 <span className="pill" style={{ background: m.color }} />
                 <span className="grow">
                   <b>{m.name}</b>
-                  <small>{items.map((e) => e.name).join(', ') || (planned ? `Prévu : ${planned}` : aim ? `Visez environ ${aim} g de protéines` : 'Rien pour l’instant')}</small>
+                  <small>{items.map((e) => e.name).join(', ') || (planned ? `Prévu : ${planned}` : !coming ? 'Rien de noté' : goal >= 50 ? `Environ ${int(goal)} kcal${aim ? `, ${aim} g de protéines` : ''}` : state.mealShares[m.id] ? 'Objectif du jour atteint' : 'Rien de prévu')}</small>
                 </span>
-                {items.length > 0 && <span className="kcal">{int(total(items).kcal)} kcal</span>}
+                {items.length > 0 && <span className="kcal">{int(total(items).kcal)} kcal{goal > 0 && <small>sur {int(goal)}</small>}</span>}
               </button>
               <IconButton icon="plus" label={`Ajouter : ${m.name}`} onClick={() => navigate(`/ajouter/${key}/${m.id}`)} />
             </div>

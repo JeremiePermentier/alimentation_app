@@ -13,7 +13,10 @@ export function mealShare(state: AppState, key: string, meal: MealId, now: Date)
   const day = state.days[key];
   const today = toKey(now);
   const open = MEALS.filter((m) => m.id === meal || (key >= today && !day?.meals[m.id].length && !(key === today && mealPassed(m.id, now))));
-  return WEIGHT[meal] / open.reduce((n, m) => n + WEIGHT[m.id], 0);
+  // Un repas réglé à 0 % n'est pas pris : rien à y viser.
+  const weight = (m: MealId) => (state.mealShares[m] ? WEIGHT[m] : 0);
+  const sum = open.reduce((n, m) => n + weight(m.id), 0);
+  return sum ? weight(meal) / sum : 0;
 }
 
 /**

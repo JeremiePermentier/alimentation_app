@@ -16,7 +16,11 @@ import { mealPassed, proteinAim } from './protein';
 import { matching, savedFor, saveMeal, suggestName } from './savedMeals';
 import { proteinMeal, supplementReminder } from './supplements';
 import { initialState, parseState } from './state';
-import type { Entry, Profile } from './types';
+import { kcalGoal, sharesTotal } from './shares';
+import { DEFAULT_SHARES, type AppState, type Entry, type Profile } from './types';
+
+/** Le même état avec les protéines par kilo, qui demandent un objectif calculé. */
+const withMuscle = (s: AppState): AppState => ({ ...s, customTarget: null, proteinPerKg: 1.6 });
 
 const p: Profile = { sex: 'male', birthYear: 1986, height: 180, activity: 'light', goal: 'maintain', targetWeight: 75 };
 const e = (kcal: number, grams = 100): Entry => ({ id: 'x', foodId: 'pomme', name: 'Pomme', grams, per100: { kcal, protein: 1, carbs: 2, fat: 3 } });
@@ -523,6 +527,47 @@ describe('bilan de la semaine', () => {
   });
 });
 
+describe('répartition des repas', () => {
+  const key = '2026-12-25';
+  const at = (h: number) => new Date(2026, 11, 25, h);
+  const base = { ...initialState(), profile: p, customTarget: { kcal: 2000, protein: 100, carbs: 250, fat: 60 } };
+  const having = (meals: Partial<Record<'breakfast' | 'lunch' | 'dinner' | 'snacks', number>>) => {
+    const day = emptyDay();
+    for (const [m, kcal] of Object.entries(meals)) day.meals[m as 'lunch'].push(e(kcal));
+    return { ...base, days: { [key]: day } };
+  };
+  const goals = (s: typeof base, h = 8) => (['breakfast', 'lunch', 'dinner', 'snacks'] as const).map((m) => Math.round(kcalGoal(s, key, m, at(h))));
+  it('donne plus au déjeuner qu’au dîner, et retombe sur l’objectif', () => {
+    expect(goals(base)).toEqual([500, 700, 600, 200]);
+    expect(sharesTotal(DEFAULT_SHARES)).toBe(100);
+    expect(Math.round(kcalGoal(base, '2026-12-28', 'lunch', at(20)))).toBe(700);
+  });
+  it('ajuste les repas à venir selon ce qui a été mangé', () => {
+    // 1 250 kcal restantes, partagées 35 / 30 / 10
+    expect(goals(having({ breakfast: 750 }), 10)).toEqual([500, 583, 500, 167]);
+    // petit-déjeuner sauté : report limité à une fois et demie la part
+    expect(goals(base, 12).slice(1)).toEqual([933, 800, 267]);
+    expect(goals(base, 20)[2]).toBe(900);
+    expect(goals(having({ breakfast: 900, lunch: 1300 }), 18)[2]).toBe(0);
+  });
+  it('ne change plus le repère d’un repas une fois la suite notée', () => {
+    const before = goals(having({ breakfast: 500, lunch: 800 }), 14)[1];
+    expect(before).toBe(700);
+    expect(goals(having({ breakfast: 500, lunch: 800, dinner: 400 }), 21)[1]).toBe(before);
+  });
+  it('accepte un repas à zéro et suit le réglage', () => {
+    const s = { ...base, mealShares: { breakfast: 0, lunch: 50, dinner: 50, snacks: 0 } };
+    expect(goals(s)).toEqual([0, 1000, 1000, 0]);
+    expect(proteinAim(withMuscle(s), key, 'breakfast', at(8))).toBeNull();
+    expect(parseState(JSON.parse(JSON.stringify(s)))).toEqual(s);
+  });
+  it('reprend la répartition de départ si la sauvegarde n’en a pas ou n’est pas à 100', () => {
+    const { mealShares: _gone, ...old } = initialState();
+    expect(parseState(JSON.parse(JSON.stringify(old)))!.mealShares).toEqual(DEFAULT_SHARES);
+    expect(parseState(JSON.parse(JSON.stringify({ ...old, mealShares: { breakfast: 50, lunch: 60, dinner: 0, snacks: 0 } })))!.mealShares).toEqual(DEFAULT_SHARES);
+  });
+});
+
 describe('que manger', () => {
   const key = '2026-12-25';
   const now = new Date(2026, 11, 25, 18);
@@ -534,11 +579,12 @@ describe('que manger', () => {
   it('donne au dîner sa part de ce qui reste', () => {
     const s = state();
     const left = currentTarget(s, 2026).kcal - 900;
-    expect(mealAim(s, key, 'dinner', now).kcal).toBeCloseTo((left * 2) / 3);
+    const goal = Math.min(left * 0.75, currentTarget(s, 2026).kcal * 0.45);
+    expect(mealAim(s, key, 'dinner', now).kcal).toBeCloseTo(goal);
     expect(mealAim(s, key, 'dinner', now).protein).toBeCloseTo((80 * 2) / 3);
     // un aliment déjà posé au dîner est déduit
     s.days[key].meals.dinner.push(e(200));
-    expect(mealAim(s, key, 'dinner', now).kcal).toBeCloseTo((left * 2) / 3 - 200);
+    expect(mealAim(s, key, 'dinner', now).kcal).toBeCloseTo(goal - 200);
   });
   it('propose des plats qui rentrent dans le budget, sans petit-déjeuner', () => {
     const s = state();

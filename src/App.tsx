@@ -15,6 +15,7 @@ import { RemindersScreen } from './screens/Reminders';
 import { ProgressScreen } from './screens/Progress';
 import { SavedMealScreen } from './screens/SavedMeals';
 import { ScanScreen } from './screens/Scan';
+import { SharesScreen } from './screens/Shares';
 import { SupplementScreen } from './screens/Supplement';
 import { useAppState, useSaveFailed } from './store';
 import { Tabs } from './ui';
@@ -39,6 +40,7 @@ function Screen({ path }: { path: string }) {
   if (page === 'menus') return <><MenusScreen /><Tabs active="/recettes" /></>;
   if (page === 'courses') return <><ShoppingScreen /><Tabs active="/recettes" /></>;
   if (page === 'complement') return <SupplementScreen key={path} id={parts[1]} />;
+  if (page === 'repartition') return <SharesScreen />;
   if (page === 'rappels') return <RemindersScreen />;
   if (page === 'objectifs') return <><GoalsScreen /><Tabs active="/objectifs" /></>;
   if (page === 'activite' && isKey(date)) return <ExerciseScreen key={path} date={date} id={parts[2]} />;

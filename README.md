@@ -46,6 +46,11 @@ les multiplie par le nombre de personnes et les range par rayon, d’après le c
 Repères pour un adulte : 30 g de fibres (Anses), 100 g de sucres hors lactose (Anses), 5 g de sel (OMS). Une valeur inconnue est signalée,
 jamais comptée pour zéro (`src/domain/extras.ts`). Le sel ajouté en cuisinant n’est pas compté.
 
+## Répartition des repas
+
+Chaque repas a sa part de l’objectif : 25, 35, 30 et 10 % au départ, à changer dans Objectifs. Le repère des repas à venir suit ce qui
+a été mangé, sans dépasser une fois et demie la part prévue (`src/domain/shares.ts`).
+
 ## Protéines pour la musculation
 
 Dans Objectifs : 1,6, 1,8 ou 2 g par kilo de poids, fourchette de la [prise de position de l’ISSN](https://link.springer.com/doi/10.1186/s12970-017-0177-8)

@@ -268,3 +268,9 @@ button.row { width: 100%; padding-right: 8px; }
 .extras .bar .over { background: var(--error); }
 .extras > .muted { margin-top: 10px; }
 .extras .macros span { color: var(--muted); }
+.kcal small { font-weight: 400; text-align: right; }
+.shares { display: grid; gap: 8px; }
+.shares > div { display: flex; justify-content: space-between; }
+.shares dd { font-weight: 700; }
+.shares i { display: inline-block; width: 10px; height: 10px; border-radius: 5px; margin-right: 8px; }
+.share-step b { min-width: 46px; text-align: center; }

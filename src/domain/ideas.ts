@@ -3,6 +3,7 @@ import { findFood } from './foods';
 import { dayEntries, dayTarget, scale, total } from './nutrition';
 import { mealShare } from './protein';
 import { allRecipes, matchesFilter, perServing, recipeEntry } from './recipes';
+import { kcalLeft } from './shares';
 import type { AppState, Entry, Food, MealId, Recipe } from './types';
 
 export type IdeaFilter = 'all' | 'quick' | 'vegetarian';
@@ -31,8 +32,7 @@ export function mealAim(state: AppState, key: string, meal: MealId, now: Date): 
   const all = total(dayEntries(day));
   const target = dayTarget(state, key, now.getFullYear());
   const share = mealShare(state, key, meal, now);
-  const rest = (k: 'kcal' | 'protein') => Math.max(0, (target[k] - all[k] + here[k]) * share - here[k]);
-  return { kcal: rest('kcal'), protein: rest('protein') };
+  return { kcal: kcalLeft(state, key, meal, now), protein: Math.max(0, (target.protein - all.protein + here.protein) * share - here.protein) };
 }
 
 function suits(meal: MealId, kind: MealId): boolean {
