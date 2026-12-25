@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { addDays, daysBetween, isKey } from './dates';
 import { FOODS, findFood, frequentFoods, searchFoods } from './foods';
 import { bestStreak, computeTarget, deficitBlocked, emptyDay, streak, total } from './nutrition';
+import { matchesFilter, perServing, recipeEntry, RECIPES } from './recipes';
 import { initialState, parseState } from './state';
 import type { Entry, Profile } from './types';
 
@@ -90,7 +91,38 @@ describe('aliments', () => {
   });
 });
 
+describe('recettes', () => {
+  it('a un catalogue complet et plausible', () => {
+    expect(new Set(RECIPES.map((r) => r.id)).size).toBe(RECIPES.length);
+    for (const r of RECIPES) {
+      const n = perServing(r);
+      expect(r.steps.length, r.name).toBeGreaterThan(1);
+      expect(r.colors, r.name).toHaveLength(5);
+      expect(n.kcal, r.name).toBeGreaterThan(120);
+      expect(n.kcal, r.name).toBeLessThan(850);
+    }
+  });
+  it('ne classe pas de viande ni de poisson en végétarien', () => {
+    const meat = /poulet|bœuf|dinde|saumon|cabillaud|thon|crevette|jambon|lardon|parmesan/i;
+    for (const r of RECIPES.filter((x) => matchesFilter(x, 'vegetarian')))
+      expect(r.ingredients.filter((i) => meat.test(i.name)), r.name).toEqual([]);
+  });
+  it('compte en parts dans le journal', () => {
+    const r = RECIPES[0];
+    expect(total([recipeEntry(r, 1.5, 'x')]).kcal).toBeCloseTo((total(r.ingredients).kcal / r.servings) * 1.5);
+  });
+});
+
 describe('sauvegarde', () => {
+  it('garde les recettes et lit les sauvegardes d’avant les recettes', () => {
+    const s = withDays('2026-12-24');
+    s.recipes = [{ id: 'r', name: 'Soupe', servings: 2, minutes: 0, ingredients: [e(50)], steps: ['Mixez.'], vegetarian: true, custom: true }];
+    s.days['2026-12-24'].meals.dinner.push(recipeEntry(s.recipes[0], 1, 'y'));
+    expect(parseState(JSON.parse(JSON.stringify(s)))).toEqual(s);
+    const old = JSON.parse(JSON.stringify(s));
+    delete old.recipes;
+    expect(parseState(old)!.recipes).toEqual([]);
+  });
   it('se relit à l’identique', () => {
     const s = withDays('2026-12-24');
     s.profile = p;

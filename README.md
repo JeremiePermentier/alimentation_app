@@ -21,6 +21,8 @@ npm run build   # version finale dans dist/
 
 Chaque envoi sur `main` lance les tests puis met le site à jour.
 
+Recettes du catalogue : `src/domain/recipeBook.ts` (valeurs calculées depuis Ciqual).
+
 ## Organisation
 
 - `src/domain` : calculs, dates, base d’aliments, relecture des sauvegardes (sans interface, testé)

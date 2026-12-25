@@ -5,7 +5,7 @@ import { currentTarget, dayEntries, scale, total } from '../domain/nutrition';
 import { MEALS, type Food, type MealId } from '../domain/types';
 import { back, navigate } from '../router';
 import { addFood, newId, updateMeal, useAppState } from '../store';
-import { Choices, dec, Icon, IconButton, int, PageHeader, useNow } from '../ui';
+import { Choices, dec, Icon, IconButton, int, PageHeader, quantity, useHistoryState, useNow } from '../ui';
 
 type At = { date: string; meal: MealId };
 const mealName = (id: MealId) => MEALS.find((m) => m.id === id)!.name;
@@ -38,7 +38,7 @@ export function MealScreen({ date, meal }: At) {
         {entries.map((e) => (
           <div className="row" key={e.id}>
             <button type="button" className="row-main" onClick={() => navigate(`/entree/${date}/${meal}/${e.id}`)}>
-              <span className="grow"><b>{e.name}</b><small>{dec(e.grams)} g</small></span>
+              <span className="grow"><b>{e.name}</b><small>{quantity(e)}</small></span>
               <span className="kcal">{int(scale(e.per100, e.grams).kcal)} kcal</span>
             </button>
             <IconButton icon="trash" label={`Supprimer ${e.name}`} onClick={() => updateMeal(date, meal, (l) => l.filter((x) => x.id !== e.id))} />
@@ -56,12 +56,7 @@ export function AddScreen({ date, meal }: At) {
   const state = useAppState();
   const now = useNow();
   const today = toKey(now);
-  // Gardée dans l'historique : elle est encore là quand on revient de la fiche d'un aliment.
-  const [query, setQueryState] = useState<string>(() => history.state?.query ?? '');
-  const setQuery = (q: string) => {
-    setQueryState(q);
-    history.replaceState({ ...history.state, query: q }, '');
-  };
+  const [query, setQuery] = useHistoryState('query', '');
   const [tab, setTab] = useState<'frequent' | 'favorites' | 'mine'>('frequent');
   // Figé à l'ouverture, pour que la liste ne bouge pas sous le doigt à chaque ajout.
   const [frequent] = useState(() => frequentFoods(state));
@@ -79,6 +74,7 @@ export function AddScreen({ date, meal }: At) {
       <PageHeader title={mealName(meal)} sub={`${relativeDay(date, today)}, ${left >= 0 ? `reste ${int(left)} kcal` : `${int(-left)} kcal en plus`}`} parent={parentOf(date, today)} />
       <label className="search"><Icon name="search" size={20} /><input type="search" enterKeyHint="search" autoComplete="off" aria-label="Chercher un aliment" placeholder="Chercher un aliment" value={query} onChange={(e) => setQuery(e.target.value)} /></label>
       <Choices label="Liste" value={tab} onChange={setTab} options={[{ value: 'frequent', name: 'Fréquents' }, { value: 'favorites', name: 'Favoris' }, { value: 'mine', name: 'Mes aliments' }]} />
+      {!query && <button type="button" className="btn outline" onClick={() => navigate(`/recettes/${date}/${meal}`)}><Icon name="recipes" />Choisir une recette</button>}
       {!entries.length && !query && <CopyButton date={date} meal={meal} />}
       <section className="card list" aria-label="Aliments">
         {foods.map((f) => {

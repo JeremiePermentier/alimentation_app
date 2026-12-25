@@ -29,6 +29,12 @@ export function replace(to: string) {
   emit();
 }
 
+/** Saute par-dessus la page précédente : fiche recette, liste, puis le repas d'où l'on venait. */
+export function backTwice(parent: string) {
+  if (depth() > 1) history.go(-2);
+  else replace(parent);
+}
+
 /** Revient à la page précédente, ou à `parent` si l'application s'est ouverte ici. */
 export function back(parent: string) {
   if (depth() > 0) history.back();

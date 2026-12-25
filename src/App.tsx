@@ -6,12 +6,24 @@ import { CustomFoodScreen, FoodScreen } from './screens/Food';
 import { JournalScreen } from './screens/Journal';
 import { AddScreen, MealScreen } from './screens/Meal';
 import { GoalsScreen, Onboarding } from './screens/Goals';
+import { RecipeEditor, RecipeScreen, RecipesScreen, ServingScreen } from './screens/Recipes';
 import { ProgressScreen } from './screens/Progress';
 import { useAppState, useSaveFailed } from './store';
 import { Tabs } from './ui';
 
+const target = (date: string, meal: string) =>
+  isKey(date) && MEALS.some((m) => m.id === meal) ? { date, meal: meal as MealId } : undefined;
+
 function Screen({ path }: { path: string }) {
-  const [page, date, meal, id] = path.split('/').slice(1).map(decodeURIComponent);
+  const state = useAppState();
+  const parts = path.split('/').slice(1).map(decodeURIComponent);
+  if (parts[0] === 'recettes') {
+    const at = target(parts[1], parts[2]);
+    return <><RecipesScreen key={path} at={at} />{!at && <Tabs active="/recettes" />}</>;
+  }
+  if (parts[0] === 'recette') return <RecipeScreen key={path} id={parts[1]} at={target(parts[2], parts[3])} />;
+  if (parts[0] === 'recette-creer') return <RecipeEditor key={path} sourceId={parts[1]} />;
+  const [page, date, meal, id] = parts;
   if (page === 'jeune') return <><FastingScreen /><Tabs active="/jeune" /></>;
   if (page === 'progres') return <><ProgressScreen /><Tabs active="/progres" /></>;
   if (page === 'objectifs') return <><GoalsScreen /><Tabs active="/objectifs" /></>;
@@ -20,6 +32,8 @@ function Screen({ path }: { path: string }) {
     if (page === 'repas') return <MealScreen {...at} />;
     if (page === 'ajouter') return <AddScreen {...at} />;
     if (page === 'aliment') return <FoodScreen key={path} {...at} foodId={id} />;
+    const entry = page === 'entree' && state.days[date]?.meals[at.meal].find((e) => e.id === id);
+    if (entry && entry.unit) return <ServingScreen key={path} {...at} entry={entry} />;
     if (page === 'entree') return <FoodScreen key={path} {...at} entryId={id} />;
     if (page === 'creer') return <CustomFoodScreen key={path} {...at} foodId={id} />;
   }

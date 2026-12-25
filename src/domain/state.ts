@@ -1,6 +1,6 @@
 import { isKey } from './dates';
 import { emptyDay } from './nutrition';
-import { MEALS, type AppState, type Day, type Entry, type Fast, type Food, type Nutrients, type Profile } from './types';
+import { MEALS, type AppState, type Day, type Entry, type Fast, type Food, type Nutrients, type Profile, type Recipe } from './types';
 
 export const initialState = (): AppState => ({
   version: 1,
@@ -11,6 +11,7 @@ export const initialState = (): AppState => ({
   days: {},
   customFoods: [],
   favorites: [],
+  recipes: [],
   fasting: { hours: 16, current: null, history: [] },
 });
 
@@ -33,13 +34,24 @@ function entry(v: unknown): Entry | null {
   const per100 = nutrients(v.per100);
   if (!per100 || typeof v.id !== 'string' || typeof v.foodId !== 'string' || typeof v.name !== 'string') return null;
   if (!num(v.grams, 0, 10000)) return null;
-  return { id: v.id, foodId: v.foodId, name: v.name, grams: v.grams, per100 };
+  const e: Entry = { id: v.id, foodId: v.foodId, name: v.name, grams: v.grams, per100 };
+  return v.unit === 'serving' ? { ...e, unit: 'serving' } : e;
 }
 
 function food(v: unknown): Food | null {
   const n = nutrients(v);
   if (!n || !isObj(v) || typeof v.id !== 'string' || typeof v.name !== 'string' || !num(v.portion, 1, 10000)) return null;
   return { ...n, id: v.id, name: v.name, portion: v.portion, portionLabel: String(v.portionLabel ?? 'portion'), custom: true };
+}
+
+function recipe(v: unknown): Recipe | null {
+  if (!isObj(v) || typeof v.id !== 'string' || typeof v.name !== 'string' || !num(v.servings, 1, 50)) return null;
+  const ingredients = list(v.ingredients, entry);
+  if (!ingredients.length) return null;
+  return {
+    id: v.id, name: v.name, servings: v.servings, minutes: num(v.minutes, 0, 2000) ? v.minutes : 0, ingredients,
+    steps: list(v.steps, (x) => (typeof x === 'string' ? x : null)), vegetarian: v.vegetarian === true, custom: true,
+  };
 }
 
 function profile(v: unknown): Profile | null {
@@ -80,6 +92,7 @@ export function parseState(v: unknown): AppState | null {
   }
   s.customFoods = list(v.customFoods, food);
   s.favorites = list(v.favorites, (x) => (typeof x === 'string' ? x : null));
+  s.recipes = list(v.recipes, recipe);
   const f = v.fasting;
   if (num(f.hours, 1, 48)) s.fasting.hours = f.hours;
   if (isDate(f.current)) s.fasting.current = f.current;

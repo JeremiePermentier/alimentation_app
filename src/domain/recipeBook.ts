@@ -1,0 +1,153 @@
+/**
+ * Catalogue de recettes. Première ligne : id|nom|minutes|parts|couleurs|drapeaux
+ * (v = végétarien, m = petit-déjeuner). Puis les ingrédients, pesés crus sauf mention contraire,
+ * « identifiant:grammes:libellé » (un nombre est un code Ciqual), et enfin les étapes.
+ */
+export const RECIPE_BOOK = `
+bol-saumon|Bol saumon, riz et avocat|25|2|rWOGK|
+9119:140:Riz basmati cru;26036:240:Pavé de saumon cru;avocat:140:Avocat;concombre:150:Concombre;11104:20:Sauce soja;15010:6:Graines de sésame
+Faites cuire le riz, puis laissez-le tiédir.
+Saisissez le saumon à la poêle, 3 à 4 minutes de chaque côté, sans matière grasse.
+Coupez l’avocat et le concombre en tranches.
+Répartissez le tout dans deux bols, arrosez de sauce soja et parsemez de sésame.
+
+dahl|Dahl de lentilles corail|30|4|oOWRG|v
+20535:280:Lentilles corail sèches;18041:200:Lait de coco;20169:400:Tomates concassées en boîte;oignon:120:Oignon;11000:8:Ail;11005:8:Curry en poudre;huile-de-colza:10:Huile de colza
+Faites revenir l’oignon et l’ail hachés dans l’huile, puis ajoutez le curry.
+Versez les lentilles rincées, les tomates, le lait de coco et 40 cl d’eau.
+Laissez mijoter 20 minutes en remuant. Salez en fin de cuisson.
+
+salade-pois-chiches|Salade de pois chiches et feta|10|2|lBGRW|v
+20532:265:Pois chiches en boîte, égouttés;feta:80:Feta;tomates-cerises:200:Tomates cerises;concombre:200:Concombre;20238:40:Oignon rouge;huile-d-olive:15:Huile d’olive;2007:20:Jus de citron
+Rincez et égouttez les pois chiches.
+Coupez les tomates, le concombre et l’oignon.
+Mélangez avec l’huile et le citron, puis émiettez la feta par-dessus.
+
+omelette-herbes|Omelette aux champignons|15|1|bYYBG|v
+22000:165:Œufs (3);champignons-de-paris:100:Champignons;beurre:8:Beurre;11014:5:Persil frais
+Faites dorer les champignons émincés dans le beurre.
+Versez les œufs battus, salez, poivrez et laissez prendre à feu doux.
+Ajoutez le persil, pliez l’omelette et servez.
+
+porridge|Porridge banane et myrtilles|10|1|bWYPB|vm
+flocons-d-avoine:50:Flocons d’avoine;lait-demi-ecreme:250:Lait demi-écrémé;banane:100:Banane;myrtilles:50:Myrtilles;miel:8:Miel
+Faites chauffer les flocons dans le lait 5 minutes en remuant.
+Ajoutez la banane en rondelles, les myrtilles et le miel.
+
+tartine-avocat|Tartine avocat et œuf|10|1|lBGWY|vm
+pain-complet:70:Pain complet;avocat:80:Avocat;22000:55:Œuf (1);2007:5:Jus de citron
+Faites cuire l’œuf 6 minutes dans l’eau bouillante, puis écalez-le.
+Écrasez l’avocat avec le citron, salez et poivrez.
+Tartinez le pain grillé et ajoutez l’œuf coupé en deux.
+
+bol-fromage-blanc|Fromage blanc, granola et fruits rouges|5|1|rWWBR|vm
+fromage-blanc-3:200:Fromage blanc 3 %;granola:40:Granola;framboises:80:Framboises;miel:8:Miel
+Versez le fromage blanc dans un bol.
+Ajoutez les framboises, le granola et le miel juste avant de manger.
+
+pancakes|Pancakes à la banane|20|2|oBYBR|vm
+banane:200:Bananes;22000:110:Œufs (2);flocons-d-avoine:80:Flocons d’avoine;11046:4:Levure chimique;huile-de-colza:6:Huile de colza
+Mixez les bananes, les œufs, les flocons et la levure.
+Laissez reposer 5 minutes.
+Faites cuire de petites louches 2 minutes de chaque côté dans une poêle huilée.
+
+poulet-legumes|Poulet rôti aux légumes|45|4|oBGRY|
+36017:560:Filets de poulet crus;20020:400:Courgettes;20041:300:Poivrons;4008:600:Pommes de terre épluchées;huile-d-olive:30:Huile d’olive;11000:8:Ail
+Préchauffez le four à 200 °C.
+Coupez les légumes en morceaux, mélangez-les avec l’huile et l’ail, et enfournez 15 minutes.
+Ajoutez le poulet et poursuivez 25 minutes, jusqu’à ce qu’il soit cuit à cœur.
+
+curry-poulet|Curry de poulet au lait de coco|30|4|yYBWG|
+36017:500:Filets de poulet crus;18041:300:Lait de coco;9119:240:Riz basmati cru;oignon:150:Oignon;20041:200:Poivron;11005:10:Curry en poudre;huile-de-colza:10:Huile de colza
+Faites cuire le riz.
+Faites dorer l’oignon et le poulet en dés dans l’huile.
+Ajoutez le poivron, le curry et le lait de coco, puis laissez mijoter 15 minutes.
+Vérifiez que le poulet est cuit à cœur et servez avec le riz.
+
+pates-bolognaise|Pâtes à la bolognaise|35|4|rYRRG|
+9810:320:Pâtes sèches;6250:400:Bœuf haché 5 % cru;sauce-tomate:400:Coulis de tomate;oignon:120:Oignon;carotte-crue:120:Carottes;huile-d-olive:15:Huile d’olive;parmesan:30:Parmesan
+Faites revenir l’oignon et les carottes en petits dés dans l’huile.
+Ajoutez le bœuf et faites-le bien cuire en l’émiettant.
+Versez le coulis et laissez mijoter 20 minutes.
+Servez sur les pâtes cuites, avec le parmesan.
+
+chili|Chili con carne|40|4|rRRBG|
+6250:400:Bœuf haché 5 % cru;20524:400:Haricots rouges en boîte, égouttés;20169:400:Tomates concassées en boîte;20041:200:Poivron;oignon:150:Oignon;11042:4:Cumin;11049:4:Paprika;huile-de-colza:10:Huile de colza
+Faites revenir l’oignon, le poivron et le bœuf dans l’huile.
+Ajoutez les épices, les tomates et les haricots rincés.
+Laissez mijoter 25 minutes à feu doux.
+
+chili-vegetarien|Chili végétarien|35|4|oRKYG|v
+20524:500:Haricots rouges en boîte, égouttés;mais-en-conserve:200:Maïs en boîte, égoutté;20169:500:Tomates concassées en boîte;20041:250:Poivrons;oignon:150:Oignon;11042:4:Cumin;11049:4:Paprika;huile-d-olive:20:Huile d’olive
+Faites revenir l’oignon et les poivrons dans l’huile.
+Ajoutez les épices, puis les tomates, les haricots et le maïs.
+Laissez mijoter 20 minutes.
+
+cabillaud-poireaux|Cabillaud et fondue de poireaux|25|2|bWGGY|
+26043:300:Dos de cabillaud cru;20039:400:Poireaux;creme-legere-15:80:Crème légère 15 %;beurre:10:Beurre;4008:300:Pommes de terre épluchées
+Faites cuire les pommes de terre à l’eau.
+Faites fondre les poireaux émincés dans le beurre 15 minutes à couvert, puis ajoutez la crème.
+Posez le poisson sur les poireaux, couvrez et laissez cuire 8 minutes.
+
+saumon-brocoli|Saumon au four et brocoli|25|2|lOGGY|
+26036:260:Pavés de saumon crus;20057:400:Brocoli;9340:100:Quinoa cru;huile-d-olive:10:Huile d’olive;2007:15:Jus de citron
+Enfournez le saumon 12 à 15 minutes à 200 °C.
+Faites cuire le quinoa, et le brocoli 6 minutes à la vapeur.
+Assaisonnez d’huile et de citron.
+
+wok-crevettes|Nouilles sautées aux crevettes|20|2|yYOGR|
+9821:140:Nouilles aux œufs sèches;crevettes-cuites:200:Crevettes cuites décortiquées;carotte-crue:150:Carottes;20057:150:Brocoli;11104:30:Sauce soja;11000:4:Ail;huile-de-colza:15:Huile de colza
+Faites cuire les nouilles, puis égouttez-les.
+Faites sauter les carottes et le brocoli en petits morceaux 6 minutes dans l’huile, avec l’ail.
+Ajoutez les crevettes, les nouilles et la sauce soja, et mélangez 2 minutes à feu vif.
+
+tofu-saute|Tofu sauté au sésame|20|2|lTGRW|v
+tofu-nature:250:Tofu ferme;20041:200:Poivron;20057:250:Brocoli;9119:120:Riz basmati cru;11104:30:Sauce soja;15010:10:Graines de sésame;huile-de-colza:15:Huile de colza
+Faites cuire le riz.
+Faites dorer le tofu en dés dans l’huile, puis réservez-le.
+Faites sauter les légumes 6 minutes, puis remettez le tofu avec la sauce soja.
+Parsemez de sésame et servez avec le riz.
+
+taboule|Taboulé aux herbes et poulet|20|4|lWGRG|
+9610:240:Semoule crue;36017:320:Filets de poulet crus;20276:300:Tomates;concombre:250:Concombre;11014:30:Persil frais;11027:15:Menthe fraîche;2007:60:Jus de citron;huile-d-olive:35:Huile d’olive
+Versez le même volume d’eau bouillante sur la semoule, couvrez 5 minutes, puis égrainez.
+Faites cuire le poulet à la poêle, à cœur, et coupez-le en dés.
+Mélangez avec les légumes en dés, les herbes hachées, le citron et l’huile.
+
+soupe-potiron|Velouté de potiron|35|4|oOOOW|v
+20044:1000:Potiron;4008:250:Pommes de terre épluchées;oignon:120:Oignon;creme-legere-15:80:Crème légère 15 %;huile-d-olive:10:Huile d’olive
+Faites revenir l’oignon dans l’huile.
+Ajoutez le potiron et les pommes de terre en morceaux, couvrez d’eau et laissez cuire 25 minutes.
+Mixez avec la crème, salez et poivrez.
+
+soupe-lentilles|Soupe de lentilles et carottes|40|4|yBOGB|v
+20585:240:Lentilles vertes sèches;carotte-crue:300:Carottes;20039:200:Poireau;oignon:120:Oignon;20169:200:Tomates concassées en boîte;huile-d-olive:20:Huile d’olive
+Faites revenir l’oignon, le poireau et les carottes dans l’huile.
+Ajoutez les lentilles rincées, les tomates et 1,2 litre d’eau.
+Laissez cuire 30 minutes. Salez en fin de cuisson.
+
+gratin-courgettes|Gratin de courgettes au fromage|45|4|yGYGW|v
+20020:900:Courgettes;22000:165:Œufs (3);creme-legere-15:200:Crème légère 15 %;gruyere-rape:100:Emmental râpé;oignon:120:Oignon;huile-d-olive:10:Huile d’olive
+Préchauffez le four à 180 °C.
+Faites revenir l’oignon et les courgettes en rondelles 10 minutes dans l’huile, puis égouttez.
+Versez dans un plat avec les œufs battus et la crème.
+Couvrez de fromage et enfournez 25 minutes.
+
+wrap-dinde|Wrap dinde et crudités|10|1|oTGRW|
+tortilla-de-ble:60:Tortilla de blé;blanc-de-dinde-en-tranches:80:Blanc de dinde;salade-verte:30:Salade;20276:80:Tomate;fromage-de-chevre-frais:30:Fromage de chèvre frais
+Tartinez la tortilla de fromage frais.
+Ajoutez la dinde, la salade et la tomate en tranches.
+Roulez serré et coupez en deux.
+
+salade-thon|Salade de pommes de terre et thon|30|2|bYPGW|
+4008:400:Pommes de terre épluchées;thon-en-conserve-au-naturel:140:Thon au naturel, égoutté;20061:200:Haricots verts;22000:110:Œufs (2);20276:150:Tomates;vinaigrette:30:Vinaigrette
+Faites cuire les pommes de terre et les haricots verts à l’eau.
+Faites durcir les œufs 9 minutes.
+Mélangez avec le thon et les tomates, puis assaisonnez.
+
+pates-epinards|Pâtes ricotta et épinards|20|2|lYGWG|v
+9810:160:Pâtes sèches;20059:300:Épinards frais;19585:150:Ricotta;11000:4:Ail;huile-d-olive:10:Huile d’olive
+Faites cuire les pâtes et gardez un peu d’eau de cuisson.
+Faites tomber les épinards 3 minutes dans l’huile avec l’ail.
+Mélangez avec la ricotta, les pâtes et un filet d’eau de cuisson.
+`;

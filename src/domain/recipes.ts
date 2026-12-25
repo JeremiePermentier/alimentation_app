@@ -1,0 +1,53 @@
+import { FOODS } from './foods';
+import { total } from './nutrition';
+import { RECIPE_BOOK } from './recipeBook';
+import type { AppState, Entry, Food, Nutrients, Recipe } from './types';
+
+export const toIngredient = (food: Food, grams: number, id: string, name = food.name): Entry => ({
+  id, foodId: food.id, name, grams,
+  per100: { kcal: food.kcal, protein: food.protein, carbs: food.carbs, fat: food.fat },
+});
+
+const byRef = new Map(FOODS.flatMap((f) => [[f.id, f], [f.code ?? f.id, f]] as const));
+function buildBook(): Recipe[] {
+  return RECIPE_BOOK.trim().split('\n\n').map((block) => {
+    const [head, list, ...steps] = block.split('\n');
+    const [id, name, minutes, servings, colors, flags] = head.split('|');
+    const ingredients = list.split(';').map((item, i) => {
+      const [ref, grams, label] = item.split(':');
+      const food = byRef.get(ref);
+      if (!food) throw new Error(`Ingrédient inconnu : ${ref} (${name})`);
+      return toIngredient(food, +grams, `${id}-${i}`, label);
+    });
+    return { id: `recette-${id}`, name, minutes: +minutes, servings: +servings, colors, vegetarian: flags.includes('v'), breakfast: flags.includes('m'), ingredients, steps };
+  });
+}
+
+export const RECIPES = buildBook();
+
+export const allRecipes = (state: AppState) => [...state.recipes, ...RECIPES];
+export const findRecipe = (state: AppState, id: string) => allRecipes(state).find((r) => r.id === id);
+
+/** Valeurs d'une part. La cuisson change le poids du plat, pas ses calories : on part du cru. */
+export function perServing(recipe: Pick<Recipe, 'ingredients' | 'servings'>): Nutrients {
+  const t = total(recipe.ingredients);
+  const n = recipe.servings;
+  return { kcal: t.kcal / n, protein: t.protein / n, carbs: t.carbs / n, fat: t.fat / n };
+}
+
+/** Une entrée comptée en parts : 100 « grammes » valent une part. */
+export const recipeEntry = (recipe: Recipe, servings: number, id: string): Entry => ({
+  id, foodId: recipe.id, name: recipe.name, grams: servings * 100, per100: perServing(recipe), unit: 'serving',
+});
+
+export const RECIPE_FILTERS = ['all', 'mine', 'breakfast', 'vegetarian', 'protein', 'quick'] as const;
+export type RecipeFilter = (typeof RECIPE_FILTERS)[number];
+
+export function matchesFilter(r: Recipe, filter: RecipeFilter): boolean {
+  if (filter === 'mine') return !!r.custom;
+  if (filter === 'breakfast') return !!r.breakfast;
+  if (filter === 'vegetarian') return !!r.vegetarian;
+  if (filter === 'protein') return perServing(r).protein >= 25;
+  if (filter === 'quick') return r.minutes > 0 && r.minutes <= 20;
+  return true;
+}

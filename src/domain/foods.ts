@@ -35,7 +35,7 @@ function buildFoods(): Food[] {
     const [code, name, alias, group, kcal, protein, carbs, fat] = line.split('|');
     official.set(code, {
       id: `ciqual-${code}`, name, alias, kcal: +kcal, protein: +protein, carbs: +carbs, fat: +fat,
-      portion: groupPortion[+group], portionLabel: 'portion', official: name,
+      portion: groupPortion[+group], portionLabel: 'portion', official: name, code,
       raw: /\bcrue?s?\b/.test(name) && !/^(fruits|légumes|jambons|herbes|salades)/.test(CIQUAL_GROUPS[+group]),
     });
   }

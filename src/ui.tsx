@@ -1,4 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react';
+import type { Entry } from './domain/types';
 import { back, navigate } from './router';
 
 const nf = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 0 });
@@ -8,6 +9,18 @@ export const dec = (n: number) => nf1.format(n);
 /** Un volume en ml, affiché en litres (les verres font 0,25 L). */
 const nf2 = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 2 });
 export const litres = (ml: number) => nf2.format(ml / 1000);
+
+export const portions = (n: number) => `${dec(n)} ${n >= 2 ? 'parts' : 'part'}`;
+export const quantity = (e: Entry) => (e.unit === 'serving' ? portions(e.grams / 100) : `${dec(e.grams)} g`);
+
+/** Un état gardé dans l'historique : il est encore là quand on revient sur la page. */
+export function useHistoryState<T>(key: string, initial: T): [T, (v: T) => void] {
+  const [value, setValue] = useState<T>(() => history.state?.[key] ?? initial);
+  return [value, (v) => {
+    setValue(v);
+    history.replaceState({ ...history.state, [key]: v }, '');
+  }];
+}
 
 /** Accepte la virgule comme le point. Renvoie null si la saisie n'est pas un nombre entre min et max. */
 export function parseNum(text: string, min: number, max: number): number | null {
@@ -36,6 +49,7 @@ const PATHS = {
   journal: 'M5 4h11l3 3v13H5zM9 11h6M9 15h6',
   fast: 'M12 5a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 9v4l3 2M9 2h6',
   progress: 'M4 19h16M5 15l5-5 4 3 6-7',
+  recipes: 'M4 11h16a8 8 0 0 1-16 0zM8 7V4M12 7V3M16 7V4',
   target: 'M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM4 21c1-5 4-7 8-7s7 2 8 7',
   plus: 'M12 5v14M5 12h14',
   minus: 'M5 12h14',
@@ -112,6 +126,7 @@ export function Field({ label, unit, value, onChange, error, text }: {
 const TABS = [
   { to: '/', icon: 'journal', name: 'Journal' },
   { to: '/jeune', icon: 'fast', name: 'Jeûne' },
+  { to: '/recettes', icon: 'recipes', name: 'Recettes' },
   { to: '/progres', icon: 'progress', name: 'Progrès' },
   { to: '/objectifs', icon: 'target', name: 'Objectifs' },
 ] as const;

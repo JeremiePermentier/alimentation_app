@@ -22,6 +22,8 @@ export interface Food extends Nutrients {
   common?: boolean;
   /** Nom exact dans la table Ciqual, et autre nom utile à la recherche. */
   official?: string;
+  /** Code Ciqual. */
+  code?: string;
   alias?: string;
   /** Se mange cuit (riz, viande…) mais décrit cru : affiché après la version cuite. */
   raw?: boolean;
@@ -34,6 +36,24 @@ export interface Entry {
   name: string;
   grams: number;
   per100: Nutrients;
+  /** Pour une recette : la quantité se compte en parts, 100 valant une part. */
+  unit?: 'serving';
+}
+
+export interface Recipe {
+  id: string;
+  name: string;
+  servings: number;
+  /** 0 si non renseigné. */
+  minutes: number;
+  /** Copiés comme les entrées du journal, quantités pour toute la recette. */
+  ingredients: Entry[];
+  steps: string[];
+  vegetarian?: boolean;
+  breakfast?: boolean;
+  /** Fond puis quatre ingrédients, pour l'illustration. */
+  colors?: string;
+  custom?: boolean;
 }
 
 export interface Day {
@@ -70,6 +90,7 @@ export interface AppState {
   days: Record<string, Day>;
   customFoods: Food[];
   favorites: string[];
+  recipes: Recipe[];
   fasting: { hours: number; current: string | null; history: Fast[] };
 }
 
