@@ -1,6 +1,6 @@
 /**
  * Catalogue de recettes. Première ligne : id|nom|minutes|parts|couleurs|drapeaux
- * (v = végétarien, m = petit-déjeuner, l = pratique le midi, s = collation). Puis les ingrédients, pesés crus sauf mention contraire,
+ * (v = végétarien, m = petit-déjeuner, l = pratique le midi, s = collation, d = dessert). Puis les ingrédients, pesés crus sauf mention contraire,
  * « identifiant:grammes:libellé » (un nombre est un code Ciqual), et enfin les étapes.
  */
 export const RECIPE_BOOK = `
@@ -427,4 +427,76 @@ pomme:400:Pommes;13037:300:Poires;skyr-nature:400:Skyr nature;11025:1:Cannelle
 Épluchez les fruits et coupez-les en morceaux.
 Faites-les cuire 15 à 20 minutes à couvert avec un fond d’eau et la cannelle, puis écrasez-les.
 Laissez refroidir et servez avec le skyr. La compote se garde 3 jours au réfrigérateur.
+
+mousse-chocolat|Mousse au chocolat et skyr|15|4|yBBWB|vd
+31074:80:Chocolat noir 70 %;skyr-nature:300:Skyr nature;miel:20:Miel
+Faites fondre le chocolat au bain-marie, puis laissez-le tiédir 5 minutes.
+Mélangez-le vivement avec un tiers du skyr et le miel, puis ajoutez le reste du skyr.
+Laissez au moins 1 heure au réfrigérateur.
+
+riz-au-lait|Riz au lait à la cannelle|45|4|bWWYB|vd
+9100:100:Riz rond cru;lait-demi-ecreme:750:Lait demi-écrémé;miel:40:Miel;11025:2:Cannelle
+Portez le lait à frémissement avec la cannelle, puis versez le riz.
+Laissez cuire 35 à 40 minutes à feu très doux, en remuant souvent.
+Ajoutez le miel hors du feu. Servez tiède ou froid.
+
+crumble-pommes|Crumble aux pommes et à l’avoine|45|4|oYBWB|vd
+pomme:600:Pommes;flocons-d-avoine:100:Flocons d’avoine;9435:40:Farine de blé;beurre:40:Beurre;miel:30:Miel;11025:2:Cannelle
+Préchauffez le four à 180 °C. Coupez les pommes en morceaux dans un plat, avec la cannelle.
+Mélangez du bout des doigts les flocons, la farine, le beurre et le miel.
+Répartissez sur les pommes et enfournez 30 minutes, jusqu’à ce que le dessus soit doré.
+
+pommes-au-four|Pommes au four, noix et raisins secs|35|2|rWGBB|vd
+pomme:320:Pommes (2);15005:20:Noix;13046:20:Raisins secs;miel:15:Miel;11025:1:Cannelle
+Préchauffez le four à 180 °C et retirez le cœur des pommes.
+Garnissez-les de noix hachées, de raisins secs, de miel et de cannelle.
+Enfournez 25 à 30 minutes avec un fond d’eau dans le plat.
+
+fondant-banane|Fondant au chocolat et à la banane|35|8|yBYBB|vd
+31074:150:Chocolat noir 70 %;banane:240:Bananes bien mûres;22000:165:Œufs (3);9435:50:Farine de blé;11046:5:Levure chimique
+Préchauffez le four à 180 °C et faites fondre le chocolat.
+Écrasez les bananes, puis mélangez-les avec les œufs, le chocolat, la farine et la levure.
+Versez dans un moule de 20 cm et enfournez 18 à 20 minutes : le centre doit rester moelleux.
+
+creme-tofu-chocolat|Crème au chocolat et tofu soyeux|10|4|lBWBR|vd
+20906:400:Tofu soyeux;31074:100:Chocolat noir 70 %;miel:20:Miel
+Faites fondre le chocolat au bain-marie.
+Mixez-le avec le tofu et le miel jusqu’à obtenir une crème bien lisse.
+Laissez au moins 2 heures au réfrigérateur.
+
+salade-fruits|Salade de fruits d’hiver|10|3|lGOYW|vd
+13024:220:Clémentines;13021:180:Kiwis;pomme:150:Pomme;banane:120:Banane;2007:15:Jus de citron
+Épluchez les fruits et coupez-les en morceaux.
+Mélangez avec le citron, qui évite qu’ils brunissent.
+Laissez 30 minutes au réfrigérateur avant de servir.
+
+flan-oeufs|Flan aux œufs|50|6|yYWYB|vd
+lait-demi-ecreme:500:Lait demi-écrémé;22000:220:Œufs (4);miel:70:Miel
+Préchauffez le four à 160 °C et faites tiédir le lait avec le miel.
+Battez les œufs, versez le lait dessus en remuant, puis filtrez dans 6 petits pots.
+Enfournez 30 à 35 minutes au bain-marie. Laissez refroidir, puis gardez au réfrigérateur.
+
+cheesecake-skyr|Cheesecake au skyr et citron|55|8|bWYWB|vd
+skyr-nature:500:Skyr nature;12069:150:Fromage frais à tartiner allégé;22000:110:Œufs (2);miel:80:Miel;9435:30:Farine de blé;2007:30:Jus de citron;flocons-d-avoine:100:Flocons d’avoine;beurre:40:Beurre
+Préchauffez le four à 160 °C. Mixez les flocons avec le beurre fondu et tassez au fond d’un moule de 20 cm.
+Fouettez le skyr, le fromage frais, le miel, les œufs, la farine et le citron, puis versez.
+Enfournez 40 minutes et laissez refroidir dans le four entrouvert.
+Laissez une nuit au réfrigérateur avant de couper 8 parts.
+
+clafoutis-poires|Clafoutis aux poires|50|6|oYWGY|vd
+13037:500:Poires;22000:165:Œufs (3);lait-demi-ecreme:250:Lait demi-écrémé;9435:80:Farine de blé;miel:50:Miel
+Préchauffez le four à 180 °C et disposez les poires en morceaux dans un plat.
+Fouettez les œufs, le miel et la farine, puis ajoutez le lait peu à peu.
+Versez sur les poires et enfournez 35 à 40 minutes.
+
+verrine-fraises|Verrine fraises et granola|5|1|rRWBR|vd
+13014:150:Fraises;fromage-blanc-3:120:Fromage blanc 3 %;granola:20:Granola
+Coupez les fraises en morceaux.
+Alternez le fromage blanc et les fraises dans un verre, puis finissez par le granola.
+
+crepes|Crêpes légères|40|4|yYYWB|vd
+9435:200:Farine de blé;22000:165:Œufs (3);lait-demi-ecreme:450:Lait demi-écrémé;beurre:15:Beurre
+Fouettez la farine et les œufs, puis ajoutez le lait peu à peu. Laissez reposer 15 minutes.
+Faites cuire de fines crêpes dans une poêle légèrement beurrée, 1 minute par face.
+Une part correspond à 2 crêpes, sans garniture.
 `;
