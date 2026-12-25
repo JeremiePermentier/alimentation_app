@@ -18,6 +18,13 @@ export interface Food extends Nutrients {
   portion: number;
   portionLabel: string;
   custom?: boolean;
+  /** Aliment courant, affiché en premier dans les recherches. */
+  common?: boolean;
+  /** Nom exact dans la table Ciqual, et autre nom utile à la recherche. */
+  official?: string;
+  alias?: string;
+  /** Se mange cuit (riz, viande…) mais décrit cru : affiché après la version cuite. */
+  raw?: boolean;
 }
 
 /** Les valeurs sont copiées dans l'entrée : modifier un aliment ne réécrit pas l'historique. */

@@ -27,4 +27,8 @@ Chaque envoi sur `main` lance les tests puis met le site à jour.
 - `src/screens` : les écrans
 - `src/store.ts` : enregistrement dans le navigateur (`localStorage`)
 
-Les valeurs de `src/domain/foodTable.ts` sont des moyennes usuelles arrondies, à titre indicatif.
+## Données
+
+Valeurs nutritionnelles : Anses, table de composition nutritionnelle des aliments
+[Ciqual 2025](https://doi.org/10.57745/RDMHWY), converties par `scripts/ciqual.py`.
+Les noms courts et les portions de `src/domain/commonFoods.ts` sont propres à l’application.

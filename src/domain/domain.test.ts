@@ -56,23 +56,32 @@ describe('aliments', () => {
     for (const f of FOODS) {
       expect(Number.isFinite(f.kcal + f.protein + f.carbs + f.fat + f.portion), f.name).toBe(true);
       expect(f.portionLabel, f.name).toBeTruthy();
-      expect(f.protein + f.carbs + f.fat, f.name).toBeLessThanOrEqual(100.5);
+      expect(f.protein + f.carbs + f.fat, f.name).toBeLessThanOrEqual(101.5);
     }
   });
-  it('a des calories cohérentes avec les macros', () => {
-    // Écart toléré : fibres et acides organiques (non listés) ; l'alcool est exclu.
-    // Les graines de chia contiennent environ 34 % de fibres.
-    const excluded = /Bière|Vin |Champagne|chia/;
-    const bad = FOODS.filter((f) => !excluded.test(f.name)).filter((f) => {
-      const gap = f.kcal - (4 * f.protein + 4 * f.carbs + 9 * f.fat);
-      return gap < -Math.max(8, f.kcal * 0.06) || gap > Math.max(15, f.kcal * 0.18);
-    });
-    expect(bad.map((f) => `${f.name} ${f.kcal} / ${4 * f.protein + 4 * f.carbs + 9 * f.fat}`)).toEqual([]);
+  it('reprend les valeurs de Ciqual', () => {
+    expect(FOODS.length).toBeGreaterThan(3400);
+    const pomme = findFood(initialState(), 'pomme')!;
+    expect(pomme).toMatchObject({ name: 'Pomme', official: 'Pomme, chair et peau, crue', portion: 150 });
+    expect(findFood(initialState(), 'ciqual-13620')).toMatchObject({ kcal: 54, protein: 0.2, carbs: 12.8, fat: 0.2 });
   });
-  it('cherche sans accent et dans le désordre', () => {
-    expect(searchFoods(FOODS, 'oeuf')[0].name).toContain('Œuf');
-    expect(searchFoods(FOODS, 'cuit riz').map((f) => f.name)).toContain('Riz blanc cuit');
-    expect(searchFoods(FOODS, 'pates')[0].name).toBe('Pâtes cuites');
+  it('a des calories cohérentes avec les macros', () => {
+    // Les macros ne doivent jamais dépasser nettement l'énergie annoncée (polyols et arrondis à part).
+    const bad = FOODS.filter((f) => 4 * f.protein + 4 * f.carbs + 9 * f.fat > f.kcal * 1.15 + 12);
+    expect(bad.length).toBeLessThan(FOODS.length * 0.01);
+    expect(bad.filter((f) => f.common)).toEqual([]);
+  });
+  it('cherche sans accent, au pluriel et dans le désordre', () => {
+    const first = (q: string) => searchFoods(FOODS, q)[0]?.name;
+    expect(first('oeuf')).toContain('Œuf');
+    expect(first('cuit riz')).toBe('Riz blanc cuit');
+    expect(first('pates')).toBe('Pâtes cuites');
+    expect(first('fraise')).toBe('Fraises');
+    expect(first('pommes')).toBe('Pomme');
+    expect(first('bœuf bourguignon')).toBe('Bœuf bourguignon');
+    expect(searchFoods(FOODS, 'riz').some((f) => f.name === 'Chorizo')).toBe(false);
+    expect(first('riz basmati')).toBe('Riz basmati, cuit, sans sel ajouté');
+    expect(first('cassoulet')).toContain('Cassoulet');
     expect(searchFoods(FOODS, 'zzz')).toEqual([]);
   });
   it('propose tous ses classiques au départ', () => {

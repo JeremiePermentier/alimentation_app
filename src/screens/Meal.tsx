@@ -56,7 +56,12 @@ export function AddScreen({ date, meal }: At) {
   const state = useAppState();
   const now = useNow();
   const today = toKey(now);
-  const [query, setQuery] = useState('');
+  // Gardée dans l'historique : elle est encore là quand on revient de la fiche d'un aliment.
+  const [query, setQueryState] = useState<string>(() => history.state?.query ?? '');
+  const setQuery = (q: string) => {
+    setQueryState(q);
+    history.replaceState({ ...history.state, query: q }, '');
+  };
   const [tab, setTab] = useState<'frequent' | 'favorites' | 'mine'>('frequent');
   // Figé à l'ouverture, pour que la liste ne bouge pas sous le doigt à chaque ajout.
   const [frequent] = useState(() => frequentFoods(state));
@@ -65,7 +70,8 @@ export function AddScreen({ date, meal }: At) {
 
   const favorites = state.favorites.map((id) => findFood(state, id)).filter((f): f is Food => !!f);
   const base = tab === 'favorites' ? favorites : tab === 'mine' ? state.customFoods : query.trim() ? [...state.customFoods, ...FOODS] : frequent;
-  const foods = searchFoods(base, query).slice(0, 60);
+  const found = searchFoods(base, query);
+  const foods = found.slice(0, 60);
   const emptyText = query.trim() ? 'Aucun aliment trouvé.' : tab === 'favorites' ? 'Touchez le cœur sur la fiche d’un aliment pour le retrouver ici.' : 'Vous n’avez pas encore créé d’aliment.';
 
   return (
@@ -90,6 +96,7 @@ export function AddScreen({ date, meal }: At) {
           );
         })}
         {!foods.length && <p className="empty">{emptyText}</p>}
+        {found.length > foods.length && <p className="empty">{int(found.length - foods.length)} autres résultats : précisez votre recherche.</p>}
       </section>
       <button type="button" className="btn outline" onClick={() => navigate(`/creer/${date}/${meal}`)}><Icon name="plus" />Créer un aliment</button>
       <div className="action"><button type="button" className="btn primary" onClick={() => back(parentOf(date, today))}>{entries.length ? `Terminer (${int(total(entries).kcal)} kcal)` : 'Retour au journal'}</button></div>

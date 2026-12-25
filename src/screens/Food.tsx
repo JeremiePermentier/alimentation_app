@@ -42,12 +42,13 @@ export function FoodScreen({ date, meal, foodId, entryId }: At & { foodId?: stri
       </section>
       {grams === null && <p className="error">Entrez une quantité entre 1 et 5 000 g.</p>}
       {food && <Choices label="Portion" value={grams ?? 0} onChange={(g) => setText(String(g).replace('.', ','))} options={[0.5, 1, 2].map((k) => ({ value: food.portion * k, name: k === 0.5 ? 'Demie' : k === 1 ? 'Une portion' : 'Double', sub: `${dec(food.portion * k)} g` }))} />}
-      {food && <p className="muted center">Portion usuelle : {food.portionLabel}, {dec(food.portion)} g</p>}
+      {food && <p className="muted center">{food.portionLabel === 'portion' ? `Portion estimée : ${dec(food.portion)} g` : `Portion usuelle : ${food.portionLabel}, ${dec(food.portion)} g`}</p>}
       <dl className="card table">
         <div><dt>Glucides</dt><dd>{dec(v.carbs)} g</dd></div>
         <div><dt>Protéines</dt><dd>{dec(v.protein)} g</dd></div>
         <div><dt>Lipides</dt><dd>{dec(v.fat)} g</dd></div>
       </dl>
+      {food?.official && <p className="muted center">Ciqual : {food.official}</p>}
       <div className="action"><button type="button" className="btn primary" disabled={grams === null} onClick={save}>{entry ? 'Enregistrer' : `Ajouter : ${MEALS.find((m) => m.id === meal)!.name.toLowerCase()}`}</button></div>
     </main>
   );

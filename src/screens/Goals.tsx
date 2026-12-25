@@ -166,6 +166,7 @@ export function GoalsScreen() {
         <p className="muted">Tout reste sur ce téléphone. Faites une sauvegarde de temps en temps : supprimer l’application efface vos données.</p>
         <div className="two"><button type="button" className="btn lime" onClick={() => void backup()}>Sauvegarder</button><Restore /></div>
       </section>
+      <p className="note">Valeurs nutritionnelles : Anses, table Ciqual 2025. Les portions sont des estimations.</p>
       {!installed && <section className="card"><h2>Installer l’application</h2><p className="muted">iPhone : dans Safari, bouton Partager, puis « Sur l’écran d’accueil ». Android : dans Chrome, menu ⋮, puis « Installer l’application ».</p></section>}
     </main>
   );
