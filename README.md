@@ -10,6 +10,12 @@ Ouvrir https://jeremiepermentier.github.io/alimentation_app/ puis :
 - **iPhone** (Safari) : Partager, puis « Sur l’écran d’accueil ».
 - **Android** (Chrome) : menu ⋮, puis « Installer l’application ».
 
+## Avec l’application Muscu
+
+[Muscu](https://github.com/JeremiePermentier/app_muscu) s’ouvre dans l’application (Journal, « Ouvrir Muscu »). Servie à la même adresse, elle
+partage le stockage du navigateur : ses séances et ses pesées s’ajoutent au journal. Sur iPhone, chaque icône de
+l’écran d’accueil a son propre stockage ; il faut donc utiliser Muscu depuis cette application.
+
 ## Développer
 
 ```bash

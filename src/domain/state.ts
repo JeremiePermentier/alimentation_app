@@ -1,7 +1,8 @@
 import { isKey } from './dates';
 import { emptyDay } from './nutrition';
 import { isTime, REMINDERS } from './reminders';
-import { MEALS, type AppState, type Day, type Entry, type Exercise, type Fast, type Food, type Nutrients, type Profile, type Recipe } from './types';
+import { reminderId } from './supplements';
+import { MEALS, type AppState, type Day, type Entry, type Exercise, type Fast, type Food, type Nutrients, type Profile, type Recipe, type Supplement } from './types';
 
 export const initialState = (): AppState => ({
   version: 1,
@@ -13,6 +14,8 @@ export const initialState = (): AppState => ({
   customFoods: [],
   favorites: [],
   recipes: [],
+  supplements: [],
+  muscuSeen: [],
   reminders: { times: {}, weekday: 1 },
   fasting: { hours: 16, current: null, history: [] },
 });
@@ -59,9 +62,16 @@ function recipe(v: unknown): Recipe | null {
   if (!ingredients.length) return null;
   return {
     id: v.id, name: v.name, servings: v.servings, minutes: num(v.minutes, 0, 2000) ? v.minutes : 0, ingredients,
-    steps: list(v.steps, (x) => (typeof x === 'string' ? x : null)), vegetarian: v.vegetarian === true, custom: true,
+    steps: list(v.steps, text), vegetarian: v.vegetarian === true, custom: true,
   };
 }
+
+function supplement(v: unknown): Supplement | null {
+  if (!isObj(v) || typeof v.id !== 'string' || typeof v.name !== 'string' || !v.name.trim() || !MEALS.some((m) => m.id === v.meal)) return null;
+  return { id: v.id, name: v.name, dose: typeof v.dose === 'string' ? v.dose : '', meal: v.meal as Supplement['meal'] };
+}
+
+const text = (x: unknown) => (typeof x === 'string' ? x : null);
 
 function profile(v: unknown): Profile | null {
   if (!isObj(v)) return null;
@@ -98,14 +108,17 @@ export function parseState(v: unknown): AppState | null {
     if (num(d.water, 0, 20000)) day.water = d.water;
     if (isObj(d.meals)) for (const m of MEALS) day.meals[m.id] = list(d.meals[m.id], entry);
     day.exercises = list(d.exercises, exercise);
+    day.taken = list(d.taken, text);
     s.days[key] = day;
   }
   s.customFoods = list(v.customFoods, food);
-  s.favorites = list(v.favorites, (x) => (typeof x === 'string' ? x : null));
+  s.favorites = list(v.favorites, text);
   s.recipes = list(v.recipes, recipe);
+  s.supplements = list(v.supplements, supplement);
+  s.muscuSeen = list(v.muscuSeen, text);
   if (isObj(v.reminders)) {
     const { times, weekday } = v.reminders;
-    if (isObj(times)) for (const { id } of REMINDERS) { const t = times[id]; if (isTime(t)) s.reminders.times[id] = t; }
+    if (isObj(times)) for (const id of [...REMINDERS.map((r) => r.id), ...s.supplements.map(reminderId)]) { const t = times[id]; if (isTime(t)) s.reminders.times[id] = t; }
     if (num(weekday, 1, 7) && Number.isInteger(weekday)) s.reminders.weekday = weekday;
   }
   const f = v.fasting;

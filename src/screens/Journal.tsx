@@ -1,9 +1,11 @@
 import { addDays, daysBetween, longDate, relativeDay, toKey } from '../domain/dates';
 import { currentTarget, dayEntries, dayTarget, emptyDay, total } from '../domain/nutrition';
+import { fromMuscu } from '../domain/muscu';
 import { sum } from '../domain/sports';
 import { MEALS } from '../domain/types';
 import { navigate, replace } from '../router';
 import { updateDay, useAppState } from '../store';
+import { SupplementsCard } from './Supplement';
 import { Icon, IconButton, int, litres, useNow } from '../ui';
 
 const R = 72;
@@ -102,12 +104,16 @@ export function JournalScreen({ date }: { date?: string }) {
         {day.exercises.map((e) => (
           <div className="row" key={e.id}>
             <button type="button" className="row-main" onClick={() => navigate(`/activite/${key}/${e.id}`)}>
-              <span className="grow"><b>{e.name}</b><small>{int(e.minutes)} min</small></span>
+              <span className="grow"><b>{e.name}</b><small>{int(e.minutes)} min{fromMuscu(e) && ', estimation'}</small></span>
               <span className="kcal exercise-kcal">+{int(e.kcal)} kcal</span>
             </button>
           </div>
         ))}
+        <button type="button" className="row row-main" onClick={() => navigate('/muscu')}><span className="grow"><b>Ouvrir Muscu</b><small>Vos séances s’ajoutent ici toutes seules</small></span><Icon name="next" /></button>
       </section>
+
+      <SupplementsCard items={state.supplements} taken={day.taken} onAdd={() => navigate('/complement')} onOpen={(id) => navigate(`/complement/${id}`)}
+        onToggle={(id) => updateDay(key, (d) => ({ ...d, taken: d.taken.includes(id) ? d.taken.filter((t) => t !== id) : [...d.taken, id] }))} />
 
       <section className="card water" aria-label="Eau">
         <div className="between"><b>Eau</b><span>{litres(day.water)} sur {litres(state.waterGoal)} L</span></div>

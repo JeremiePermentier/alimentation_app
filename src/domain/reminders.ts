@@ -1,7 +1,15 @@
 import { addDays, toKey } from './dates';
 
+export interface Reminder {
+  id: string;
+  name: string;
+  title: string;
+  time: string;
+  every: 'day' | 'week' | 'month';
+}
+
 /** Rappels proposés. L'identifiant entre dans l'UID : le changer créerait des doublons au prochain import. */
-export const REMINDERS = [
+export const REMINDERS: Reminder[] = [
   { id: 'breakfast', name: 'Petit-déjeuner', title: 'Noter le petit-déjeuner', time: '08:30', every: 'day' },
   { id: 'water-am', name: 'Eau, matin', title: 'Boire un verre d’eau', time: '10:30', every: 'day' },
   { id: 'lunch', name: 'Déjeuner', title: 'Noter le déjeuner', time: '13:30', every: 'day' },
@@ -10,9 +18,8 @@ export const REMINDERS = [
   { id: 'fast', name: 'Début du jeûne', title: 'Commencer le jeûne', time: '21:00', every: 'day' },
   { id: 'weight', name: 'Pesée', title: 'Se peser', time: '07:30', every: 'week' },
   { id: 'backup', name: 'Sauvegarde', title: 'Sauvegarder l’application Alimentation', time: '19:00', every: 'month' },
-] as const;
+];
 
-export type Reminder = (typeof REMINDERS)[number];
 /** 1 = lundi … 7 = dimanche. */
 export const WEEKDAYS = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'];
 const CODES = ['MO', 'TU', 'WE', 'TH', 'FR', 'SA', 'SU'];
@@ -49,9 +56,9 @@ const uid = (r: Reminder, time: string, weekday: number) =>
   `${r.id}-${time.replace(':', '')}${r.every === 'week' ? `-${weekday}` : ''}@app-alimentation`;
 
 /** Fichier iCalendar (RFC 5545). L'heure est « flottante » : elle suit le fuseau du téléphone. */
-export function calendarFile(times: Record<string, string>, weekday: number, now: Date): string {
+export function calendarFile(reminders: Reminder[], times: Record<string, string>, weekday: number, now: Date): string {
   const utc = now.toISOString().replace(/[-:]|\.\d+/g, '');
-  const events = REMINDERS.filter((r) => times[r.id]).flatMap((r) => [
+  const events = reminders.filter((r) => times[r.id]).flatMap((r) => [
     'BEGIN:VEVENT',
     `UID:${uid(r, times[r.id], weekday)}`,
     `DTSTAMP:${utc}`,

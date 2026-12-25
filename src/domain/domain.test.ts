@@ -6,6 +6,8 @@ import { cleanBarcode, parseProduct } from './products';
 import { matchesFilter, perServing, recipeEntry, RECIPES } from './recipes';
 import { burned, lastExercise, SPORTS, weightOn } from './sports';
 import { calendarFile, firstDate, googleLink, REMINDERS } from './reminders';
+import { fromMuscu, importMuscu } from './muscu';
+import { proteinMeal, supplementReminder } from './supplements';
 import { initialState, parseState } from './state';
 import type { Entry, Profile } from './types';
 
@@ -142,7 +144,7 @@ describe('rappels', () => {
     expect(firstDate(backup, '19:00', 1, now)).toBe('2027-01-01');
   });
   it('écrit un fichier calendrier valide', () => {
-    const ics = calendarFile({ breakfast: '08:30', weight: '07:15' }, 3, now);
+    const ics = calendarFile(REMINDERS, { breakfast: '08:30', weight: '07:15' }, 3, now);
     expect(ics.match(/BEGIN:VEVENT/g)).toHaveLength(2);
     expect(ics.match(/BEGIN:VALARM/g)).toHaveLength(2);
     expect(ics).toContain('DTSTART:20261226T083000\r\n');
@@ -151,7 +153,7 @@ describe('rappels', () => {
     for (const line of ics.split('\r\n')) expect(new TextEncoder().encode(line).length).toBeLessThanOrEqual(75);
   });
   it('garde le même identifiant tant que l’horaire ne change pas', () => {
-    const ids = (time: string, day: number) => calendarFile({ lunch: time, weight: '07:30' }, day, now).match(/UID:.*/g);
+    const ids = (time: string, day: number) => calendarFile(REMINDERS, { lunch: time, weight: '07:30' }, day, now).match(/UID:.*/g);
     expect(ids('13:00', 1)).toEqual(['UID:lunch-1300@app-alimentation', 'UID:weight-0730-1@app-alimentation']);
     expect(ids('13:15', 2)).toEqual(['UID:lunch-1315@app-alimentation', 'UID:weight-0730-2@app-alimentation']);
   });
@@ -168,6 +170,76 @@ describe('rappels', () => {
     expect(parseState(json)).toEqual(s);
     delete json.reminders;
     expect(parseState(json)!.reminders).toEqual({ times: {}, weekday: 1 });
+  });
+});
+
+describe('compléments', () => {
+  const creatine = { id: 'c1', name: 'Créatine', dose: '3 g', meal: 'lunch' as const };
+  it('propose le repas le plus protéiné, avec assez de jours', () => {
+    const s = withDays('2026-12-23', '2026-12-24');
+    expect(proteinMeal(s, '2026-12-25')).toBeNull();
+    s.days['2026-12-22'] = emptyDay();
+    s.days['2026-12-22'].meals.dinner.push(e(100, 900));
+    expect(proteinMeal(s, '2026-12-25')).toBe('dinner');
+  });
+  it('entre dans le calendrier', () => {
+    const ics = calendarFile([supplementReminder(creatine)], { 's-c1': '12:30' }, 1, new Date(2026, 11, 25, 12, 0));
+    expect(ics).toContain('UID:s-c1-1230@app-alimentation\r\n');
+    expect(ics).toContain('SUMMARY:Prendre : Créatine\r\n');
+  });
+  it('se sauvegarde, avec son rappel et les prises', () => {
+    const s = withDays('2026-12-25');
+    s.supplements = [creatine];
+    s.reminders.times['s-c1'] = '12:30';
+    s.days['2026-12-25'].taken = ['c1'];
+    const json = JSON.parse(JSON.stringify(s));
+    json.supplements.push({ id: 'x', name: 'Sans repas' });
+    json.reminders.times['s-x'] = '10:00';
+    expect(parseState(json)).toEqual(s);
+    for (const k of ['supplements', 'muscuSeen']) delete json[k];
+    delete json.days['2026-12-25'].taken;
+    const old = parseState(json)!;
+    expect([old.supplements, old.muscuSeen, old.days['2026-12-25'].taken, old.reminders.times]).toEqual([[], [], [], {}]);
+  });
+});
+
+describe('séances de Muscu', () => {
+  const at = (d: number, h: number, m = 0) => new Date(2026, 11, d, h, m).getTime();
+  const session = (id: string, d: number, minutes: number, sets = 10) =>
+    ({ id, name: 'Push A', start: at(d, 18), end: at(d, 18, minutes), exercises: [{ name: 'x', sets: Array.from({ length: sets }, () => ({ kg: 50, reps: 8 })) }] });
+  const start = () => ({ ...initialState(), profile: p, weights: { '2026-12-01': 75 } });
+  const today = '2026-12-25';
+
+  it('ajoute la séance au budget du jour', () => {
+    const s = importMuscu(start(), { history: [session('a', 25, 60)] }, today);
+    expect(s.days[today].exercises).toEqual([{ id: 'muscu-a', sport: 'musculation', name: 'Muscu : Push A', level: 'medium', minutes: 60, kcal: 300 }]);
+    expect(dayTarget(s, today, 2026).kcal - computeTarget(p, 75, 2026).kcal).toBeCloseTo(300);
+    expect(parseState(JSON.parse(JSON.stringify(s)))).toEqual(s);
+  });
+  it('ne reprend chaque séance qu’une fois, même supprimée du journal', () => {
+    const data = { history: [session('a', 25, 60)] };
+    const s = importMuscu(start(), data, today);
+    s.days[today].exercises = [];
+    expect(importMuscu(s, data, today)).toBe(s);
+  });
+  it('ne double pas une séance notée à la main, mais accepte deux séances de Muscu', () => {
+    const s = start();
+    s.days[today] = { ...emptyDay(), exercises: [{ id: 'm', sport: 'musculation', name: 'Musculation', level: 'hard', minutes: 50, kcal: 320 }] };
+    const next = importMuscu(s, { history: [session('a', 25, 60), session('b', 24, 30), session('c', 24, 30)] }, today);
+    expect(next.days[today].exercises.map((x) => x.id)).toEqual(['m']);
+    expect(next.days['2026-12-24'].exercises.filter(fromMuscu)).toHaveLength(2);
+    expect(s.days['2026-12-24']).toBeUndefined();
+  });
+  it('corrige une séance restée ouverte', () => {
+    expect(importMuscu(start(), { history: [session('a', 24, 900, 15)] }, today).days['2026-12-24'].exercises[0].minutes).toBe(45);
+  });
+  it('reprend les pesées sans écraser celles des jours passés', () => {
+    const s = importMuscu({ ...start(), weights: { '2026-12-20': 75, [today]: 75 } }, { weights: [{ id: 'w1', d: at(20, 8), kg: 80 }, { id: 'w2', d: at(22, 8), kg: 74.5 }, { id: 'w3', d: at(25, 8), kg: 74 }] }, today);
+    expect(s.weights).toEqual({ '2026-12-20': 75, '2026-12-22': 74.5, [today]: 74 });
+  });
+  it('ignore des données illisibles', () => {
+    const s = start();
+    for (const bad of [null, 'x', [], {}, { history: 'x', weights: 3 }, { history: [null, { id: 'a' }, { id: 'b', start: 5, end: 1 }, { id: 3, start: 1, end: 2 }], weights: [{ id: 'w', d: 1, kg: 'x' }] }]) expect(importMuscu(s, bad, today)).toBe(s);
   });
 });
 

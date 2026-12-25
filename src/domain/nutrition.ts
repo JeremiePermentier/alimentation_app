@@ -20,7 +20,7 @@ export function total(entries: Entry[]): Nutrients {
   }, ZERO);
 }
 
-export const emptyDay = (): Day => ({ meals: { breakfast: [], lunch: [], dinner: [], snacks: [] }, water: 0, exercises: [] });
+export const emptyDay = (): Day => ({ meals: { breakfast: [], lunch: [], dinner: [], snacks: [] }, water: 0, exercises: [], taken: [] });
 export const dayEntries = (day: Day | undefined) => (day ? MEALS.flatMap((m) => day.meals[m.id]) : []);
 
 const ACTIVITY = { low: 1.2, light: 1.375, moderate: 1.55, high: 1.725 };

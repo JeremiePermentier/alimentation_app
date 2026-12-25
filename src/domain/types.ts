@@ -70,11 +70,21 @@ export interface Exercise {
   kcal: number;
 }
 
+export interface Supplement {
+  id: string;
+  name: string;
+  /** Texte libre : « 3 g », « 2 gélules »… */
+  dose: string;
+  meal: MealId;
+}
+
 export interface Day {
   meals: Record<MealId, Entry[]>;
   /** Eau bue, en ml. */
   water: number;
   exercises: Exercise[];
+  /** Identifiants des compléments pris. */
+  taken: string[];
 }
 
 export interface Profile {
@@ -106,6 +116,9 @@ export interface AppState {
   customFoods: Food[];
   favorites: string[];
   recipes: Recipe[];
+  supplements: Supplement[];
+  /** Séances et pesées de Muscu déjà reprises. */
+  muscuSeen: string[];
   /** Heure des rappels choisis, par identifiant, et jour de la pesée (1 = lundi). */
   reminders: { times: Record<string, string>; weekday: number };
   fasting: { hours: number; current: string | null; history: Fast[] };

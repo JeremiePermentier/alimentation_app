@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { calendarFile, googleLink, isTime, REMINDERS, WEEKDAYS } from '../domain/reminders';
+import { supplementReminder } from '../domain/supplements';
 import { giveFile } from '../files';
 import { update, useAppState } from '../store';
 import { PageHeader } from '../ui';
@@ -7,9 +8,11 @@ import { PageHeader } from '../ui';
 const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
 export function RemindersScreen() {
-  const { times, weekday } = useAppState().reminders;
+  const state = useAppState();
+  const { times, weekday } = state.reminders;
+  const reminders = [...REMINDERS, ...state.supplements.map(supplementReminder)];
   const [exported, setExported] = useState(false);
-  const chosen = REMINDERS.filter((r) => times[r.id]);
+  const chosen = reminders.filter((r) => times[r.id]);
   const set = (id: string, time: string | null) => {
     setExported(false);
     update((s) => {
@@ -24,7 +27,7 @@ export function RemindersScreen() {
     update((s) => ({ ...s, reminders: { ...s.reminders, weekday: n } }));
   };
   const add = async () => {
-    const file = new File([calendarFile(times, weekday, new Date())], 'rappels-alimentation.ics', { type: 'text/calendar' });
+    const file = new File([calendarFile(reminders, times, weekday, new Date())], 'rappels-alimentation.ics', { type: 'text/calendar' });
     if (ios) {
       // La feuille de partage d'iOS ne propose pas Calendrier ; ouvrir le fichier affiche l'ajout natif.
       const url = URL.createObjectURL(file);
@@ -38,7 +41,7 @@ export function RemindersScreen() {
     <main className="screen">
       <PageHeader title="Rappels" sub="Dans le calendrier de votre téléphone" parent="/objectifs" />
       <section className="card list" aria-label="Rappels">
-        {REMINDERS.map((r) => {
+        {reminders.map((r) => {
           const time = times[r.id];
           return (
             <div className="row reminder" key={r.id}>
