@@ -1,0 +1,104 @@
+import { describe, expect, it } from 'vitest';
+import { addDays, daysBetween, isKey } from './dates';
+import { FOODS, findFood, frequentFoods, searchFoods } from './foods';
+import { bestStreak, computeTarget, deficitBlocked, emptyDay, streak, total } from './nutrition';
+import { initialState, parseState } from './state';
+import type { Entry, Profile } from './types';
+
+const p: Profile = { sex: 'male', birthYear: 1986, height: 180, activity: 'light', goal: 'maintain', targetWeight: 75 };
+const e = (kcal: number, grams = 100): Entry => ({ id: 'x', foodId: 'pomme', name: 'Pomme', grams, per100: { kcal, protein: 1, carbs: 2, fat: 3 } });
+const withDays = (...keys: string[]) => {
+  const s = initialState();
+  for (const k of keys) { s.days[k] = emptyDay(); s.days[k].meals.lunch.push(e(100)); }
+  return s;
+};
+
+describe('dates', () => {
+  it('traverse les mois et les changements d’heure', () => {
+    expect(addDays('2026-12-31', 1)).toBe('2027-01-01');
+    expect(addDays('2026-03-28', 2)).toBe('2026-03-30');
+    expect(daysBetween('2026-10-24', '2026-10-26')).toBe(2);
+    expect(isKey('2026-02-30')).toBe(false);
+  });
+});
+
+describe('objectif quotidien', () => {
+  it('applique Mifflin-St Jeor', () => {
+    // 800 + 1125 - 200 + 5 = 1730, x 1,375 = 2378,75
+    expect(computeTarget(p, 80, 2026).kcal).toBe(2380);
+    expect(computeTarget({ ...p, goal: 'lose' }, 80, 2026).kcal).toBe(1980);
+    expect(computeTarget({ ...p, goal: 'gain' }, 80, 2026).kcal).toBe(2680);
+  });
+  it('ne propose pas de déficit à un mineur ou en cas de poids insuffisant', () => {
+    expect(deficitBlocked({ ...p, goal: 'lose', birthYear: 2010 }, 80, 2026)).toBe('age');
+    expect(deficitBlocked({ ...p, goal: 'lose' }, 55, 2026)).toBe('bmi');
+    expect(computeTarget({ ...p, goal: 'lose' }, 55, 2026)).toEqual(computeTarget(p, 55, 2026));
+  });
+  it('respecte un plancher', () => {
+    expect(computeTarget({ ...p, sex: 'female', birthYear: 1940, height: 150, activity: 'low', goal: 'lose' }, 45, 2026).kcal).toBeGreaterThanOrEqual(1200);
+  });
+});
+
+it('additionne selon les grammes', () => {
+  expect(total([e(200, 50), e(100, 200)])).toEqual({ kcal: 300, protein: 2.5, carbs: 5, fat: 7.5 });
+});
+
+it('compte les séries de jours', () => {
+  const s = withDays('2026-12-01', '2026-12-02', '2026-12-03', '2026-12-23', '2026-12-24');
+  expect(streak(s, '2026-12-25')).toBe(2);
+  expect(streak(s, '2026-12-26')).toBe(0);
+  expect(bestStreak(s, '2026-12-25')).toBe(3);
+});
+
+describe('aliments', () => {
+  it('a des identifiants uniques et des lignes complètes', () => {
+    expect(new Set(FOODS.map((f) => f.id)).size).toBe(FOODS.length);
+    for (const f of FOODS) {
+      expect(Number.isFinite(f.kcal + f.protein + f.carbs + f.fat + f.portion), f.name).toBe(true);
+      expect(f.portionLabel, f.name).toBeTruthy();
+      expect(f.protein + f.carbs + f.fat, f.name).toBeLessThanOrEqual(100.5);
+    }
+  });
+  it('a des calories cohérentes avec les macros', () => {
+    // Écart toléré : fibres et acides organiques (non listés) ; l'alcool est exclu.
+    // Les graines de chia contiennent environ 34 % de fibres.
+    const excluded = /Bière|Vin |Champagne|chia/;
+    const bad = FOODS.filter((f) => !excluded.test(f.name)).filter((f) => {
+      const gap = f.kcal - (4 * f.protein + 4 * f.carbs + 9 * f.fat);
+      return gap < -Math.max(8, f.kcal * 0.06) || gap > Math.max(15, f.kcal * 0.18);
+    });
+    expect(bad.map((f) => `${f.name} ${f.kcal} / ${4 * f.protein + 4 * f.carbs + 9 * f.fat}`)).toEqual([]);
+  });
+  it('cherche sans accent et dans le désordre', () => {
+    expect(searchFoods(FOODS, 'oeuf')[0].name).toContain('Œuf');
+    expect(searchFoods(FOODS, 'cuit riz').map((f) => f.name)).toContain('Riz blanc cuit');
+    expect(searchFoods(FOODS, 'pates')[0].name).toBe('Pâtes cuites');
+    expect(searchFoods(FOODS, 'zzz')).toEqual([]);
+  });
+  it('propose tous ses classiques au départ', () => {
+    expect(frequentFoods(initialState())).toHaveLength(12);
+    expect(findFood(initialState(), 'comte')?.name).toBe('Comté');
+  });
+});
+
+describe('sauvegarde', () => {
+  it('se relit à l’identique', () => {
+    const s = withDays('2026-12-24');
+    s.profile = p;
+    s.weights['2026-12-24'] = 80;
+    s.fasting.history = [{ id: 'f', start: '2026-12-23T19:00:00.000Z', end: '2026-12-24T11:00:00.000Z', hours: 16 }];
+    expect(parseState(JSON.parse(JSON.stringify(s)))).toEqual(s);
+  });
+  it('refuse un autre fichier et écarte les éléments abîmés', () => {
+    expect(parseState({ hello: 1 })).toBeNull();
+    expect(parseState(null)).toBeNull();
+    const s = JSON.parse(JSON.stringify(withDays('2026-12-24')));
+    s.days['2026-12-24'].meals.lunch.push({ id: 1 });
+    s.days['n’importe'] = {};
+    s.weights['2026-12-24'] = 'lourd';
+    const r = parseState(s)!;
+    expect(r.days['2026-12-24'].meals.lunch).toHaveLength(1);
+    expect(Object.keys(r.days)).toEqual(['2026-12-24']);
+    expect(r.weights).toEqual({});
+  });
+});
