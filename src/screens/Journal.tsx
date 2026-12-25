@@ -8,6 +8,7 @@ import { MEALS } from '../domain/types';
 import { navigate, replace } from '../router';
 import { updateDay, useAppState } from '../store';
 import { AdjustNotice } from './Adjust';
+import { ExtrasCard } from './Extras';
 import { IdeasButton } from './Ideas';
 import { PasteMuscu } from './PasteMuscu';
 import { ReviewNotice } from './Review';
@@ -106,6 +107,8 @@ export function JournalScreen({ date }: { date?: string }) {
           );
         })}
       </section>
+
+      <ExtrasCard entries={dayEntries(day)} />
 
       {key === today && <IdeasButton date={key} now={now} />}
 

@@ -11,7 +11,14 @@ export interface Nutrients {
   fat: number;
 }
 
-export interface Food extends Nutrients {
+/** Pour 100 g aussi. Absent = inconnu, ce qui n'est pas zéro. */
+export interface Extra {
+  fiber?: number;
+  sugars?: number;
+  salt?: number;
+}
+
+export interface Food extends Nutrients, Extra {
   id: string;
   name: string;
   /** Poids d'une portion usuelle, en grammes. */
@@ -36,7 +43,7 @@ export interface Entry {
   foodId: string;
   name: string;
   grams: number;
-  per100: Nutrients;
+  per100: Nutrients & Extra;
   /** Pour une recette : la quantité se compte en parts, 100 valant une part. */
   unit?: 'serving';
 }

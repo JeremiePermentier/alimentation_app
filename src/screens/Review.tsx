@@ -1,5 +1,7 @@
 import { useEffect } from 'react';
 import { addDays, shortDate, toKey } from '../domain/dates';
+import { EXTRA_INFO } from '../domain/extras';
+import { EXTRAS, proteinAllowed } from '../domain/nutrition';
 import { mondayOf, reviewToAnnounce, weekAdvice, weekReview } from '../domain/review';
 import { navigate, replace } from '../router';
 import { update, useAppState } from '../store';
@@ -30,6 +32,7 @@ export function ReviewScreen({ week }: { week?: string }) {
   const monday = week ? mondayOf(week) : weekReview(state, last, today).tracked ? last : current;
   const r = weekReview(state, monday, today);
   const before = weekReview(state, addDays(monday, -7), today);
+  const adult = proteinAllowed(state, Number(monday.slice(0, 4)));
   const advice = weekAdvice(state, monday, today);
   const go = (key: string) => replace(`/bilan/${key}`, history.state ?? {});
 
@@ -57,6 +60,7 @@ export function ReviewScreen({ week }: { week?: string }) {
                 <>
                   <div><dt>Calories par jour</dt><dd>{int(r.eaten.kcal)} kcal<small>objectif {int(r.budget.kcal)}</small></dd></div>
                   <div><dt>Protéines par jour</dt><dd>{int(r.eaten.protein)} g<small>objectif {int(r.budget.protein)}</small></dd></div>
+                  {EXTRAS.map((k) => <div key={k}><dt>{EXTRA_INFO[k].name} par jour</dt><dd>{r.extras[k] === null ? 'trop de valeurs inconnues' : <>{dec(r.extras[k])} g{adult && <small>{EXTRA_INFO[k].least ? 'viser' : 'maximum'} {EXTRA_INFO[k].limit}</small>}</>}</dd></div>)}
                   {before.eaten && <div><dt>Semaine d’avant</dt><dd>{int(before.eaten.kcal)} kcal<small>{int(before.eaten.protein)} g de protéines</small></dd></div>}
                 </>
               )}

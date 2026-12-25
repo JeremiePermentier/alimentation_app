@@ -7,6 +7,7 @@ import { MEALS, type Food, type MealId } from '../domain/types';
 import { back, navigate } from '../router';
 import { addFood, newId, updateMeal, useAppState } from '../store';
 import { PlannedCard } from './Menus';
+import { MealExtras } from './Extras';
 import { SavedMealsCard, SaveMealButton } from './SavedMeals';
 import { Choices, dec, Icon, IconButton, int, PageHeader, quantity, useHistoryState, useNow } from '../ui';
 
@@ -49,6 +50,7 @@ export function MealScreen({ date, meal }: At) {
         ))}
         {!entries.length && <p className="empty">Ce repas est vide.</p>}
       </section>
+      {entries.length > 0 && <dl className="card table" aria-label="Fibres, sucres et sel du repas"><MealExtras entries={entries} /></dl>}
       <SaveMealButton key={`${date}/${meal}`} meal={meal} entries={entries} />
       <CopyButton date={date} meal={meal} />
       <div className="action"><button type="button" className="btn primary" onClick={() => navigate(`/ajouter/${date}/${meal}`)}><Icon name="plus" />Ajouter un aliment</button></div>

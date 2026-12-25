@@ -41,6 +41,11 @@ puis choisit un seul conseil, le plus utile. Il s’annonce dans le journal du l
 Les menus couvrent sept jours. `src/domain/plan.ts` additionne les ingrédients des repas prévus et pas encore notés,
 les multiplie par le nombre de personnes et les range par rayon, d’après le code Ciqual.
 
+## Fibres, sucres et sel
+
+Repères pour un adulte : 30 g de fibres (Anses), 100 g de sucres hors lactose (Anses), 5 g de sel (OMS). Une valeur inconnue est signalée,
+jamais comptée pour zéro (`src/domain/extras.ts`). Le sel ajouté en cuisinant n’est pas compté.
+
 ## Protéines pour la musculation
 
 Dans Objectifs : 1,6, 1,8 ou 2 g par kilo de poids, fourchette de la [prise de position de l’ISSN](https://link.springer.com/doi/10.1186/s12970-017-0177-8)

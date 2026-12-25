@@ -6,6 +6,7 @@ import { allRecipes, findRecipe, matchesFilter, perServing, recipeEntry, toIngre
 import { MEALS, type Entry, type MealId, type Recipe } from '../domain/types';
 import { back, backTwice, navigate, replace } from '../router';
 import { newId, update, updateMeal, useAppState } from '../store';
+import { ExtraRows } from './Extras';
 import { Choices, dec, Field, Icon, IconButton, int, PageHeader, parseNum, portions, useHistoryState } from '../ui';
 
 type At = { date: string; meal: MealId };
@@ -108,6 +109,9 @@ export function RecipeScreen({ id, at, servings }: { id: string; at?: At; servin
         <div><span>Protéines</span><b>{dec(one.protein)} g</b></div>
         <div><span>Lipides</span><b>{dec(one.fat)} g</b></div>
       </section>
+
+      <dl className="card table" aria-label="Fibres, sucres et sel par part"><ExtraRows entry={recipeEntry(recipe, 1, '')} /></dl>
+      <p className="note">Par part. Le sel que vous ajoutez en cuisinant n’est pas compté.</p>
 
       <section className="card form">
         <div className="between"><h2>Parts mangées</h2><div className="stepper"><IconButton icon="minus" label="Une demi-part en moins" disabled={eaten <= 0.5} onClick={() => setEaten(eaten - 0.5)} /><b>{dec(eaten)}</b><IconButton icon="plus" label="Une demi-part en plus" disabled={eaten >= 10} onClick={() => setEaten(eaten + 0.5)} /></div></div>
@@ -229,6 +233,7 @@ export function ServingScreen({ date, meal, entry }: At & { entry: Entry }) {
         <div><dt>Glucides</dt><dd>{dec(v.carbs)} g</dd></div>
         <div><dt>Protéines</dt><dd>{dec(v.protein)} g</dd></div>
         <div><dt>Lipides</dt><dd>{dec(v.fat)} g</dd></div>
+        <ExtraRows entry={{ ...entry, grams: n * 100 }} />
       </dl>
       <div className="action"><button type="button" className="btn primary" onClick={() => { updateMeal(date, meal, (l) => l.map((e) => (e.id === entry.id ? { ...e, grams: n * 100 } : e))); back(parent); }}>Enregistrer</button></div>
     </main>

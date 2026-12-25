@@ -1,8 +1,9 @@
 import { addDays, daysBetween, fromKey, weekdayName } from './dates';
-import { dayEntries, dayTarget, latestWeight, proteinActive, total } from './nutrition';
+import { extrasOf } from './extras';
+import { dayEntries, dayTarget, EXTRAS, latestWeight, proteinActive, proteinAllowed, type ExtraKey, total } from './nutrition';
 import { sum } from './sports';
 import { isCreatine } from './supplements';
-import { MEALS, type AppState, type MealId, type Nutrients } from './types';
+import { MEALS, type AppState, type Entry, type MealId, type Nutrients } from './types';
 
 export const mondayOf = (key: string) => addDays(key, -((fromKey(key).getDay() + 6) % 7));
 
@@ -13,6 +14,8 @@ export interface Review {
   /** Jours notés à moitié, laissés hors des moyennes. */
   partial: number;
   eaten: Nutrients | null;
+  /** Moyennes par jour ; null si trop d'aliments ont une valeur inconnue. */
+  extras: Record<ExtraKey, number | null>;
   budget: { kcal: number; protein: number } | null;
   /** Jour qui dépasse le plus son budget. */
   top: { key: string; over: number } | null;
@@ -39,6 +42,15 @@ function fullDays(state: AppState, keys: string[]) {
   return { tracked: days.length, days: days.filter((d) => d.eaten.kcal >= usual / 2) };
 }
 
+/** Une moyenne n'a de sens que si les aliments sans valeur pèsent peu : moins de 10 % des calories. */
+function extraMean(state: AppState, days: Entry[][], key: ExtraKey): number | null {
+  const all = days.flat();
+  if (!all.length) return null;
+  const missing = all.filter((e) => extrasOf(state, [e])[key].unknown.length);
+  if (total(missing).kcal > 0.1 * total(all).kcal) return null;
+  return extrasOf(state, all)[key].value / days.length;
+}
+
 const pastDays = (monday: string, today: string) => Array.from({ length: 7 }, (_, i) => addDays(monday, i)).filter((k) => k < today);
 
 export function weekReview(state: AppState, monday: string, today: string): Review {
@@ -59,6 +71,7 @@ export function weekReview(state: AppState, monday: string, today: string): Revi
       kcal: mean(days.map((d) => d.eaten.kcal)), protein: mean(days.map((d) => d.eaten.protein)),
       carbs: mean(days.map((d) => d.eaten.carbs)), fat: mean(days.map((d) => d.eaten.fat)),
     } : null,
+    extras: Object.fromEntries(EXTRAS.map((k) => [k, extraMean(state, days.map((d) => dayEntries(state.days[d.key])), k)])) as Review['extras'],
     budget: days.length ? { kcal: mean(target.map((t) => t.kcal)), protein: mean(target.map((t) => t.protein)) } : null,
     top: gaps[0] ?? null,
     weighings: now.length,
@@ -134,6 +147,9 @@ export function weekAdvice(state: AppState, monday: string, today: string): Advi
       text: `Pris ${missed.taken} ${missed.taken > 1 ? 'jours' : 'jour'} sur ${missed.days}.${isCreatine(missed.name) ? ' La créatine agit par accumulation : la prendre tous les jours compte plus que l’heure.' : ''} Un rappel peut aider.`,
       action: { to: `/complement/${missed.id}`, name: 'Régler un rappel' },
     };
+  }
+  if (proteinAllowed(state, fromKey(monday).getFullYear()) && r.extras.fiber !== null && r.extras.fiber < 20) {
+    return { title: 'Un peu plus de fibres', text: `En moyenne ${round(r.extras.fiber, 1)} g par jour, pour 30 g conseillés. Une portion de lentilles, du pain complet à la place du blanc ou un fruit entier par jour aident vite. Augmentez petit à petit, en buvant assez.` };
   }
   if (r.weighings < 3) return { title: 'Pesez-vous un peu plus souvent', text: 'Trois pesées par semaine, le matin, suffisent pour voir une vraie tendance et mesurer votre besoin réel.', action: { to: '/progres', name: 'Noter mon poids' } };
   return { title: 'Continuez comme ça', text: 'Vos repas et votre poids vont dans le sens de votre but. Rien à changer cette semaine.' };

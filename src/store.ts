@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react';
-import { emptyDay } from './domain/nutrition';
+import { emptyDay, pickExtra } from './domain/nutrition';
 import { initialState, parseState } from './domain/state';
 import type { AppState, Day, Entry, Food, MealId } from './domain/types';
 
@@ -63,7 +63,7 @@ export function updateMeal(key: string, meal: MealId, change: (entries: Entry[])
 
 export function addFood(key: string, meal: MealId, food: Food, grams: number) {
   const { kcal, protein, carbs, fat } = food;
-  const entry: Entry = { id: newId(), foodId: food.id, name: food.name, grams, per100: { kcal, protein, carbs, fat } };
+  const entry: Entry = { id: newId(), foodId: food.id, name: food.name, grams, per100: { kcal, protein, carbs, fat, ...pickExtra(food) } };
   updateMeal(key, meal, (list) => [...list, entry]);
 }
 

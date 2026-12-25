@@ -10,6 +10,7 @@ import { adjustment, shouldNotify } from './adjust';
 import { fromMuscu, importMuscu, readPaste } from './muscu';
 import { ideas, mealAim, proteinFoods } from './ideas';
 import { aisleOf, amount, choices, plan, plannedFor, shoppingList, shoppingText, toggleLine, unplan } from './plan';
+import { extrasOf } from './extras';
 import { mondayOf, reviewToAnnounce, weekAdvice, weekReview } from './review';
 import { mealPassed, proteinAim } from './protein';
 import { matching, savedFor, saveMeal, suggestName } from './savedMeals';
@@ -323,6 +324,49 @@ describe('protéines pour la musculation', () => {
   });
 });
 
+describe('fibres, sucres et sel', () => {
+  const s = initialState();
+  const of = (id: string, grams: number): Entry => ({ ...e(100, grams), foodId: id, name: id });
+  it('reprend Ciqual, et sépare zéro et inconnu', () => {
+    expect(findFood(s, 'lentilles-cuites')!.fiber).toBeGreaterThan(3);
+    for (const f of FOODS) {
+      expect((f.sugars ?? 0) <= f.carbs + 1.5, `${f.name} ${f.sugars} ${f.carbs}`).toBe(true);
+      expect(f.salt ?? 0, f.name).toBeLessThanOrEqual(100);
+    }
+    expect(FOODS.filter((f) => f.fiber === undefined).length).toBeGreaterThan(0);
+    expect(findFood(s, 'poulet-blanc-cuit')!.fiber).toBe(0);
+  });
+  it('retrouve les valeurs des anciennes entrées et garde celles copiées', () => {
+    const pomme = findFood(s, 'pomme')!;
+    expect(extrasOf(s, [of('pomme', 200)]).fiber).toEqual({ value: pomme.fiber! * 2, unknown: [] });
+    expect(extrasOf(s, [{ ...of('pomme', 100), per100: { ...e(1).per100, fiber: 9 } }]).fiber.value).toBe(9);
+    expect(extrasOf(s, [of('disparu', 100), of('pomme', 100)]).salt.unknown).toEqual(['disparu']);
+  });
+  it('additionne les ingrédients d’une recette, par part', () => {
+    const r = RECIPES[0];
+    const all = extrasOf(s, r.ingredients);
+    expect(extrasOf(s, [recipeEntry(r, 1.5, 'x')]).fiber.value).toBeCloseTo((all.fiber.value / r.servings) * 1.5);
+  });
+  it('connaît les fibres, les sucres et le sel de tout le catalogue de recettes', () => {
+    const missing = RECIPES.flatMap((r) => Object.values(extrasOf(s, r.ingredients)).flatMap((x) => x.unknown));
+    // Ciqual ne donne pas tout pour le quinoa cru : la recette affiche « au moins ».
+    expect([...new Set(missing)]).toEqual(['Quinoa cru']);
+  });
+  it('lit les produits scannés et les sauvegardes', () => {
+    const nutriments = { 'energy-kcal_100g': 400, proteins_100g: 8, carbohydrates_100g: 60, fat_100g: 12, sugars_100g: 20.04, salt_100g: 0.456 };
+    const read = (n: object) => parseProduct({ status: 1, product: { product_name: 'Test', nutriments: { ...nutriments, ...n } } }, '3017620422003');
+    const found = read({});
+    expect(found).toMatchObject({ kind: 'found', food: { sugars: 20, salt: 0.46 } });
+    expect(found.kind === 'found' && 'fiber' in found.food).toBe(false);
+    const wrong = read({ sugars_100g: 80 });
+    expect(wrong.kind === 'found' && wrong.food.sugars).toBeUndefined();
+    const saved = { ...initialState(), customFoods: found.kind === 'found' ? [found.food] : [] };
+    saved.days['2026-12-25'] = emptyDay();
+    saved.days['2026-12-25'].meals.lunch.push({ ...e(100), per100: { ...e(1).per100, salt: 0 } });
+    expect(parseState(JSON.parse(JSON.stringify(saved)))).toEqual(saved);
+  });
+});
+
 describe('menus et courses', () => {
   const today = '2026-12-25';
   const now = new Date(2026, 11, 25, 10);
@@ -407,12 +451,12 @@ describe('bilan de la semaine', () => {
   // Du lundi 14 au dimanche 20 décembre 2026.
   const monday = '2026-12-14';
   const today = '2026-12-21';
-  const week = ({ goal = 'maintain' as Profile['goal'], days = 7, kcal = 2300, protein = 130, breakfast = 30, kg = [75, 75], perKg = 1.6 as number | null } = {}) => {
+  const week = ({ goal = 'maintain' as Profile['goal'], days = 7, kcal = 2300, protein = 130, breakfast = 30, fiber = 15 as number | null, id = 'pomme', kg = [75, 75], perKg = 1.6 as number | null } = {}) => {
     const s = { ...initialState(), profile: { ...p, goal }, proteinPerKg: perKg };
     for (let i = 0; i < 14; i++) s.weights[addDays(monday, i - 7)] = kg[i < 7 ? 0 : 1];
     for (let i = 0; i < days; i++) {
       const d = emptyDay();
-      const food = (k: number, g: number) => ({ ...e(100), per100: { kcal: k, protein: g, carbs: 0, fat: 0 } });
+      const food = (k: number, g: number) => ({ ...e(100), foodId: id, per100: { kcal: k, protein: g, carbs: 0, fat: 0, ...(fiber !== null && { fiber }) } });
       d.meals.breakfast.push(food(300, breakfast));
       d.meals.dinner.push(food(kcal - 300, protein - breakfast));
       s.days[addDays(monday, i)] = d;
@@ -448,6 +492,11 @@ describe('bilan de la semaine', () => {
   });
   it('choisit le conseil le plus utile', () => {
     expect(advice(week())).toBe('Continuez comme ça');
+    expect(advice(week({ fiber: 6 }))).toBe('Un peu plus de fibres');
+    expect(weekReview(week({ fiber: 6 }), monday, today).extras.fiber).toBeCloseTo(12);
+    // trop de valeurs inconnues : ni moyenne ni conseil
+    expect(weekReview(week({ fiber: null, id: 'inconnu' }), monday, today).extras.fiber).toBeNull();
+    expect(advice(week({ fiber: null, id: 'inconnu' }))).toBe('Continuez comme ça');
     expect(advice(week({ days: 3 }))).toBe('Notez un peu plus de jours');
     expect(advice(week({ kg: [76, 75] }))).toBe('Votre poids baisse vite');
     expect(advice(week({ goal: 'lose', kcal: 1300 }))).toBe('Mangez un peu plus');
@@ -724,4 +773,19 @@ describe('sauvegarde', () => {
     expect(Object.keys(r.days)).toEqual(['2026-12-24']);
     expect(r.weights).toEqual({});
   });
+});
+
+it('n’a pas de fichiers qui s’importent en boucle', () => {
+  // Une boucle peut passer les tests et donner un écran blanc une fois l'application construite.
+  const files = import.meta.glob<string>('./*.ts', { query: '?raw', import: 'default', eager: true });
+  const links = Object.fromEntries(Object.entries(files).filter(([f]) => !f.includes('.test.')).map(([f, code]) =>
+    [f.slice(2, -3), [...code.matchAll(/^import (?!type )[^;]*? from '\.\/(\w+)'/gm)].map((m) => m[1])]));
+  const loops: string[] = [];
+  const walk = (name: string, path: string[]) => {
+    if (path.includes(name)) loops.push([...path, name].join(' > '));
+    else for (const next of links[name] ?? []) walk(next, [...path, name]);
+  };
+  Object.keys(links).forEach((name) => walk(name, []));
+  expect(Object.keys(links).length).toBeGreaterThan(10);
+  expect(loops).toEqual([]);
 });

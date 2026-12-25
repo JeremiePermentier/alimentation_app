@@ -1,11 +1,11 @@
 import { FOODS } from './foods';
-import { total } from './nutrition';
+import { pickExtra, total } from './nutrition';
 import { RECIPE_BOOK } from './recipeBook';
 import type { AppState, Entry, Food, Nutrients, Recipe } from './types';
 
 export const toIngredient = (food: Food, grams: number, id: string, name = food.name): Entry => ({
   id, foodId: food.id, name, grams,
-  per100: { kcal: food.kcal, protein: food.protein, carbs: food.carbs, fat: food.fat },
+  per100: { kcal: food.kcal, protein: food.protein, carbs: food.carbs, fat: food.fat, ...pickExtra(food) },
 });
 
 const byRef = new Map(FOODS.flatMap((f) => [[f.id, f], [f.code ?? f.id, f]] as const));

@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import { findFood } from '../domain/foods';
 import type { Draft } from '../domain/products';
-import { scale } from '../domain/nutrition';
+import { pickExtra, scale } from '../domain/nutrition';
 import { MEALS, type Food, type MealId } from '../domain/types';
 import { back, navigate } from '../router';
 import { addFood, newId, toggleFavorite, update, updateMeal, useAppState } from '../store';
+import { ExtraRows } from './Extras';
 import { Choices, dec, Field, IconButton, int, PageHeader, parseNum } from '../ui';
 
 type At = { date: string; meal: MealId };
@@ -48,6 +49,7 @@ export function FoodScreen({ date, meal, foodId, entryId }: At & { foodId?: stri
         <div><dt>Glucides</dt><dd>{dec(v.carbs)} g</dd></div>
         <div><dt>Protéines</dt><dd>{dec(v.protein)} g</dd></div>
         <div><dt>Lipides</dt><dd>{dec(v.fat)} g</dd></div>
+        <ExtraRows entry={{ id: '', foodId: entry?.foodId ?? food!.id, name: entry?.name ?? food!.name, grams: grams ?? 0.001, per100: source }} />
       </dl>
       {food?.id.startsWith('off-') && <p className="muted center">D’après Open Food Facts, base remplie par le public. <button type="button" className="link" onClick={() => navigate(`/creer/${date}/${meal}/${food.id}`)}>Corriger</button></p>}
       {food?.official && <p className="muted center">Ciqual : {food.official}</p>}
@@ -63,21 +65,24 @@ export function CustomFoodScreen({ date, meal, foodId }: At & { foodId?: string 
   const [draft] = useState<Draft | undefined>(() => history.state?.draft);
   const from: Partial<Food> | undefined = existing ?? draft;
   const [name, setName] = useState(from?.name ?? '');
-  const [f, setF] = useState({ kcal: s(from?.kcal), carbs: s(from?.carbs), protein: s(from?.protein), fat: s(from?.fat), portion: s(from?.portion ?? 100) });
+  const [f, setF] = useState({ kcal: s(from?.kcal), carbs: s(from?.carbs), protein: s(from?.protein), fat: s(from?.fat), fiber: s(from?.fiber), sugars: s(from?.sugars), salt: s(from?.salt), portion: s(from?.portion ?? 100) });
   const [tried, setTried] = useState(false);
   const parent = `/ajouter/${date}/${meal}`;
   // Les macros sont facultatives : vide = 0.
   const opt = (t: string) => (t.trim() ? parseNum(t, 0, 100) : 0);
-  const v = { kcal: parseNum(f.kcal, 0, 900), carbs: opt(f.carbs), protein: opt(f.protein), fat: opt(f.fat), portion: parseNum(f.portion, 1, 5000) };
+  // Fibres, sucres et sel : vide = inconnu.
+  const maybe = (t: string) => (t.trim() ? parseNum(t, 0, 100) : undefined);
+  const v = { fiber: maybe(f.fiber), sugars: maybe(f.sugars), salt: maybe(f.salt), kcal: parseNum(f.kcal, 0, 900), carbs: opt(f.carbs), protein: opt(f.protein), fat: opt(f.fat), portion: parseNum(f.portion, 1, 5000) };
   const tooMuch = (v.carbs ?? 0) + (v.protein ?? 0) + (v.fat ?? 0) > 100;
   const set = (k: keyof typeof f) => (t: string) => setF({ ...f, [k]: t });
+  const sweet = !!v.sugars && v.sugars > (v.carbs ?? 0);
   const macroError = 'Entre 0 et 100 g';
 
   const save = () => {
     setTried(true);
-    const { kcal, carbs, protein, fat, portion } = v;
-    if (!name.trim() || tooMuch || kcal === null || carbs === null || protein === null || fat === null || portion === null) return;
-    const food: Food = { id: existing?.id ?? `perso-${newId()}`, name: name.trim(), kcal, carbs, protein, fat, portion, portionLabel: '1 portion', custom: true };
+    const { kcal, carbs, protein, fat, portion, fiber, sugars, salt } = v;
+    if (!name.trim() || tooMuch || kcal === null || carbs === null || protein === null || fat === null || portion === null || fiber === null || sugars === null || salt === null || sweet) return;
+    const food: Food = { id: existing?.id ?? `perso-${newId()}`, name: name.trim(), kcal, carbs, protein, fat, ...pickExtra({ fiber, sugars, salt }), portion, portionLabel: '1 portion', custom: true };
     if (from?.barcode) food.barcode = from.barcode;
     update((st) => ({ ...st, customFoods: existing ? st.customFoods.map((x) => (x.id === food.id ? food : x)) : [food, ...st.customFoods] }));
     if (!existing) addFood(date, meal, food, portion);
@@ -98,6 +103,9 @@ export function CustomFoodScreen({ date, meal, foodId }: At & { foodId?: string 
         <Field label="Glucides" unit="g" value={f.carbs} onChange={set('carbs')} error={tried && v.carbs === null && macroError} />
         <Field label="Protéines" unit="g" value={f.protein} onChange={set('protein')} error={tried && v.protein === null && macroError} />
         <Field label="Lipides" unit="g" value={f.fat} onChange={set('fat')} error={tried && v.fat === null && macroError} />
+        <Field label="Dont sucres (facultatif)" unit="g" value={f.sugars} onChange={set('sugars')} error={tried && (v.sugars === null ? macroError : sweet && 'Pas plus que les glucides')} />
+        <Field label="Fibres (facultatif)" unit="g" value={f.fiber} onChange={set('fiber')} error={tried && v.fiber === null && macroError} />
+        <Field label="Sel (facultatif)" unit="g" value={f.salt} onChange={set('salt')} error={tried && v.salt === null && macroError} />
         <Field label="Votre portion" unit="g" value={f.portion} onChange={set('portion')} error={tried && v.portion === null && 'Entre 1 et 5 000 g'} />
         {tried && tooMuch && <p className="error">Les macros dépassent 100 g pour 100 g d’aliment.</p>}
       </section>

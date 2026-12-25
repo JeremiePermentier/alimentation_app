@@ -1,7 +1,7 @@
-import type { Food, Nutrients } from './types';
+import type { Extra, Food, Nutrients } from './types';
 
 /** Un produit trouvé mais incomplet : sert à préremplir la fiche à compléter. */
-export interface Draft extends Partial<Nutrients> {
+export interface Draft extends Partial<Nutrients>, Extra {
   barcode: string;
   name: string;
   portion?: number;
@@ -21,9 +21,9 @@ export function cleanBarcode(text: string): string | null {
 }
 
 const obj = (v: unknown) => (typeof v === 'object' && v !== null ? (v as Record<string, unknown>) : {});
-function num(v: unknown, max: number): number | undefined {
+function num(v: unknown, max: number, unit = 10): number | undefined {
   const n = typeof v === 'string' && v.trim() ? Number(v) : v;
-  return typeof n === 'number' && Number.isFinite(n) && n >= 0 && n <= max ? Math.round(n * 10) / 10 : undefined;
+  return typeof n === 'number' && Number.isFinite(n) && n >= 0 && n <= max ? Math.round(n * unit) / unit : undefined;
 }
 const text = (v: unknown) => (typeof v === 'string' ? v.trim() : '');
 
@@ -42,6 +42,14 @@ export function parseProduct(json: unknown, barcode: string): Lookup {
   const protein = num(n.proteins_100g, 100);
   const carbs = num(n.carbohydrates_100g, 100);
   const fat = num(n.fat_100g, 100);
+  const extra: Extra = {};
+  const fiber = num(n.fiber_100g, 100);
+  const sugars = num(n.sugars_100g, 100);
+  const salt = num(n.salt_100g, 100, 100);
+  if (fiber !== undefined) extra.fiber = fiber;
+  // Des sucres supérieurs aux glucides trahissent une erreur de saisie.
+  if (sugars !== undefined && carbs !== undefined && sugars <= carbs + 0.5) extra.sugars = sugars;
+  if (salt !== undefined) extra.salt = salt;
   const serving = num(p.serving_quantity, 2000);
   const portion = serving && serving >= 1 ? serving : undefined;
 
@@ -49,10 +57,10 @@ export function parseProduct(json: unknown, barcode: string): Lookup {
   if (complete && protein + carbs + fat <= 105) {
     return {
       kind: 'found',
-      food: { id: `off-${barcode}`, barcode, name, kcal: Math.round(kcal), protein, carbs, fat, portion: portion ?? 100, portionLabel: portion ? '1 portion' : 'portion', custom: true },
+      food: { id: `off-${barcode}`, barcode, name, kcal: Math.round(kcal), protein, carbs, fat, ...extra, portion: portion ?? 100, portionLabel: portion ? '1 portion' : 'portion', custom: true },
     };
   }
-  return { kind: 'partial', draft: { barcode, name, kcal, protein, carbs, fat, portion } };
+  return { kind: 'partial', draft: { barcode, name, kcal, protein, carbs, fat, ...extra, portion } };
 }
 
 const FIELDS = 'product_name,product_name_fr,brands,nutriments,serving_quantity';

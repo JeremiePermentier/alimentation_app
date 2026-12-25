@@ -260,3 +260,11 @@ button.row { width: 100%; padding-right: 8px; }
 .shop .check b { font-weight: 600; white-space: nowrap; }
 .shop .check:has(:checked) { color: var(--muted); text-decoration: line-through; }
 .shop .check input { flex-shrink: 0; }
+.extras .macros { margin: 0; }
+.extras .macros b, .extras .macros small { display: block; }
+.extras .macros small { color: var(--muted); }
+.extras .bar { background: var(--soft); }
+.extras .bar div { background: var(--bar); }
+.extras .bar .over { background: var(--error); }
+.extras > .muted { margin-top: 10px; }
+.extras .macros span { color: var(--muted); }

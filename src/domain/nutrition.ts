@@ -1,7 +1,15 @@
 import { addDays } from './dates';
-import { MEALS, type AppState, type Day, type Entry, type Nutrients, type Profile } from './types';
+import { MEALS, type AppState, type Day, type Entry, type Extra, type Nutrients, type Profile } from './types';
 
 export const ZERO: Nutrients = { kcal: 0, protein: 0, carbs: 0, fat: 0 };
+
+export const EXTRAS = ['fiber', 'sugars', 'salt'] as const;
+export type ExtraKey = (typeof EXTRAS)[number];
+
+/** Les valeurs connues seulement, pour les copier avec les macros. */
+export function pickExtra(v: Extra): Extra {
+  return Object.fromEntries(EXTRAS.filter((k) => v[k] !== undefined).map((k) => [k, v[k]]));
+}
 
 export function scale(n: Nutrients, grams: number): Nutrients {
   const k = grams / 100;

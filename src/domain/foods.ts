@@ -26,15 +26,16 @@ const groupPortion = CIQUAL_GROUPS.map((g) => PORTIONS.find(([re]) => re.test(g)
 
 /** Absent de Ciqual 2025 : valeurs moyennes d'étiquettes. */
 const EXTRA: Food[] = [
-  { id: 'skyr-nature', name: 'Skyr nature', kcal: 60, protein: 10.5, carbs: 4, fat: 0.2, portion: 150, portionLabel: '1 pot' },
+  { id: 'skyr-nature', name: 'Skyr nature', kcal: 60, protein: 10.5, carbs: 4, fat: 0.2, sugars: 4, fiber: 0, salt: 0.1, portion: 150, portionLabel: '1 pot' },
 ];
 
 function buildFoods(): Food[] {
   const official = new Map<string, Food>();
   for (const line of CIQUAL_TABLE.trim().split('\n')) {
-    const [code, name, alias, group, kcal, protein, carbs, fat] = line.split('|');
+    const [code, name, alias, group, kcal, protein, carbs, fat, sugars, fiber, salt] = line.split('|');
     official.set(code, {
       id: `ciqual-${code}`, name, alias, kcal: +kcal, protein: +protein, carbs: +carbs, fat: +fat,
+      ...(sugars && { sugars: +sugars }), ...(fiber && { fiber: +fiber }), ...(salt && { salt: +salt }),
       portion: groupPortion[+group], portionLabel: 'portion', official: name, code,
       raw: /\bcrue?s?\b/.test(name) && !/^(fruits|légumes|jambons|herbes|salades)/.test(CIQUAL_GROUPS[+group]),
     });

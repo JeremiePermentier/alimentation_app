@@ -2,7 +2,7 @@ import { isKey } from './dates';
 import { emptyDay } from './nutrition';
 import { isTime, REMINDERS } from './reminders';
 import { reminderId } from './supplements';
-import { MEALS, type AppState, type Day, type Entry, type Exercise, type Fast, type Food, type Nutrients, type PlannedMeal, type Profile, type Recipe, type SavedMeal, type Supplement } from './types';
+import { MEALS, type AppState, type Day, type Entry, type Exercise, type Extra, type Fast, type Food, type Nutrients, type PlannedMeal, type Profile, type Recipe, type SavedMeal, type Supplement } from './types';
 
 export const initialState = (): AppState => ({
   version: 1,
@@ -41,12 +41,19 @@ function nutrients(v: unknown): Nutrients | null {
   return { kcal, protein, carbs, fat };
 }
 
+/** Valeurs facultatives : illisibles ou absentes, elles restent inconnues. */
+function extraValues(v: Obj, max: number): Extra {
+  const e: Extra = {};
+  for (const k of ['fiber', 'sugars', 'salt'] as const) { const n = v[k]; if (num(n, 0, max)) e[k] = n; }
+  return e;
+}
+
 function entry(v: unknown): Entry | null {
   if (!isObj(v)) return null;
   const per100 = nutrients(v.per100);
   if (!per100 || typeof v.id !== 'string' || typeof v.foodId !== 'string' || typeof v.name !== 'string') return null;
   if (!num(v.grams, 0, 10000)) return null;
-  const e: Entry = { id: v.id, foodId: v.foodId, name: v.name, grams: v.grams, per100 };
+  const e: Entry = { id: v.id, foodId: v.foodId, name: v.name, grams: v.grams, per100: { ...per100, ...extraValues(v.per100 as Obj, 5000) } };
   return v.unit === 'serving' ? { ...e, unit: 'serving' } : e;
 }
 
@@ -59,7 +66,7 @@ function exercise(v: unknown): Exercise | null {
 function food(v: unknown): Food | null {
   const n = nutrients(v);
   if (!n || !isObj(v) || typeof v.id !== 'string' || typeof v.name !== 'string' || !num(v.portion, 1, 10000)) return null;
-  const f: Food = { ...n, id: v.id, name: v.name, portion: v.portion, portionLabel: String(v.portionLabel ?? 'portion'), custom: true };
+  const f: Food = { ...n, ...extraValues(v, 100), id: v.id, name: v.name, portion: v.portion, portionLabel: String(v.portionLabel ?? 'portion'), custom: true };
   return typeof v.barcode === 'string' && /^\d{8,13}$/.test(v.barcode) ? { ...f, barcode: v.barcode } : f;
 }
 
