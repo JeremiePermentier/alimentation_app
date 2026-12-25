@@ -274,3 +274,7 @@ button.row { width: 100%; padding-right: 8px; }
 .shares dd { font-weight: 700; }
 .shares i { display: inline-block; width: 10px; height: 10px; border-radius: 5px; margin-right: 8px; }
 .share-step b { min-width: 46px; text-align: center; }
+.three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.three .btn { padding: 0 6px; }
+.kcal .low { color: var(--error); font-weight: 600; }
+.shop .check small { font-size: 13px; }

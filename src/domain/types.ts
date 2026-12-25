@@ -91,6 +91,21 @@ export interface Shopping {
   extras: { id: string; name: string; done: boolean }[];
 }
 
+/** Une réserve à la maison ; elle baisse quand on note ce qu'on mange. */
+export interface StockItem {
+  id: string;
+  foodId: string;
+  name: string;
+  /** Reste en grammes ; peut passer sous zéro si le compte était faux. */
+  grams: number;
+  /** Poids d'un paquet, d'une boîte ou d'une pièce. */
+  pack: number;
+  /** À racheter quand il reste cette quantité ou moins. */
+  min: number;
+  /** Jour où la quantité a été saisie. */
+  since: string;
+}
+
 export type Level = 'easy' | 'medium' | 'hard';
 
 export interface Exercise {
@@ -167,6 +182,7 @@ export interface AppState {
   savedMeals: SavedMeal[];
   plan: PlannedMeal[];
   shopping: Shopping;
+  pantry: StockItem[];
   supplements: Supplement[];
   /** Séances et pesées de Muscu déjà reprises. */
   muscuSeen: string[];

@@ -2,10 +2,12 @@ import { useMemo, useState } from 'react';
 import { longDate, relativeDay, shortDate, toKey } from '../domain/dates';
 import { normalize } from '../domain/foods';
 import { total } from '../domain/nutrition';
-import { AISLES, amount, choices, eatenIds, plan, planDates, plannedFor, shoppingList, shoppingText, toggleLine, unplan, type Choice } from '../domain/plan';
+import { AISLES, amount, choices, eatenIds, plan, planDates, plannedFor, restock, shoppingList, shoppingText, toggleLine, unplan, type Choice } from '../domain/plan';
 import { MEALS, type MealId, type PlannedMeal } from '../domain/types';
+import { suggestions, weekTurn } from '../domain/variety';
 import { back, navigate } from '../router';
 import { getState, newId, update, updateMeal, useAppState } from '../store';
+import { RestockCard } from './Pantry';
 import { Choices, Icon, IconButton, int, PageHeader, portions, useHistoryState, useNow } from '../ui';
 
 const SHORT: Record<MealId, string> = { breakfast: 'Matin', lunch: 'Midi', dinner: 'Soir', snacks: 'Collation' };
@@ -127,7 +129,9 @@ export function ShoppingScreen() {
   const lines = shoppingList(state, today);
   const { people, extras } = state.shopping;
   const set = (change: Partial<typeof state.shopping>) => update((s) => ({ ...s, shopping: { ...s.shopping, ...change } }));
-  const left = lines.filter((l) => !l.done).length + extras.filter((x) => !x.done).length;
+  const [turn, setTurn] = useState(() => weekTurn(today));
+  const ideas = suggestions(state, today, turn);
+  const left = restock(state, today).length + lines.filter((l) => !l.done).length + extras.filter((x) => !x.done).length;
   const add = () => {
     const name = text.trim().slice(0, 60);
     if (name) set({ extras: [...extras, { id: newId(), name, done: false }] });
@@ -149,7 +153,8 @@ export function ShoppingScreen() {
     <main className="screen">
       <PageHeader title="Liste de courses" sub={left ? `${left} ${left > 1 ? 'articles' : 'article'} à acheter, jusqu’au ${relativeDay(planDates(today).at(-1)!, today)}` : 'Rien à acheter'} parent="/menus" />
       {lines.length > 0 && <section className="card between"><span className="grow"><b>Nombre de personnes</b><small className="block muted">Multiplie toutes les quantités</small></span><div className="stepper"><IconButton icon="minus" label="Une personne de moins" disabled={people <= 1} onClick={() => set({ people: people - 1 })} /><b>{people}</b><IconButton icon="plus" label="Une personne de plus" disabled={people >= 12} onClick={() => set({ people: people + 1 })} /></div></section>}
-      {!lines.length && <section className="card"><p className="muted">Prévoyez des repas dans vos menus : leurs ingrédients arrivent ici, regroupés par rayon.</p><button type="button" className="link" onClick={() => navigate('/menus')}>Ouvrir les menus</button></section>}
+      <RestockCard today={today} />
+      {!lines.length && <section className="card"><p className="muted">Prévoyez des repas dans vos menus : leurs ingrédients arrivent ici, regroupés par rayon.</p><button type="button" className="link" onClick={() => navigate('/menus')}>Ouvrir les menus</button><button type="button" className="link" onClick={() => navigate('/reserves')}>Suivre mes réserves</button></section>}
       {AISLES.map((aisle) => {
         const items = lines.filter((l) => l.aisle === aisle);
         return items.length > 0 && (
@@ -168,6 +173,18 @@ export function ShoppingScreen() {
           <button type="submit" className="btn lime">Ajouter</button>
         </form>
       </section>
+      {ideas.length > 0 && (
+        <section className="card list" aria-label="Pour changer un peu">
+          <h2 className="list-title">Pour changer un peu</h2>
+          {ideas.map((i) => (
+            <div className="row" key={i.id}>
+              <div className="row-main"><span className="grow"><b>{i.name}</b><small>Pour changer {i.instead}</small></span></div>
+              <IconButton icon="plus" label={`Ajouter à la liste : ${i.name}`} onClick={() => set({ extras: [...extras, { id: newId(), name: i.name, done: false }] })} />
+            </div>
+          ))}
+          <button type="button" className="link" onClick={() => setTurn(turn + 1)}>D’autres idées</button>
+        </section>
+      )}
       {left > 0 && <button type="button" className="btn outline" onClick={() => void share()}>Envoyer la liste</button>}
       {message && <p role="status" className="status">{message}</p>}
     </main>

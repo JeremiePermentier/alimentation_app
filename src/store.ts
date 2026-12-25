@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import { emptyDay, pickExtra } from './domain/nutrition';
+import { followJournal } from './domain/pantry';
 import { initialState, parseState } from './domain/state';
 import type { AppState, Day, Entry, Food, MealId } from './domain/types';
 
@@ -41,7 +42,7 @@ export const useAppState = () => useSyncExternalStore(subscribe, () => state);
 export const useSaveFailed = () => useSyncExternalStore(subscribe, () => saveFailed);
 
 export function update(change: (s: AppState) => AppState) {
-  state = change(state);
+  state = followJournal(state, change(state));
   try {
     localStorage.setItem(KEY, JSON.stringify(state));
     saveFailed = false;

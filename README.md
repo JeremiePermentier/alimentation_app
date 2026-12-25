@@ -41,6 +41,12 @@ puis choisit un seul conseil, le plus utile. Il s’annonce dans le journal du l
 Les menus couvrent sept jours. `src/domain/plan.ts` additionne les ingrédients des repas prévus et pas encore notés,
 les multiplie par le nombre de personnes et les range par rayon, d’après le code Ciqual.
 
+## Réserves
+
+Recettes, puis Réserves : ce qu’on a à la maison. Chaque changement du journal baisse ou remonte les quantités (`followJournal` dans
+`src/domain/pantry.ts`, appelé par `update`) ; le cuit est converti en sec par les calories. Les réserves basses arrivent dans la liste de
+courses, avec des idées pour varier selon les 28 derniers jours (`src/domain/variety.ts`).
+
 ## Fibres, sucres et sel
 
 Repères pour un adulte : 30 g de fibres (Anses), 100 g de sucres hors lactose (Anses), 5 g de sel (OMS). Une valeur inconnue est signalée,

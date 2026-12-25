@@ -53,7 +53,7 @@ export function RecipesScreen({ at }: { at?: At }) {
   return (
     <main className="screen">
       {at ? <PageHeader title="Choisir une recette" sub={MEALS.find((m) => m.id === at.meal)!.name} parent={`/ajouter${suffix(at)}`} /> : <h1>Recettes</h1>}
-      {!at && <div className="two"><button type="button" className="btn primary" onClick={() => navigate('/menus')}>Menus</button><button type="button" className="btn primary" onClick={() => navigate('/courses')}>Courses</button></div>}
+      {!at && <div className="three"><button type="button" className="btn primary" onClick={() => navigate('/menus')}>Menus</button><button type="button" className="btn primary" onClick={() => navigate('/courses')}>Courses</button><button type="button" className="btn primary" onClick={() => navigate('/reserves')}>Réserves</button></div>}
       <label className="search"><Icon name="search" size={20} /><input type="search" autoComplete="off" aria-label="Chercher une recette ou un ingrédient" placeholder="Recette ou ingrédient" value={query} onChange={(e) => setQuery(e.target.value)} /></label>
       <div className="chips" role="group" aria-label="Filtre">
         {FILTERS.map((f) => <button type="button" key={f.value} aria-pressed={f.value === filter} onClick={() => setFilter(f.value)}>{f.name}</button>)}

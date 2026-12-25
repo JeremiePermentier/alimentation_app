@@ -2,7 +2,7 @@ import { isKey } from './dates';
 import { emptyDay } from './nutrition';
 import { isTime, REMINDERS } from './reminders';
 import { reminderId } from './supplements';
-import { DEFAULT_SHARES, MEALS, type AppState, type Day, type Entry, type Exercise, type Extra, type Fast, type Food, type MealShares, type Nutrients, type PlannedMeal, type Profile, type Recipe, type SavedMeal, type Supplement } from './types';
+import { DEFAULT_SHARES, MEALS, type AppState, type Day, type Entry, type Exercise, type Extra, type Fast, type Food, type MealShares, type Nutrients, type PlannedMeal, type Profile, type Recipe, type SavedMeal, type StockItem, type Supplement } from './types';
 
 export const initialState = (): AppState => ({
   version: 1,
@@ -22,6 +22,7 @@ export const initialState = (): AppState => ({
   savedMeals: [],
   plan: [],
   shopping: { people: 1, bought: [], extras: [] },
+  pantry: [],
   supplements: [],
   muscuSeen: [],
   reminders: { times: {}, weekday: 1 },
@@ -96,6 +97,12 @@ function plannedMeal(v: unknown): PlannedMeal | null {
 const extra = (v: unknown) =>
   isObj(v) && typeof v.id === 'string' && typeof v.name === 'string' ? { id: v.id, name: v.name, done: v.done === true } : null;
 
+function stockItem(v: unknown): StockItem | null {
+  if (!isObj(v) || typeof v.id !== 'string' || typeof v.foodId !== 'string' || typeof v.name !== 'string' || !v.name.trim() || !isKey(v.since)) return null;
+  if (!num(v.grams, -1e6, 1e6) || !num(v.pack, 1, 50000) || !num(v.min, 0, 1e6)) return null;
+  return { id: v.id, foodId: v.foodId, name: v.name, grams: v.grams, pack: v.pack, min: v.min, since: v.since };
+}
+
 function supplement(v: unknown): Supplement | null {
   if (!isObj(v) || typeof v.id !== 'string' || typeof v.name !== 'string' || !v.name.trim() || !MEALS.some((m) => m.id === v.meal)) return null;
   return { id: v.id, name: v.name, dose: typeof v.dose === 'string' ? v.dose : '', meal: v.meal as Supplement['meal'] };
@@ -159,6 +166,7 @@ export function parseState(v: unknown): AppState | null {
     const { people, bought, extras } = v.shopping;
     s.shopping = { people: num(people, 1, 12) && Number.isInteger(people) ? people : 1, bought: list(bought, text), extras: list(extras, extra) };
   }
+  s.pantry = list(v.pantry, stockItem);
   s.supplements = list(v.supplements, supplement);
   s.muscuSeen = list(v.muscuSeen, text);
   if (isObj(v.reminders)) {

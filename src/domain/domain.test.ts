@@ -9,7 +9,7 @@ import { calendarFile, firstDate, googleLink, REMINDERS } from './reminders';
 import { adjustment, shouldNotify } from './adjust';
 import { fromMuscu, importMuscu, readPaste } from './muscu';
 import { ideas, mealAim, proteinFoods } from './ideas';
-import { aisleOf, amount, choices, plan, plannedFor, shoppingList, shoppingText, toggleLine, unplan } from './plan';
+import { aisleOf, amount, choices, plan, plannedFor, restock, shoppingList, shoppingText, toggleLine, unplan } from './plan';
 import { extrasOf } from './extras';
 import { mondayOf, reviewToAnnounce, weekAdvice, weekReview } from './review';
 import { mealPassed, proteinAim } from './protein';
@@ -17,7 +17,9 @@ import { matching, savedFor, saveMeal, suggestName } from './savedMeals';
 import { proteinMeal, supplementReminder } from './supplements';
 import { initialState, parseState } from './state';
 import { kcalGoal, sharesTotal } from './shares';
-import { DEFAULT_SHARES, type AppState, type Entry, type Profile } from './types';
+import { DEFAULT_SHARES, type AppState, type Entry, type Profile, type StockItem } from './types';
+import { addPacks, followJournal, inStock, storable } from './pantry';
+import { suggestions, SWAPS } from './variety';
 
 /** Le même état avec les protéines par kilo, qui demandent un objectif calculé. */
 const withMuscle = (s: AppState): AppState => ({ ...s, customTarget: null, proteinPerKg: 1.6 });
@@ -524,6 +526,70 @@ describe('bilan de la semaine', () => {
     expect(reviewToAnnounce(week({ days: 2 }), today)).toBeNull();
     const seen = { ...s, reviewSeen: monday };
     expect(parseState(JSON.parse(JSON.stringify(seen)))).toEqual(seen);
+  });
+});
+
+describe('réserves', () => {
+  const key = '2026-12-25';
+  const code = (c: string) => FOODS.find((f) => f.code === c)!;
+  const item = (c: string, grams: number, pack: number, min = pack): StockItem => ({ id: c, foodId: code(c).id, name: code(c).name, grams, pack, min, since: key });
+  const base = (...pantry: StockItem[]): AppState => ({ ...initialState(), profile: p, pantry });
+  const eat = (s: AppState, id: string, grams: number, day = key, unit?: 'serving') => {
+    const d = s.days[day] ?? emptyDay();
+    const next = { ...s, days: { ...s.days, [day]: { ...d, meals: { ...d.meals, lunch: [...d.meals.lunch, { ...e(100), id: `${id}${grams}`, foodId: id, name: id, grams, unit }] } } } };
+    return followJournal(s, next);
+  };
+  const clear = (s: AppState) => followJournal(s, { ...s, days: {} });
+  it('baisse avec les repas et remonte si on les retire', () => {
+    const s = base(item('26181', 280, 140));
+    const after = eat(s, 'thon-en-conserve-au-naturel', 140);
+    expect(after.pantry[0].grams).toBe(140);
+    const over = eat(after, 'thon-en-conserve-au-naturel', 300);
+    expect(inStock(over.pantry[0])).toBe(0);
+    expect(clear(over).pantry[0].grams).toBe(280);
+    expect(addPacks(over, '26181', 1).pantry[0].grams).toBe(140);
+  });
+  it('convertit le cuit en sec', () => {
+    // 180 g de riz cuit viennent d'environ 80 g de riz sec
+    const g = 1000 - eat(base(item('9119', 1000, 1000)), 'riz-blanc-cuit', 180).pantry[0].grams;
+    expect(g).toBeGreaterThan(70);
+    expect(g).toBeLessThan(90);
+    expect(eat(base(item('22000', 330, 55)), 'oeuf-dur', 60).pantry[0].grams).toBe(275);
+    expect(storable(code('9104'))).toBe(false);
+  });
+  it('compte les ingrédients d’une recette, pour la part mangée', () => {
+    const s = base(item('9119', 1000, 1000), item('20585', 500, 500));
+    const after = eat(s, 'recette-bol-saumon', 100, key, 'serving');
+    expect(after.pantry.map((x) => x.grams)).toEqual([930, 500]);
+  });
+  it('ignore les jours d’avant et une sauvegarde restaurée', () => {
+    const s = base(item('26181', 280, 140));
+    expect(eat(s, 'thon-en-conserve-au-naturel', 140, '2026-12-24').pantry[0].grams).toBe(280);
+    const other = { ...eat(s, 'thon-en-conserve-au-naturel', 140), pantry: [item('26181', 500, 140)] };
+    expect(followJournal(s, other)).toBe(other);
+    expect(parseState(JSON.parse(JSON.stringify(s)))).toEqual(s);
+  });
+  it('met à la liste ce qui sera bas après les repas prévus, sans doublon', () => {
+    const meal = { id: 'a', date: key, meal: 'dinner' as const, source: 'recette-bol-saumon', name: 'Bol', entries: [recipeEntry(RECIPES[0], 1, 'x')] };
+    const s = base(item('9119', 300, 1000, 250));
+    expect(restock(s, key)).toEqual([]);
+    const later = { ...s, plan: [meal] };
+    expect(restock(later, key)).toMatchObject([{ need: 70, packs: 1 }]);
+    expect(shoppingList(later, key).map((l) => l.name)).not.toContain('Riz basmati cru');
+    expect(shoppingList({ ...later, pantry: [] }, key).map((l) => l.name)).toContain('Riz basmati cru');
+    expect(shoppingText(later, key)).toMatch(/^Réserves à racheter\n- .* : 1 × 1 kg/);
+    expect(restock(base(item('26181', 0, 140, 280)), key)[0].packs).toBe(2);
+  });
+  it('propose de quoi changer, sans ce qui est déjà mangé, en réserve ou noté', () => {
+    for (const [c] of SWAPS.flatMap((x) => x.to)) expect(FOODS.some((f) => f.code === c || f.id === c), c).toBe(true);
+    let s = base();
+    expect(suggestions(s, key, 0).map((x) => x.instead)).toEqual(['de vos fruits', 'de vos légumes']);
+    for (let i = 1; i <= 4; i++) s = eat(s, 'riz-blanc-cuit', 100 + i);
+    expect(suggestions(s, key, 0)[0].name).toBe('Boulgour');
+    expect(suggestions(s, key, 1)[0].name).toBe('Quinoa');
+    expect(suggestions(eat(s, 'boulgour-cuit', 100), key, 0)[0].name).toBe('Quinoa');
+    expect(suggestions({ ...s, pantry: [item('9690', 500, 500)] }, key, 0)[0].name).toBe('Quinoa');
+    expect(suggestions({ ...s, shopping: { ...s.shopping, extras: [{ id: 'x', name: 'Boulgour', done: false }] } }, key, 0)[0].name).toBe('Quinoa');
   });
 });
 
