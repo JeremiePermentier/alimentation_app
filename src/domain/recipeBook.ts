@@ -1,10 +1,10 @@
 /**
  * Catalogue de recettes. Première ligne : id|nom|minutes|parts|couleurs|drapeaux
- * (v = végétarien, m = petit-déjeuner, l = pratique le midi, s = collation, d = dessert, p = soupe, a = salade, f = poisson, b = viande, t = pâtes). Puis les ingrédients, pesés crus sauf mention contraire,
+ * (v = végétarien, m = petit-déjeuner, l = pratique le midi, s = collation, d = dessert, p = soupe, a = salade, f = poisson, b = viande, t = pâtes, r = riz). Puis les ingrédients, pesés crus sauf mention contraire,
  * « identifiant:grammes:libellé » (un nombre est un code Ciqual), et enfin les étapes.
  */
 export const RECIPE_BOOK = `
-bol-saumon|Bol saumon, riz et avocat|25|2|rWOGK|lf
+bol-saumon|Bol saumon, riz et avocat|25|2|rWOGK|lfr
 9119:140:Riz basmati cru;26036:240:Pavé de saumon cru;avocat:140:Avocat;concombre:150:Concombre;11104:20:Sauce soja;15010:6:Graines de sésame
 Faites cuire le riz, puis laissez-le tiédir.
 Saisissez le saumon à la poêle, 3 à 4 minutes de chaque côté, sans matière grasse.
@@ -126,7 +126,7 @@ Préchauffez le four à 200 °C.
 Coupez les légumes en morceaux, mélangez-les avec l’huile et l’ail, et enfournez 15 minutes.
 Ajoutez le poulet et poursuivez 25 minutes, jusqu’à ce qu’il soit cuit à cœur.
 
-curry-poulet|Curry de poulet au lait de coco|30|4|yYBWG|b
+curry-poulet|Curry de poulet au lait de coco|30|4|yYBWG|br
 36017:500:Filets de poulet crus;18041:300:Lait de coco;9119:240:Riz basmati cru;oignon:150:Oignon;20041:200:Poivron;11005:10:Curry en poudre;huile-de-colza:10:Huile de colza
 Faites cuire le riz.
 Faites dorer l’oignon et le poulet en dés dans l’huile.
@@ -170,7 +170,7 @@ Faites cuire les nouilles, puis égouttez-les.
 Faites sauter les carottes et le brocoli en petits morceaux 6 minutes dans l’huile, avec l’ail.
 Ajoutez les crevettes, les nouilles et la sauce soja, et mélangez 2 minutes à feu vif.
 
-tofu-saute|Tofu sauté au sésame|20|2|lTGRW|v
+tofu-saute|Tofu sauté au sésame|20|2|lTGRW|vr
 tofu-nature:250:Tofu ferme;20041:200:Poivron;20057:250:Brocoli;9119:120:Riz basmati cru;11104:30:Sauce soja;15010:10:Graines de sésame;huile-de-colza:15:Huile de colza
 Faites cuire le riz.
 Faites dorer le tofu en dés dans l’huile, puis réservez-le.
@@ -232,7 +232,7 @@ Faites cuire les patates douces en cubes dans l’eau, 15 minutes. Ajoutez le br
 Écrasez les patates douces avec le lait, salez et poivrez.
 Formez deux steaks et faites-les cuire à cœur dans l’huile, à la poêle.
 
-dinde-champignons|Escalopes de dinde aux champignons|25|2|lWBGY|b
+dinde-champignons|Escalopes de dinde aux champignons|25|2|lWBGY|br
 36304:280:Escalopes de dinde crues;champignons-de-paris:300:Champignons;creme-legere-15:100:Crème légère 15 %;oignon:80:Oignon;9102:120:Riz complet cru;huile-d-olive:10:Huile d’olive
 Lancez la cuisson du riz, selon le temps indiqué sur le paquet.
 Dorez les escalopes dans l’huile, 4 à 5 minutes de chaque côté, puis réservez-les.
@@ -268,7 +268,7 @@ Faites revenir l’oignon et le poivron 8 minutes dans l’huile, avec les épic
 Ajoutez les tomates et laissez mijoter 10 minutes.
 Creusez quatre trous, cassez-y les œufs, couvrez et laissez prendre 6 à 8 minutes. Servez avec le pain.
 
-curry-pois-chiches|Curry de pois chiches aux épinards|25|3|bYGRW|v
+curry-pois-chiches|Curry de pois chiches aux épinards|25|3|bYGRW|vr
 20532:400:Pois chiches en boîte, égouttés;20059:300:Épinards frais;20169:400:Tomates concassées en boîte;18041:150:Lait de coco;9119:150:Riz basmati cru;oignon:120:Oignon;11005:8:Curry en poudre;huile-de-colza:10:Huile de colza
 Faites cuire le riz.
 Faites revenir l’oignon dans l’huile avec le curry, puis ajoutez les tomates, les pois chiches et le lait de coco.
@@ -304,7 +304,7 @@ Faites cuire le quinoa, puis laissez-le tiédir.
 Coupez le poulet en lanières et faites-le cuire à cœur dans l’huile, 8 à 10 minutes. Ajoutez la sauce soja.
 Servez avec les carottes râpées, le concombre et l’avocat.
 
-riz-nicoise|Salade de riz niçoise|25|2|yWGRY|vla
+riz-nicoise|Salade de riz niçoise|25|2|yWGRY|vlar
 9119:140:Riz basmati cru;22000:220:Œufs (4);20061:200:Haricots verts;20276:200:Tomates;vinaigrette:40:Vinaigrette
 Faites cuire le riz et refroidissez-le vite sous l’eau froide.
 Faites cuire les œufs 10 minutes et les haricots 8 minutes à l’eau bouillante.
@@ -344,7 +344,7 @@ pain-complet:110:Pain complet;26034:95:Sardines en boîte, égouttées;20276:120
 Écrasez les sardines avec le citron et poivrez.
 Étalez sur le pain grillé, ajoutez la tomate en tranches et servez avec la salade.
 
-riz-saute|Riz sauté au jambon et petits pois|20|2|lWGRY|lb
+riz-saute|Riz sauté au jambon et petits pois|20|2|lWGRY|lbr
 9119:150:Riz basmati cru;22000:110:Œufs (2);20084:150:Petits pois surgelés;28900:100:Jambon cuit supérieur;carotte-crue:100:Carotte;11104:15:Sauce soja;huile-de-colza:10:Huile de colza
 Faites cuire le riz.
 Faites revenir la carotte en petits dés et les petits pois 6 minutes dans l’huile.
@@ -633,7 +633,7 @@ Pelez le pamplemousse et détachez les quartiers, en gardant le jus.
 Coupez l’avocat en lamelles et disposez le tout sur la salade, avec les crevettes.
 Arrosez du jus et de l’huile, et servez avec le pain.
 
-salade-boeuf|Salade de bœuf aux herbes et riz|25|2|rBWGO|ab
+salade-boeuf|Salade de bœuf aux herbes et riz|25|2|rBWGO|abr
 6201:240:Steaks de bœuf crus;9119:110:Riz basmati cru;concombre:200:Concombre;carotte-crue:150:Carottes;11027:10:Menthe fraîche;11104:15:Sauce soja;2007:30:Jus de citron
 Faites cuire le riz.
 Saisissez les steaks à la poêle selon la cuisson que vous aimez, laissez-les reposer 5 minutes, puis tranchez-les finement.
@@ -678,7 +678,7 @@ Faites cuire les lentilles 25 minutes dans l’eau. Faites cuire les patates dou
 Faites revenir l’oignon et les carottes en petits dés 8 minutes dans l’huile, puis ajoutez les lentilles et le coulis.
 Versez dans un plat, couvrez de purée et enfournez 20 minutes à 200 °C.
 
-risotto-champignons|Risotto aux champignons|35|2|bWBWG|v
+risotto-champignons|Risotto aux champignons|35|2|bWBWG|vr
 9100:150:Riz rond cru;champignons-de-paris:350:Champignons;oignon:80:Oignon;12069:80:Fromage frais à tartiner allégé;beurre:10:Beurre;huile-d-olive:5:Huile d’olive;11014:5:Persil frais
 Faites dorer les champignons 8 minutes dans l’huile, puis réservez-les.
 Faites revenir l’oignon dans le beurre, ajoutez le riz et remuez 2 minutes.
@@ -704,7 +704,7 @@ Dorez les champignons 8 minutes dans la moitié de l’huile.
 Portez le lait et 30 cl d’eau à frémissement, versez la polenta en pluie et remuez 5 minutes. Ajoutez l’emmental.
 Faites cuire les œufs au plat dans le reste d’huile, et servez-les sur la polenta avec les champignons.
 
-tofu-cacahuete|Tofu sauce cacahuète et haricots verts|25|2|oTGWB|v
+tofu-cacahuete|Tofu sauce cacahuète et haricots verts|25|2|oTGWB|vr
 20904:260:Tofu ferme;9119:110:Riz basmati cru;20061:300:Haricots verts;15202:40:Beurre de cacahuète;11104:20:Sauce soja;2007:15:Jus de citron;huile-de-colza:5:Huile de colza
 Faites cuire le riz et les haricots verts.
 Dorez le tofu en dés 8 minutes dans l’huile.
@@ -724,7 +724,7 @@ Faites revenir la courgette et le poivron en fines lamelles 5 minutes dans l’h
 Étalez la pâte, puis le coulis, les légumes et la mozzarella en morceaux.
 Enfournez 12 à 15 minutes et ajoutez la roquette à la sortie du four.
 
-saumon-laque|Saumon laqué soja et miel, riz et épinards|25|2|lOWGB|f
+saumon-laque|Saumon laqué soja et miel, riz et épinards|25|2|lOWGB|fr
 26036:240:Pavés de saumon crus;9119:110:Riz basmati cru;20083:400:Épinards surgelés;11104:20:Sauce soja;miel:15:Miel;2007:10:Jus de citron;11006:2:Gingembre en poudre
 Faites cuire le riz, et faites réchauffer les épinards à la poêle.
 Mélangez la sauce soja, le miel, le citron et le gingembre.
@@ -745,7 +745,7 @@ Faites fondre les poireaux émincés 12 minutes dans l’huile, puis ajoutez la 
 Retirez les arêtes du poisson, coupez-le en morceaux et mélangez-le aux poireaux dans un plat.
 Couvrez de purée et d’emmental, puis enfournez 25 minutes.
 
-curry-poisson|Curry de poisson au lait de coco|25|3|oYWRG|f
+curry-poisson|Curry de poisson au lait de coco|25|3|oYWRG|fr
 26134:400:Filets de lieu noir crus;18041:200:Lait de coco;20169:300:Tomates concassées en boîte;20041:150:Poivron;oignon:120:Oignon;9119:160:Riz basmati cru;11005:8:Curry en poudre;huile-de-colza:10:Huile de colza
 Faites cuire le riz.
 Faites revenir l’oignon et le poivron 6 minutes dans l’huile, avec le curry.
@@ -759,7 +759,7 @@ Faites revenir l’oignon, l’ail et le fenouil émincés 8 minutes dans l’hu
 Ajoutez les moules, couvrez et laissez cuire 5 à 6 minutes à feu vif. Jetez celles qui ne se sont pas ouvertes.
 Servez avec le pain.
 
-calamars-tomate|Calamars mijotés à la tomate|50|3|rWRYG|f
+calamars-tomate|Calamars mijotés à la tomate|50|3|rWRYG|fr
 10001:500:Calamars nettoyés crus;20169:400:Tomates concassées en boîte;20041:200:Poivron;oignon:120:Oignon;11000:6:Ail;9119:170:Riz basmati cru;huile-d-olive:20:Huile d’olive;11049:3:Paprika
 Faites revenir l’oignon, l’ail et le poivron 6 minutes dans l’huile.
 Ajoutez les calamars en anneaux 3 minutes, puis les tomates et le paprika.
@@ -800,7 +800,7 @@ Faites revenir les courgettes en petits dés 8 minutes dans l’huile, puis ajou
 Ajoutez le fromage frais, le citron et un peu d’eau de cuisson.
 Mélangez avec les pâtes et l’aneth.
 
-thon-sesame|Thon au sésame, brocoli et riz|20|2|yRWGB|f
+thon-sesame|Thon au sésame, brocoli et riz|20|2|yRWGB|fr
 26064:260:Steaks de thon crus;15010:15:Graines de sésame;9119:120:Riz basmati cru;20057:350:Brocoli;11104:15:Sauce soja;2007:15:Jus de citron;huile-de-colza:15:Huile de colza
 Faites cuire le riz, et le brocoli 8 minutes à la vapeur.
 Enrobez le thon de sésame et faites-le cuire 3 minutes de chaque côté dans l’huile, ou plus longtemps si vous l’aimez bien cuit.
@@ -814,7 +814,7 @@ Saupoudrez de farine, remuez, puis ajoutez le concentré de tomate, le thym et d
 Laissez mijoter 1 h 30 à feu doux et à couvert.
 Ajoutez les carottes en rondelles et les pommes de terre en morceaux, et poursuivez 45 minutes à 1 heure, jusqu’à ce que la viande soit fondante.
 
-blanquette-veau|Blanquette de veau légère|120|4|yWOBW|b
+blanquette-veau|Blanquette de veau légère|120|4|yWOBW|br
 6560:600:Épaule de veau crue;carotte-crue:400:Carottes;champignons-de-paris:300:Champignons;20039:200:Poireau;creme-legere-15:120:Crème légère 15 %;9435:25:Farine de blé;2007:15:Jus de citron;9119:200:Riz basmati cru
 Couvrez la viande en morceaux d’eau froide, portez à ébullition et retirez l’écume.
 Ajoutez les carottes et le poireau en rondelles, et laissez mijoter 1 h 15 à couvert. Ajoutez les champignons pour les 15 dernières minutes.
@@ -829,14 +829,14 @@ Ajoutez les carottes et 50 cl d’eau, et laissez mijoter 1 h 15 à couvert.
 Ajoutez les pruneaux et poursuivez 20 minutes.
 Versez 25 cl d’eau bouillante sur la semoule, couvrez 5 minutes et égrainez. Servez avec les amandes concassées.
 
-boeuf-brocoli|Bœuf sauté au brocoli|20|2|lBGWO|b
+boeuf-brocoli|Bœuf sauté au brocoli|20|2|lBGWO|br
 6206:260:Rumsteck cru;20057:400:Brocoli;carotte-crue:120:Carotte;9119:120:Riz basmati cru;11104:25:Sauce soja;miel:8:Miel;11000:4:Ail;huile-de-colza:15:Huile de colza
 Faites cuire le riz. Coupez le bœuf en fines lanières.
 Saisissez-le 2 minutes à feu vif dans la moitié de l’huile, puis réservez-le.
 Faites sauter le brocoli et la carotte 8 minutes dans le reste d’huile, avec l’ail et un fond d’eau.
 Remettez le bœuf avec la sauce soja et le miel, et mélangez 1 minute.
 
-poulet-basquaise|Poulet basquaise|55|4|rRYGW|b
+poulet-basquaise|Poulet basquaise|55|4|rRYGW|br
 36019:600:Hauts de cuisse de poulet crus, sans peau ni os;20041:500:Poivrons;20169:400:Tomates concassées en boîte;oignon:200:Oignons;9119:240:Riz basmati cru;huile-d-olive:20:Huile d’olive;11000:6:Ail;11049:4:Paprika
 Dorez le poulet 6 minutes dans l’huile, puis réservez-le.
 Faites revenir les oignons, les poivrons et l’ail 10 minutes, puis ajoutez les tomates et le paprika.
@@ -857,7 +857,7 @@ Mélangez-les avec les trois quarts de l’huile et enfournez 30 à 35 minutes, 
 Faites cuire les steaks dans le reste d’huile, 2 à 4 minutes de chaque côté selon votre goût.
 Servez avec la salade assaisonnée.
 
-porc-ananas|Sauté de porc à l’ananas|25|3|yYBRW|b
+porc-ananas|Sauté de porc à l’ananas|25|3|yYBRW|br
 28204:400:Filet mignon de porc cru;13002:300:Ananas;20041:200:Poivron;oignon:120:Oignon;9119:180:Riz basmati cru;11104:25:Sauce soja;11006:3:Gingembre en poudre;huile-de-colza:15:Huile de colza
 Faites cuire le riz.
 Dorez le porc en cubes 6 minutes dans l’huile, puis réservez-le.
@@ -972,4 +972,88 @@ pates-grecque|Salade de pâtes à la grecque|20|2|bYRPW|vlat
 Faites cuire les pâtes, puis rincez-les à l’eau froide et égouttez-les bien.
 Coupez les tomates, le concombre et l’oignon.
 Mélangez avec les olives, la feta, l’huile et le citron. Goûtez avant de saler.
+
+paella|Paella au poulet et aux crevettes|50|4|yYORG|bfr
+9100:280:Riz rond cru;36019:320:Hauts de cuisse de poulet crus, sans peau ni os;crevettes-cuites:200:Crevettes cuites décortiquées;30315:50:Chorizo;20041:250:Poivron;20084:150:Petits pois surgelés;20169:200:Tomates concassées en boîte;oignon:120:Oignon;huile-d-olive:15:Huile d’olive;11049:4:Paprika;11089:2:Curcuma
+Dorez le poulet en morceaux et le chorizo 6 minutes dans l’huile.
+Ajoutez l’oignon et le poivron 6 minutes, puis les tomates, les épices et le riz.
+Versez 80 cl d’eau chaude et laissez cuire 18 minutes à feu moyen, sans remuer.
+Ajoutez les petits pois et les crevettes, poursuivez 5 minutes, puis laissez reposer 5 minutes à couvert.
+
+risotto-asperges|Risotto aux asperges et petits pois|35|2|lWGYG|r
+9100:150:Riz rond cru;20279:250:Asperges vertes;20084:180:Petits pois surgelés;oignon:80:Oignon;parmesan:40:Parmesan;huile-d-olive:15:Huile d’olive
+Faites cuire les asperges en tronçons et les petits pois 5 minutes dans l’eau, puis gardez cette eau bien chaude.
+Faites revenir l’oignon dans l’huile, ajoutez le riz et remuez 2 minutes.
+Versez environ 60 cl de l’eau de cuisson, louche après louche, en remuant souvent, pendant 18 à 20 minutes.
+Ajoutez les légumes et le parmesan hors du feu.
+
+nasi-goreng|Riz sauté au poulet et à l’œuf|25|2|oYBOG|br
+9119:130:Riz basmati cru;36017:200:Filets de poulet crus;22000:110:Œufs (2);carotte-crue:120:Carotte;20069:150:Chou vert;oignon:80:Oignon;11104:20:Sauce soja;11000:4:Ail;20151:3:Piment;huile-de-colza:15:Huile de colza
+Faites cuire le riz, puis étalez-le pour qu’il refroidisse un peu.
+Faites sauter le poulet en petits morceaux 6 minutes dans la moitié de l’huile, puis ajoutez l’oignon, l’ail, le piment, la carotte et le chou en fines lamelles. Laissez cuire 6 minutes.
+Ajoutez le riz et la sauce soja, et faites sauter 3 minutes à feu vif.
+Faites cuire les œufs au plat dans le reste d’huile et posez-les dessus.
+
+dal-riz|Dal de lentilles corail et riz|30|4|yYOWG|vr
+20535:260:Lentilles corail sèches;9119:220:Riz basmati cru;18041:150:Lait de coco;20169:400:Tomates concassées en boîte;20059:150:Épinards frais;oignon:150:Oignon;11005:8:Curry en poudre;11006:3:Gingembre en poudre;huile-de-colza:15:Huile de colza
+Faites revenir l’oignon 5 minutes dans l’huile avec le curry et le gingembre.
+Ajoutez les lentilles rincées, les tomates, le lait de coco et 50 cl d’eau.
+Laissez mijoter 18 minutes en remuant de temps en temps. Faites cuire le riz pendant ce temps.
+Ajoutez les épinards 2 minutes et servez avec le riz.
+
+tomates-farcies|Tomates farcies au bœuf et riz|60|4|rRBWG|br
+20276:1000:Tomates (8);6250:450:Bœuf haché 5 % cru;9119:220:Riz basmati cru;oignon:120:Oignon;22000:55:Œuf (1);7500:25:Chapelure;11014:15:Persil frais;11000:6:Ail;huile-d-olive:25:Huile d’olive
+Préchauffez le four à 180 °C. Coupez le chapeau des tomates et videz-les en gardant la chair.
+Mélangez le bœuf, l’œuf, la chapelure, le persil, l’ail et la moitié de l’oignon, puis garnissez les tomates.
+Étalez dans un plat le riz cru, le reste d’oignon, l’huile, la chair des tomates mixée et 35 cl d’eau chaude.
+Posez les tomates dessus et enfournez 45 minutes, jusqu’à ce que la viande soit cuite à cœur et le riz tendre. Ajoutez un peu d’eau en cours de cuisson si besoin.
+
+biryani-poulet|Riz épicé au poulet, façon biryani|50|4|yYBRG|br
+9119:260:Riz basmati cru;36019:500:Hauts de cuisse de poulet crus, sans peau ni os;skyr-nature:150:Skyr nature;oignon:250:Oignons;20169:200:Tomates concassées en boîte;13046:40:Raisins secs;11005:10:Curry en poudre;11025:1:Cannelle;huile-de-colza:20:Huile de colza;11094:10:Coriandre fraîche
+Mélangez le poulet en morceaux avec le skyr et le curry.
+Faites dorer les oignons émincés 10 minutes dans l’huile. Ajoutez le poulet et les tomates, et laissez mijoter 12 minutes.
+Pendant ce temps, faites cuire le riz 6 minutes dans l’eau avec la cannelle, puis égouttez-le.
+Étalez le riz et les raisins sur le poulet, couvrez et laissez cuire 12 minutes à feu très doux, jusqu’à ce que le poulet soit cuit à cœur. Parsemez de coriandre.
+
+bibimbap|Bol de riz au bœuf façon bibimbap|30|2|rWBOG|br
+9100:140:Riz rond cru;6206:200:Rumsteck cru;22000:110:Œufs (2);carotte-crue:150:Carotte;20059:200:Épinards frais;champignons-de-paris:150:Champignons;11104:25:Sauce soja;miel:6:Miel;15010:8:Graines de sésame;huile-de-colza:15:Huile de colza
+Faites cuire le riz.
+Mélangez le bœuf en fines lanières avec la moitié de la sauce soja et le miel.
+Faites sauter séparément la carotte en bâtonnets, les champignons et les épinards, quelques minutes chacun, dans la moitié de l’huile.
+Saisissez le bœuf 2 minutes à feu vif, puis faites cuire les œufs au plat dans le reste d’huile.
+Disposez tout sur le riz avec le sésame et le reste de sauce soja.
+
+bol-mexicain|Bol de riz mexicain aux haricots rouges|25|2|oWRYG|vlr
+9102:120:Riz complet cru;20524:220:Haricots rouges en boîte, égouttés;mais-en-conserve:100:Maïs en boîte, égoutté;tomates-cerises:150:Tomates cerises;avocat:80:Avocat;skyr-nature:80:Skyr nature;2007:20:Jus de citron;11049:3:Paprika;11042:2:Cumin;huile-d-olive:10:Huile d’olive
+Faites cuire le riz selon le temps du paquet.
+Réchauffez les haricots et le maïs 5 minutes dans l’huile, avec le paprika et le cumin.
+Disposez-les sur le riz avec les tomates et l’avocat.
+Ajoutez le skyr mélangé au citron.
+
+salade-riz-thon|Salade de riz complet au thon|30|2|bWPYR|lafr
+9102:130:Riz complet cru;thon-en-conserve-au-naturel:160:Thon au naturel, égoutté;mais-en-conserve:100:Maïs en boîte, égoutté;20041:150:Poivron;concombre:150:Concombre;olives-vertes:30:Olives vertes, égouttées;huile-d-olive:15:Huile d’olive;2007:15:Jus de citron
+Faites cuire le riz, rincez-le à l’eau froide et égouttez-le bien.
+Coupez le poivron et le concombre en dés.
+Mélangez le tout avec le thon, le maïs, les olives, l’huile et le citron. Gardez au réfrigérateur.
+
+risotto-butternut|Risotto à la courge butternut et au chèvre|40|2|oOWOG|vr
+9100:150:Riz rond cru;20138:450:Courge butternut;fromage-de-chevre-frais:80:Fromage de chèvre frais;oignon:80:Oignon;15005:15:Noix;huile-d-olive:10:Huile d’olive
+Faites revenir l’oignon et la courge en petits dés 8 minutes dans l’huile.
+Ajoutez le riz et remuez 2 minutes.
+Versez 60 cl d’eau chaude, louche après louche, en remuant souvent, pendant 18 à 20 minutes.
+Ajoutez le chèvre hors du feu, puis les noix concassées.
+
+gratin-riz|Gratin de riz aux courgettes et à la feta|50|4|lGWYW|vr
+9119:220:Riz basmati cru;20020:800:Courgettes;22000:220:Œufs (4);feta:120:Feta;lait-demi-ecreme:200:Lait demi-écrémé;gruyere-rape:50:Emmental râpé;oignon:120:Oignon;huile-d-olive:15:Huile d’olive
+Préchauffez le four à 200 °C et faites cuire le riz.
+Faites revenir l’oignon et les courgettes en rondelles 10 minutes dans l’huile.
+Battez les œufs avec le lait, puis mélangez avec le riz, les courgettes et la feta émiettée.
+Versez dans un plat, couvrez d’emmental et enfournez 25 minutes.
+
+riz-lentilles|Riz aux lentilles et oignons dorés|45|3|yWBBW|vlr
+9119:150:Riz basmati cru;20585:180:Lentilles vertes sèches;oignon:400:Oignons;huile-d-olive:30:Huile d’olive;11042:4:Cumin;skyr-nature:200:Skyr nature;2007:15:Jus de citron
+Faites cuire les lentilles 15 minutes dans une grande casserole d’eau.
+Faites dorer les oignons émincés 20 minutes dans l’huile, à feu moyen, en remuant souvent.
+Ajoutez le riz et le cumin aux lentilles, et poursuivez 12 minutes, jusqu’à ce que tout soit tendre. Égouttez.
+Mélangez avec la moitié des oignons, couvrez du reste et servez avec le skyr mélangé au citron.
 `;
