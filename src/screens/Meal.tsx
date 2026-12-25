@@ -84,7 +84,12 @@ export function AddScreen({ date, meal }: At) {
       {aim !== null && <p className="note">Protéines de ce repas : <b>{int(total(entries).protein)} g</b> sur environ {aim} g à viser.</p>}
       <SavedMealsCard date={date} meal={meal} query={query} />
       <Choices label="Liste" value={tab} onChange={setTab} options={[{ value: 'frequent', name: 'Fréquents' }, { value: 'favorites', name: 'Favoris' }, { value: 'mine', name: 'Mes aliments' }]} />
-      {!query && <button type="button" className="btn outline" onClick={() => navigate(`/recettes/${date}/${meal}`)}><Icon name="recipes" />Choisir une recette</button>}
+      {!query && (
+        <div className="two">
+          <button type="button" className="btn outline" onClick={() => navigate(`/recettes/${date}/${meal}`)}><Icon name="recipes" />Recettes</button>
+          <button type="button" className="btn outline" onClick={() => navigate(`/idees/${date}/${meal}`)}>Que manger ?</button>
+        </div>
+      )}
       {!entries.length && !query && <CopyButton date={date} meal={meal} />}
       <section className="card list" aria-label="Aliments">
         {foods.map((f) => {

@@ -1,0 +1,98 @@
+import { addDays } from './dates';
+import { findFood } from './foods';
+import { dayEntries, dayTarget, scale, total } from './nutrition';
+import { mealShare } from './protein';
+import { allRecipes, matchesFilter, perServing, recipeEntry } from './recipes';
+import type { AppState, Entry, Food, MealId, Recipe } from './types';
+
+export type IdeaFilter = 'all' | 'quick' | 'vegetarian';
+export interface Idea {
+  id: string;
+  name: string;
+  kcal: number;
+  protein: number;
+  /** À copier dans le journal. */
+  entries: Entry[];
+  recipe?: Recipe;
+  servings?: number;
+}
+export interface Aim { kcal: number; protein: number }
+
+/** En dessous, le budget est presque atteint : on propose du léger plutôt que rien. */
+const LIGHT = 150;
+const OVER = 1.15;
+/** Part et défaut de confort : une part entière est préférée. */
+const SERVINGS = [[1, 0], [1.5, 0.1], [0.5, 0.25], [2, 0.25]] as const;
+
+/** Ce que ce repas peut encore apporter, d'après ce qui reste pour la journée. */
+export function mealAim(state: AppState, key: string, meal: MealId, now: Date): Aim {
+  const day = state.days[key];
+  const here = total(day?.meals[meal] ?? []);
+  const all = total(dayEntries(day));
+  const target = dayTarget(state, key, now.getFullYear());
+  const share = mealShare(state, key, meal, now);
+  const rest = (k: 'kcal' | 'protein') => Math.max(0, (target[k] - all[k] + here[k]) * share - here[k]);
+  return { kcal: rest('kcal'), protein: rest('protein') };
+}
+
+function suits(meal: MealId, kind: MealId): boolean {
+  const main = (m: MealId) => m === 'lunch' || m === 'dinner';
+  return meal === kind || (main(meal) && main(kind));
+}
+
+/** Les recettes du catalogue sont du matin ou d'un repas ; celles de l'utilisateur vont partout. */
+const recipeSuits = (r: Recipe, meal: MealId) => !!r.custom || !!r.breakfast === (meal === 'breakfast' || meal === 'snacks');
+
+/** Idées de la plus à la moins adaptée : calories proches, protéines suffisantes, et du changement. */
+export function ideas(state: AppState, key: string, meal: MealId, now: Date, filter: IdeaFilter = 'all'): Idea[] {
+  const aim = mealAim(state, key, meal, now);
+  const light = aim.kcal < LIGHT;
+  const main = meal === 'lunch' || meal === 'dinner';
+  const recent = new Set([0, 1, 2].flatMap((i) => dayEntries(state.days[addDays(key, -i)])).map((e) => e.foodId));
+  const scored: { idea: Idea; score: number }[] = [];
+  const score = (kcal: number, protein: number) =>
+    light ? kcal / 100 : Math.abs(kcal - aim.kcal) / aim.kcal + (aim.protein ? Math.max(0, aim.protein - protein) / aim.protein : 0);
+  const fits = (kcal: number) => (light ? kcal <= 350 : kcal <= aim.kcal * OVER);
+
+  for (const recipe of allRecipes(state)) {
+    if (!recipeSuits(recipe, meal) || !matchesFilter(recipe, filter)) continue;
+    const one = perServing(recipe);
+    let best: { idea: Idea; score: number } | null = null;
+    for (const [servings, cost] of SERVINGS) {
+      const kcal = one.kcal * servings;
+      if (!fits(kcal) || (light && (servings > 1 || (main && servings < 1)))) continue;
+      const s = score(kcal, one.protein * servings) + cost + (recent.has(recipe.id) ? 0.4 : 0);
+      if (best && s >= best.score) continue;
+      best = { score: s, idea: { id: recipe.id, name: recipe.name, kcal, protein: one.protein * servings, entries: [recipeEntry(recipe, servings, recipe.id)], recipe, servings } };
+    }
+    if (best) scored.push(best);
+  }
+  // Le temps et la viande d'un repas enregistré ne sont pas connus.
+  if (filter === 'all') {
+    for (const m of state.savedMeals) {
+      const t = total(m.entries);
+      if (suits(meal, m.meal) && fits(t.kcal)) scored.push({ score: score(t.kcal, t.protein) - 0.1, idea: { id: m.id, name: m.name, kcal: t.kcal, protein: t.protein, entries: m.entries } });
+    }
+  }
+  return scored.sort((a, b) => a.score - b.score).map((x) => x.idea);
+}
+
+/** Aliments simples, sans vraie préparation. Les autres viennent des habitudes ou des aliments créés. */
+const EASY = ['fromage-blanc-0', 'oeuf-dur', 'jambon-blanc', 'blanc-de-dinde-en-tranches', 'yaourt-grec', 'petit-suisse'];
+const MAIN = ['poulet-blanc-cuit', 'thon-en-conserve-au-naturel', 'oeuf-dur', 'cabillaud-cuit', 'tofu-nature', 'crevettes-cuites', 'steak-hache-5-cuit', 'fromage-blanc-0'];
+
+/** Pour compléter en protéines : ceux que l'on mange déjà d'abord. */
+export function proteinFoods(state: AppState, aim: Aim, meal: MealId, max = 4): Food[] {
+  if (aim.protein < 10) return [];
+  const list = meal === 'lunch' || meal === 'dinner' ? MAIN : EASY;
+  const eaten = new Map<string, number>();
+  for (const day of Object.values(state.days)) for (const e of dayEntries(day)) eaten.set(e.foodId, (eaten.get(e.foodId) ?? 0) + 1);
+  const rich = (f: Food) => {
+    const n = scale(f, f.portion);
+    return n.protein >= 5 && 4 * n.protein >= n.kcal * 0.3 && n.kcal <= Math.max(LIGHT, aim.kcal);
+  };
+  return [...state.customFoods, ...list.map((id) => findFood(state, id)).filter((f): f is Food => !!f)]
+    .filter(rich)
+    .map((food, i) => ({ food, rank: i - 100 * (eaten.get(food.id) ?? 0) }))
+    .sort((a, b) => a.rank - b.rank).slice(0, max).map((x) => x.food);
+}

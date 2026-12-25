@@ -26,6 +26,11 @@ icône de l’écran d’accueil a son propre stockage : les deux applications n
 `src/domain/adjust.ts` mesure le besoin réel : calories mangées, moins les séances, moins 7 700 kcal par kilo de variation du poids
 (pente des pesées, sur 14 à 35 jours). Un nouvel objectif n’est proposé que si l’écart dépasse l’incertitude, et rien ne change sans accord.
 
+## Que manger ?
+
+`src/domain/ideas.ts` classe les recettes et les repas enregistrés selon les calories et les protéines qui reviennent au repas,
+en écartant ce qui a été mangé ces trois derniers jours, puis propose des aliments simples riches en protéines.
+
 ## Protéines pour la musculation
 
 Dans Objectifs : 1,6, 1,8 ou 2 g par kilo de poids, fourchette de la [prise de position de l’ISSN](https://link.springer.com/doi/10.1186/s12970-017-0177-8)

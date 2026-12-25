@@ -7,6 +7,7 @@ import { MEALS } from '../domain/types';
 import { navigate, replace } from '../router';
 import { updateDay, useAppState } from '../store';
 import { AdjustNotice } from './Adjust';
+import { IdeasButton } from './Ideas';
 import { PasteMuscu } from './PasteMuscu';
 import { SupplementsCard } from './Supplement';
 import { Icon, IconButton, int, litres, useNow } from '../ui';
@@ -101,6 +102,8 @@ export function JournalScreen({ date }: { date?: string }) {
           );
         })}
       </section>
+
+      {key === today && <IdeasButton date={key} now={now} />}
 
       <section className="card list" aria-label="Activités">
         <div className="row">

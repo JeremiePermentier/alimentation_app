@@ -18,7 +18,7 @@ const COLOR: Record<string, string> = {
 const OWN = ['lGOWR', 'bYGWR', 'oRYGW', 'rWGYB'];
 const colorsOf = (r: Recipe) => r.colors ?? OWN[[...r.id].reduce((n, c) => n + c.charCodeAt(0), 0) % OWN.length];
 
-function Plate({ recipe, size }: { recipe: Recipe; size: number }) {
+export function Plate({ recipe, size }: { recipe: Recipe; size: number }) {
   const [bg, a, b, c, d] = [...colorsOf(recipe)].map((k) => COLOR[k]);
   return (
     <div className="plate" style={{ background: bg }}>
@@ -75,11 +75,11 @@ function mealOfNow(): MealId {
   return h < 11 ? 'breakfast' : h < 15 ? 'lunch' : h < 18 ? 'snacks' : 'dinner';
 }
 
-export function RecipeScreen({ id, at }: { id: string; at?: At }) {
+export function RecipeScreen({ id, at, servings }: { id: string; at?: At; servings?: number }) {
   const state = useAppState();
   const recipe = findRecipe(state, id);
   const [people, setPeople] = useState(recipe?.servings ?? 1);
-  const [eaten, setEaten] = useState(1);
+  const [eaten, setEaten] = useState(servings && servings >= 0.5 && servings <= 10 ? servings : 1);
   const [meal, setMeal] = useState<MealId>(at?.meal ?? mealOfNow());
   const [added, setAdded] = useState<{ date: string; meal: MealId } | null>(null);
   const parent = `/recettes${suffix(at)}`;

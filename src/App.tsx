@@ -4,6 +4,7 @@ import { usePath } from './router';
 import { ExerciseScreen } from './screens/Exercise';
 import { FastingScreen } from './screens/Fasting';
 import { CustomFoodScreen, FoodScreen } from './screens/Food';
+import { IdeasScreen } from './screens/Ideas';
 import { JournalScreen } from './screens/Journal';
 import { AddScreen, MealScreen } from './screens/Meal';
 import { GoalsScreen, Onboarding } from './screens/Goals';
@@ -26,7 +27,7 @@ function Screen({ path }: { path: string }) {
     const at = target(parts[1], parts[2]);
     return <><RecipesScreen key={path} at={at} />{!at && <Tabs active="/recettes" />}</>;
   }
-  if (parts[0] === 'recette') return <RecipeScreen key={path} id={parts[1]} at={target(parts[2], parts[3])} />;
+  if (parts[0] === 'recette') return <RecipeScreen key={path} id={parts[1]} at={target(parts[2], parts[3])} servings={Number(parts[4])} />;
   if (parts[0] === 'recette-creer') return <RecipeEditor key={path} sourceId={parts[1]} />;
   const [page, date, meal, id] = parts;
   if (page === 'jeune') return <><FastingScreen /><Tabs active="/jeune" /></>;
@@ -39,6 +40,7 @@ function Screen({ path }: { path: string }) {
   if (isKey(date) && MEALS.some((m) => m.id === meal)) {
     const at = { date, meal: meal as MealId };
     if (page === 'repas') return <MealScreen {...at} />;
+    if (page === 'idees') return <IdeasScreen key={path} {...at} />;
     if (page === 'scanner') return <ScanScreen key={path} {...at} />;
     if (page === 'ajouter') return <AddScreen {...at} />;
     if (page === 'aliment') return <FoodScreen key={path} {...at} foodId={id} />;

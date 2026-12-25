@@ -8,6 +8,7 @@ import { burned, lastExercise, SPORTS, weightOn } from './sports';
 import { calendarFile, firstDate, googleLink, REMINDERS } from './reminders';
 import { adjustment, shouldNotify } from './adjust';
 import { fromMuscu, importMuscu, readPaste } from './muscu';
+import { ideas, mealAim, proteinFoods } from './ideas';
 import { mealPassed, proteinAim } from './protein';
 import { matching, savedFor, saveMeal, suggestName } from './savedMeals';
 import { proteinMeal, supplementReminder } from './supplements';
@@ -317,6 +318,71 @@ describe('protéines pour la musculation', () => {
   });
   it('survit à une sauvegarde', () => {
     expect(parseState(JSON.parse(JSON.stringify(muscle())))).toEqual(muscle());
+  });
+});
+
+describe('que manger', () => {
+  const key = '2026-12-25';
+  const now = new Date(2026, 11, 25, 18);
+  const state = (lunchKcal = 900, protein = 40) => {
+    const day = emptyDay();
+    day.meals.lunch.push({ ...e(lunchKcal), per100: { kcal: lunchKcal, protein, carbs: 0, fat: 0 } });
+    return { ...initialState(), profile: p, weights: { [key]: 75 }, proteinPerKg: 1.6, days: { [key]: day } as Record<string, typeof day> };
+  };
+  it('donne au dîner sa part de ce qui reste', () => {
+    const s = state();
+    const left = currentTarget(s, 2026).kcal - 900;
+    expect(mealAim(s, key, 'dinner', now).kcal).toBeCloseTo((left * 2) / 3);
+    expect(mealAim(s, key, 'dinner', now).protein).toBeCloseTo((80 * 2) / 3);
+    // un aliment déjà posé au dîner est déduit
+    s.days[key].meals.dinner.push(e(200));
+    expect(mealAim(s, key, 'dinner', now).kcal).toBeCloseTo((left * 2) / 3 - 200);
+  });
+  it('propose des plats qui rentrent dans le budget, sans petit-déjeuner', () => {
+    const s = state();
+    const aim = mealAim(s, key, 'dinner', now);
+    const list = ideas(s, key, 'dinner', now);
+    expect(list.length).toBeGreaterThan(5);
+    for (const i of list) {
+      expect(i.kcal, i.name).toBeLessThanOrEqual(aim.kcal * 1.15);
+      expect(i.recipe?.breakfast, i.name).toBeFalsy();
+      expect(total(i.entries).kcal).toBeCloseTo(i.kcal);
+    }
+    expect(list[0].protein).toBeGreaterThan(aim.protein * 0.7);
+    expect(ideas(s, key, 'breakfast', now).every((i) => i.recipe?.breakfast)).toBe(true);
+    expect(ideas(s, key, 'dinner', now, 'vegetarian').every((i) => i.recipe?.vegetarian)).toBe(true);
+    expect(ideas(s, key, 'dinner', now, 'quick').every((i) => i.recipe!.minutes <= 20)).toBe(true);
+  });
+  it('fait passer après ce qui vient d’être mangé', () => {
+    const s = state();
+    const [first] = ideas(s, key, 'dinner', now);
+    s.days['2026-12-24'] = emptyDay();
+    s.days['2026-12-24'].meals.dinner = first.entries;
+    expect(ideas(s, key, 'dinner', now)[0].id).not.toBe(first.id);
+  });
+  it('inclut les repas enregistrés du même genre', () => {
+    const s = state();
+    const make = (id: string, meal: 'lunch' | 'breakfast') => ({ id, name: id, meal, entries: [{ ...e(800), per100: { kcal: 800, protein: 50, carbs: 0, fat: 0 } }] });
+    const list = ideas({ ...s, savedMeals: [make('midi', 'lunch'), make('matin', 'breakfast')] }, key, 'dinner', now).map((i) => i.id);
+    expect(list).toContain('midi');
+    expect(list).not.toContain('matin');
+  });
+  it('propose du léger quand le budget est atteint', () => {
+    const list = ideas(state(2600), key, 'dinner', now);
+    expect(list.length).toBeGreaterThan(2);
+    expect(list.every((i) => i.kcal <= 350)).toBe(true);
+    expect(list[0].kcal).toBeLessThanOrEqual(list[1].kcal);
+  });
+  it('complète avec des aliments riches en protéines', () => {
+    const foods = proteinFoods(state(), { kcal: 500, protein: 40 }, 'dinner');
+    expect(foods).toHaveLength(4);
+    for (const f of foods) expect((f.protein * f.portion) / 100).toBeGreaterThanOrEqual(5);
+    const s = state();
+    s.days['2026-12-20'] = emptyDay();
+    s.days['2026-12-20'].meals.lunch.push({ ...e(100), foodId: 'tofu-nature' });
+    expect(proteinFoods(s, { kcal: 500, protein: 40 }, 'dinner')[0].id).toBe('tofu-nature');
+    expect(proteinFoods(state(), { kcal: 300, protein: 20 }, 'snacks').length).toBeGreaterThan(1);
+    expect(proteinFoods(state(), { kcal: 500, protein: 5 }, 'dinner')).toEqual([]);
   });
 });
 
