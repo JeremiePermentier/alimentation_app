@@ -3,6 +3,8 @@ import { toKey } from '../domain/dates';
 import { computeTarget, currentTarget, deficitBlocked, latestWeight } from '../domain/nutrition';
 import { parseState } from '../domain/state';
 import type { Activity, Goal, Profile, Sex } from '../domain/types';
+import { giveFile } from '../files';
+import { navigate } from '../router';
 import { getState, update, useAppState } from '../store';
 import { setTheme, useTheme } from '../theme';
 import { Choices, Field, IconButton, int, dec, litres, parseNum, useNow } from '../ui';
@@ -91,21 +93,7 @@ function Restore() {
 async function backup() {
   const name = `alimentation-${toKey(new Date())}.json`;
   const file = new File([JSON.stringify(getState())], name, { type: 'application/json' });
-  // Sur téléphone, la feuille de partage permet de choisir où ranger le fichier.
-  if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [file] })) {
-    try {
-      await navigator.share({ files: [file] });
-      return;
-    } catch (e) {
-      if ((e as Error).name === 'AbortError') return;
-    }
-  }
-  const url = URL.createObjectURL(file);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = name;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(url), 10_000);
+  await giveFile(file);
 }
 
 function CustomTarget({ onDone }: { onDone: () => void }) {
@@ -164,6 +152,7 @@ export function GoalsScreen() {
         <div><dt>Eau par jour</dt><dd className="stepper"><IconButton icon="minus" label="Moins d’eau" onClick={() => water(-250)} />{litres(state.waterGoal)} L<IconButton icon="plus" label="Plus d’eau" onClick={() => water(250)} /></dd></div>
       </dl>
       <button type="button" className="btn outline" onClick={() => show('profile')}>Modifier mon profil</button>
+      <button type="button" className="btn outline" onClick={() => navigate('/rappels')}>Régler les rappels</button>
       <section className="card form">
         <h2>Apparence</h2>
         <Choices label="Apparence" value={theme} onChange={setTheme} options={[{ value: 'auto', name: 'Automatique' }, { value: 'light', name: 'Clair' }, { value: 'dark', name: 'Sombre' }]} />

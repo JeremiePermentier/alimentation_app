@@ -224,3 +224,12 @@ textarea { font: inherit; color: inherit; width: 100%; padding: 12px 14px; borde
 .sports button { min-height: 44px; padding: 0 14px; border-radius: 22px; background: var(--soft); font-size: 14px; font-weight: 600; }
 .sports [aria-pressed='true'] { background: var(--primary); color: var(--on-primary); }
 .exercise-kcal { padding-right: 8px; }
+
+.reminder { flex-wrap: wrap; padding: 6px 8px 6px 0; }
+.reminder input[type='time'], .reminder select { font: inherit; color: inherit; height: 44px; padding: 0 10px; border: 1.5px solid var(--field); border-radius: 14px; background: var(--surface); }
+a { color: inherit; }
+.results a { display: flex; align-items: center; min-height: 48px; font-weight: 600; border-bottom: 1px solid var(--line); }
+.results a:last-child { border: 0; }
+.reminder .check { flex: 1 0 150px; }
+.reminder .check input { flex-shrink: 0; }
+.when { display: flex; gap: 8px; margin-left: auto; }

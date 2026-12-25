@@ -8,6 +8,7 @@ import { JournalScreen } from './screens/Journal';
 import { AddScreen, MealScreen } from './screens/Meal';
 import { GoalsScreen, Onboarding } from './screens/Goals';
 import { RecipeEditor, RecipeScreen, RecipesScreen, ServingScreen } from './screens/Recipes';
+import { RemindersScreen } from './screens/Reminders';
 import { ProgressScreen } from './screens/Progress';
 import { ScanScreen } from './screens/Scan';
 import { useAppState, useSaveFailed } from './store';
@@ -28,6 +29,7 @@ function Screen({ path }: { path: string }) {
   const [page, date, meal, id] = parts;
   if (page === 'jeune') return <><FastingScreen /><Tabs active="/jeune" /></>;
   if (page === 'progres') return <><ProgressScreen /><Tabs active="/progres" /></>;
+  if (page === 'rappels') return <RemindersScreen />;
   if (page === 'objectifs') return <><GoalsScreen /><Tabs active="/objectifs" /></>;
   if (page === 'activite' && isKey(date)) return <ExerciseScreen key={path} date={date} id={parts[2]} />;
   if (isKey(date) && MEALS.some((m) => m.id === meal)) {

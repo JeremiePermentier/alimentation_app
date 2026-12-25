@@ -5,6 +5,7 @@ import { bestStreak, computeTarget, dayTarget, deficitBlocked, emptyDay, streak,
 import { cleanBarcode, parseProduct } from './products';
 import { matchesFilter, perServing, recipeEntry, RECIPES } from './recipes';
 import { burned, lastExercise, SPORTS, weightOn } from './sports';
+import { calendarFile, firstDate, googleLink, REMINDERS } from './reminders';
 import { initialState, parseState } from './state';
 import type { Entry, Profile } from './types';
 
@@ -125,6 +126,48 @@ describe('activités', () => {
     expect(parseState(json)).toEqual(s);
     delete json.days['2026-12-25'].exercises;
     expect(parseState(json)!.days['2026-12-25'].exercises).toEqual([]);
+  });
+});
+
+describe('rappels', () => {
+  const now = new Date(2026, 11, 25, 12, 0); // un vendredi
+  const [breakfast, weight, backup] = ['breakfast', 'weight', 'backup'].map((id) => REMINDERS.find((r) => r.id === id)!);
+  it('trouve la prochaine échéance', () => {
+    expect(firstDate(breakfast, '08:30', 1, now)).toBe('2026-12-26');
+    expect(firstDate(breakfast, '12:30', 1, now)).toBe('2026-12-25');
+    expect(firstDate(weight, '07:30', 1, now)).toBe('2026-12-28');
+    expect(firstDate(weight, '07:30', 5, now)).toBe('2027-01-01');
+    expect(firstDate(weight, '13:30', 5, now)).toBe('2026-12-25');
+    expect(firstDate(weight, '07:30', 7, now)).toBe('2026-12-27');
+    expect(firstDate(backup, '19:00', 1, now)).toBe('2027-01-01');
+  });
+  it('écrit un fichier calendrier valide', () => {
+    const ics = calendarFile({ breakfast: '08:30', weight: '07:15' }, 3, now);
+    expect(ics.match(/BEGIN:VEVENT/g)).toHaveLength(2);
+    expect(ics.match(/BEGIN:VALARM/g)).toHaveLength(2);
+    expect(ics).toContain('DTSTART:20261226T083000\r\n');
+    expect(ics).toContain('DTSTART:20261230T071500\r\nDURATION:PT5M\r\nRRULE:FREQ=WEEKLY;BYDAY=WE\r\n');
+    expect(ics.replaceAll('\r\n', '')).not.toMatch(/[\r\n]/);
+    for (const line of ics.split('\r\n')) expect(new TextEncoder().encode(line).length).toBeLessThanOrEqual(75);
+  });
+  it('garde le même identifiant tant que l’horaire ne change pas', () => {
+    const ids = (time: string, day: number) => calendarFile({ lunch: time, weight: '07:30' }, day, now).match(/UID:.*/g);
+    expect(ids('13:00', 1)).toEqual(['UID:lunch-1300@app-alimentation', 'UID:weight-0730-1@app-alimentation']);
+    expect(ids('13:15', 2)).toEqual(['UID:lunch-1315@app-alimentation', 'UID:weight-0730-2@app-alimentation']);
+  });
+  it('prépare le lien Google Agenda', () => {
+    const q = new URL(googleLink(breakfast, '08:30', 1, now, 'Europe/Paris')).searchParams;
+    expect([q.get('dates'), q.get('recur'), q.get('ctz')]).toEqual(['20261226T083000/20261226T083000', 'RRULE:FREQ=DAILY', 'Europe/Paris']);
+  });
+  it('garde les réglages dans la sauvegarde', () => {
+    const s = initialState();
+    s.reminders = { times: { lunch: '13:00' }, weekday: 4 };
+    const json = JSON.parse(JSON.stringify(s));
+    json.reminders.times.dinner = '25:00';
+    json.reminders.times.inconnu = '10:00';
+    expect(parseState(json)).toEqual(s);
+    delete json.reminders;
+    expect(parseState(json)!.reminders).toEqual({ times: {}, weekday: 1 });
   });
 });
 

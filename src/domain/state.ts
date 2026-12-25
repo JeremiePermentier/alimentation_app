@@ -1,5 +1,6 @@
 import { isKey } from './dates';
 import { emptyDay } from './nutrition';
+import { isTime, REMINDERS } from './reminders';
 import { MEALS, type AppState, type Day, type Entry, type Exercise, type Fast, type Food, type Nutrients, type Profile, type Recipe } from './types';
 
 export const initialState = (): AppState => ({
@@ -12,6 +13,7 @@ export const initialState = (): AppState => ({
   customFoods: [],
   favorites: [],
   recipes: [],
+  reminders: { times: {}, weekday: 1 },
   fasting: { hours: 16, current: null, history: [] },
 });
 
@@ -101,6 +103,11 @@ export function parseState(v: unknown): AppState | null {
   s.customFoods = list(v.customFoods, food);
   s.favorites = list(v.favorites, (x) => (typeof x === 'string' ? x : null));
   s.recipes = list(v.recipes, recipe);
+  if (isObj(v.reminders)) {
+    const { times, weekday } = v.reminders;
+    if (isObj(times)) for (const { id } of REMINDERS) { const t = times[id]; if (isTime(t)) s.reminders.times[id] = t; }
+    if (num(weekday, 1, 7) && Number.isInteger(weekday)) s.reminders.weekday = weekday;
+  }
   const f = v.fasting;
   if (num(f.hours, 1, 48)) s.fasting.hours = f.hours;
   if (isDate(f.current)) s.fasting.current = f.current;

@@ -106,6 +106,8 @@ export interface AppState {
   customFoods: Food[];
   favorites: string[];
   recipes: Recipe[];
+  /** Heure des rappels choisis, par identifiant, et jour de la pesée (1 = lundi). */
+  reminders: { times: Record<string, string>; weekday: number };
   fasting: { hours: number; current: string | null; history: Fast[] };
 }
 
