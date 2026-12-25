@@ -3,7 +3,8 @@ import { addDays, daysBetween, relativeDay, shortDate, toKey, weekdayName } from
 import { bestStreak, currentTarget, dayEntries, dayTarget, latestWeight, streak, total } from '../domain/nutrition';
 import { sum } from '../domain/sports';
 import { update, useAppState } from '../store';
-import { dec, int, parseNum, useNow } from '../ui';
+import { navigate } from '../router';
+import { dec, Icon, int, parseNum, useNow } from '../ui';
 
 const W = 326;
 const TOP = 12;
@@ -62,6 +63,7 @@ export function ProgressScreen() {
   return (
     <main className="screen">
       <h1>Progrès</h1>
+      <button type="button" className="btn outline" onClick={() => navigate('/bilan')}><Icon name="progress" />Bilan de la semaine</button>
       <section className="card">
         <h2>Poids</h2>
         <strong className="big">{weight === null ? 'Non renseigné' : `${dec(weight)} kg`}</strong>

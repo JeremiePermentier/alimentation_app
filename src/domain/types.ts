@@ -125,6 +125,8 @@ export interface AppState {
   proteinPerKg: number | null;
   /** Date du dernier refus d'un nouvel objectif. */
   needLater: string | null;
+  /** Lundi du dernier bilan de semaine ouvert. */
+  reviewSeen: string | null;
   waterGoal: number;
   weights: Record<string, number>;
   days: Record<string, Day>;

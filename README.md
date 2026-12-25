@@ -31,6 +31,11 @@ icône de l’écran d’accueil a son propre stockage : les deux applications n
 `src/domain/ideas.ts` classe les recettes et les repas enregistrés selon les calories et les protéines qui reviennent au repas,
 en écartant ce qui a été mangé ces trois derniers jours, puis propose des aliments simples riches en protéines.
 
+## Bilan de la semaine
+
+`src/domain/review.ts` compare les moyennes de la semaine (lundi à dimanche, sans la journée en cours) à l’objectif et à la semaine d’avant,
+puis choisit un seul conseil, le plus utile. Il s’annonce dans le journal du lundi au mercredi.
+
 ## Protéines pour la musculation
 
 Dans Objectifs : 1,6, 1,8 ou 2 g par kilo de poids, fourchette de la [prise de position de l’ISSN](https://link.springer.com/doi/10.1186/s12970-017-0177-8)

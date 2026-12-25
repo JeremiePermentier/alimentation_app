@@ -9,6 +9,7 @@ import { updateDay, useAppState } from '../store';
 import { AdjustNotice } from './Adjust';
 import { IdeasButton } from './Ideas';
 import { PasteMuscu } from './PasteMuscu';
+import { ReviewNotice } from './Review';
 import { SupplementsCard } from './Supplement';
 import { Icon, IconButton, int, litres, useNow } from '../ui';
 
@@ -82,6 +83,7 @@ export function JournalScreen({ date }: { date?: string }) {
       </section>
 
       {key === today && <AdjustNotice />}
+      {key === today && <ReviewNotice />}
 
       <section className="card list" aria-label="Repas">
         {MEALS.map((m) => {

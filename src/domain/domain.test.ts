@@ -9,6 +9,7 @@ import { calendarFile, firstDate, googleLink, REMINDERS } from './reminders';
 import { adjustment, shouldNotify } from './adjust';
 import { fromMuscu, importMuscu, readPaste } from './muscu';
 import { ideas, mealAim, proteinFoods } from './ideas';
+import { mondayOf, reviewToAnnounce, weekAdvice, weekReview } from './review';
 import { mealPassed, proteinAim } from './protein';
 import { matching, savedFor, saveMeal, suggestName } from './savedMeals';
 import { proteinMeal, supplementReminder } from './supplements';
@@ -318,6 +319,77 @@ describe('protéines pour la musculation', () => {
   });
   it('survit à une sauvegarde', () => {
     expect(parseState(JSON.parse(JSON.stringify(muscle())))).toEqual(muscle());
+  });
+});
+
+describe('bilan de la semaine', () => {
+  // Du lundi 14 au dimanche 20 décembre 2026.
+  const monday = '2026-12-14';
+  const today = '2026-12-21';
+  const week = ({ goal = 'maintain' as Profile['goal'], days = 7, kcal = 2300, protein = 130, breakfast = 30, kg = [75, 75], perKg = 1.6 as number | null } = {}) => {
+    const s = { ...initialState(), profile: { ...p, goal }, proteinPerKg: perKg };
+    for (let i = 0; i < 14; i++) s.weights[addDays(monday, i - 7)] = kg[i < 7 ? 0 : 1];
+    for (let i = 0; i < days; i++) {
+      const d = emptyDay();
+      const food = (k: number, g: number) => ({ ...e(100), per100: { kcal: k, protein: g, carbs: 0, fat: 0 } });
+      d.meals.breakfast.push(food(300, breakfast));
+      d.meals.dinner.push(food(kcal - 300, protein - breakfast));
+      s.days[addDays(monday, i)] = d;
+    }
+    return s;
+  };
+  const advice = (s: ReturnType<typeof week>) => weekAdvice(s, monday, today).title;
+  it('trouve le lundi', () => {
+    expect(['2026-12-14', '2026-12-17', '2026-12-20', '2026-12-21'].map(mondayOf)).toEqual([monday, monday, monday, today]);
+  });
+  it('calcule les moyennes et la tendance du poids', () => {
+    const r = weekReview(week({ kg: [75.4, 75] }), monday, today);
+    expect(r).toMatchObject({ elapsed: 7, tracked: 7, partial: 0, weighings: 7 });
+    expect(r.eaten!.kcal).toBeCloseTo(2300);
+    expect(r.budget!.protein).toBeCloseTo(120);
+    expect(r.change).toBeCloseTo(-0.4);
+  });
+  it('écarte aujourd’hui et les jours notés à moitié des moyennes', () => {
+    const s = week();
+    s.days['2026-12-16'].meals.dinner = [];
+    expect(weekReview(s, monday, today)).toMatchObject({ tracked: 7, partial: 1 });
+    expect(weekReview(s, monday, today).eaten!.kcal).toBeCloseTo(2300);
+    expect(weekReview(week(), monday, '2026-12-17')).toMatchObject({ elapsed: 3, tracked: 3, weighings: 4 });
+    expect(weekReview(week(), '2026-12-28', today)).toMatchObject({ elapsed: 0, eaten: null });
+  });
+  it('compte un complément depuis sa première prise', () => {
+    const s = week();
+    s.supplements.push({ id: 'c', name: 'Créatine', dose: '3 g', meal: 'lunch' }, { id: 'v', name: 'Vitamine D', dose: '', meal: 'lunch' });
+    s.days['2026-12-16'].taken.push('c');
+    s.days['2026-12-18'].taken.push('c');
+    expect(weekReview(s, monday, today).supplements).toEqual([{ id: 'c', name: 'Créatine', taken: 2, days: 5 }]);
+    expect(weekAdvice(s, monday, today)).toMatchObject({ title: 'Créatine : plus de régularité', action: { to: '/complement/c' } });
+  });
+  it('choisit le conseil le plus utile', () => {
+    expect(advice(week())).toBe('Continuez comme ça');
+    expect(advice(week({ days: 3 }))).toBe('Notez un peu plus de jours');
+    expect(advice(week({ kg: [76, 75] }))).toBe('Votre poids baisse vite');
+    expect(advice(week({ goal: 'lose', kcal: 1300 }))).toBe('Mangez un peu plus');
+    const low = weekAdvice(week({ protein: 80, breakfast: 10 }), monday, today);
+    expect(low.title).toBe('Ajoutez des protéines');
+    expect(low.text).toContain('Le petit-déjeuner en apporte le moins (10 g)');
+    expect(advice(week({ protein: 80, perKg: null }))).toBe('Continuez comme ça');
+    expect(weekAdvice(week(), monday, '2026-12-15').title).toBe('La semaine commence');
+  });
+  it('ne corrige pas les calories si le poids suit le but', () => {
+    expect(advice(week({ goal: 'lose', kcal: 2300, kg: [75, 75] }))).toBe('Un peu au-dessus de l’objectif');
+    expect(advice(week({ goal: 'lose', kcal: 2300, kg: [75.4, 75] }))).toBe('Continuez comme ça');
+    expect(advice(week({ goal: 'gain', kcal: 2100 }))).toBe('Mangez un peu plus');
+    expect(advice(week({ goal: 'gain', kcal: 2100, kg: [75, 75.3] }))).toBe('Continuez comme ça');
+  });
+  it('s’annonce du lundi au mercredi, jusqu’à la lecture', () => {
+    const s = week();
+    expect(reviewToAnnounce(s, today)).toBe(monday);
+    expect(reviewToAnnounce(s, '2026-12-24')).toBeNull();
+    expect(reviewToAnnounce({ ...s, reviewSeen: monday }, today)).toBeNull();
+    expect(reviewToAnnounce(week({ days: 2 }), today)).toBeNull();
+    const seen = { ...s, reviewSeen: monday };
+    expect(parseState(JSON.parse(JSON.stringify(seen)))).toEqual(seen);
   });
 });
 

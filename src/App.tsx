@@ -9,6 +9,7 @@ import { JournalScreen } from './screens/Journal';
 import { AddScreen, MealScreen } from './screens/Meal';
 import { GoalsScreen, Onboarding } from './screens/Goals';
 import { RecipeEditor, RecipeScreen, RecipesScreen, ServingScreen } from './screens/Recipes';
+import { ReviewScreen } from './screens/Review';
 import { RemindersScreen } from './screens/Reminders';
 import { ProgressScreen } from './screens/Progress';
 import { SavedMealScreen } from './screens/SavedMeals';
@@ -33,6 +34,7 @@ function Screen({ path }: { path: string }) {
   if (page === 'jeune') return <><FastingScreen /><Tabs active="/jeune" /></>;
   if (page === 'progres') return <><ProgressScreen /><Tabs active="/progres" /></>;
   if (page === 'repas-enregistre') return <SavedMealScreen key={path} id={parts[1]} />;
+  if (page === 'bilan') return <ReviewScreen week={isKey(date) ? date : undefined} />;
   if (page === 'complement') return <SupplementScreen key={path} id={parts[1]} />;
   if (page === 'rappels') return <RemindersScreen />;
   if (page === 'objectifs') return <><GoalsScreen /><Tabs active="/objectifs" /></>;
