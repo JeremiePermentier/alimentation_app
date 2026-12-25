@@ -6,6 +6,7 @@ import { proteinAim } from '../domain/protein';
 import { MEALS, type Food, type MealId } from '../domain/types';
 import { back, navigate } from '../router';
 import { addFood, newId, updateMeal, useAppState } from '../store';
+import { PlannedCard } from './Menus';
 import { SavedMealsCard, SaveMealButton } from './SavedMeals';
 import { Choices, dec, Icon, IconButton, int, PageHeader, quantity, useHistoryState, useNow } from '../ui';
 
@@ -82,6 +83,7 @@ export function AddScreen({ date, meal }: At) {
         <button type="button" className="scan-btn" aria-label="Scanner un code-barres" onClick={() => navigate(`/scanner/${date}/${meal}`)}><Icon name="scan" size={24} /></button>
       </div>
       {aim !== null && <p className="note">Protéines de ce repas : <b>{int(total(entries).protein)} g</b> sur environ {aim} g à viser.</p>}
+      {!query && <PlannedCard date={date} meal={meal} />}
       <SavedMealsCard date={date} meal={meal} query={query} />
       <Choices label="Liste" value={tab} onChange={setTab} options={[{ value: 'frequent', name: 'Fréquents' }, { value: 'favorites', name: 'Favoris' }, { value: 'mine', name: 'Mes aliments' }]} />
       {!query && (

@@ -253,3 +253,10 @@ button.row { width: 100%; padding-right: 8px; }
 .review .table > div { gap: 12px; }
 .review .table dd { text-align: right; flex-shrink: 0; max-width: 60%; }
 .review .table small { display: block; font-weight: 400; color: var(--muted); }
+.block { display: block; }
+.shop h2 { margin-bottom: 4px; }
+.shop .check { border-bottom: 1px solid var(--line); }
+.shop .check:last-child { border: 0; }
+.shop .check b { font-weight: 600; white-space: nowrap; }
+.shop .check:has(:checked) { color: var(--muted); text-decoration: line-through; }
+.shop .check input { flex-shrink: 0; }

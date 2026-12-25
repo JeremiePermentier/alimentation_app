@@ -2,7 +2,7 @@ import { isKey } from './dates';
 import { emptyDay } from './nutrition';
 import { isTime, REMINDERS } from './reminders';
 import { reminderId } from './supplements';
-import { MEALS, type AppState, type Day, type Entry, type Exercise, type Fast, type Food, type Nutrients, type Profile, type Recipe, type SavedMeal, type Supplement } from './types';
+import { MEALS, type AppState, type Day, type Entry, type Exercise, type Fast, type Food, type Nutrients, type PlannedMeal, type Profile, type Recipe, type SavedMeal, type Supplement } from './types';
 
 export const initialState = (): AppState => ({
   version: 1,
@@ -19,6 +19,8 @@ export const initialState = (): AppState => ({
   favorites: [],
   recipes: [],
   savedMeals: [],
+  plan: [],
+  shopping: { people: 1, bought: [], extras: [] },
   supplements: [],
   muscuSeen: [],
   reminders: { times: {}, weekday: 1 },
@@ -77,6 +79,15 @@ function savedMeal(v: unknown): SavedMeal | null {
   return entries.length ? { id: v.id, name: v.name, meal: v.meal as SavedMeal['meal'], entries } : null;
 }
 
+function plannedMeal(v: unknown): PlannedMeal | null {
+  const m = savedMeal(v);
+  if (!m || !isObj(v) || !isKey(v.date) || typeof v.source !== 'string') return null;
+  return { id: m.id, date: v.date, meal: m.meal, source: v.source, name: m.name, entries: m.entries };
+}
+
+const extra = (v: unknown) =>
+  isObj(v) && typeof v.id === 'string' && typeof v.name === 'string' ? { id: v.id, name: v.name, done: v.done === true } : null;
+
 function supplement(v: unknown): Supplement | null {
   if (!isObj(v) || typeof v.id !== 'string' || typeof v.name !== 'string' || !v.name.trim() || !MEALS.some((m) => m.id === v.meal)) return null;
   return { id: v.id, name: v.name, dose: typeof v.dose === 'string' ? v.dose : '', meal: v.meal as Supplement['meal'] };
@@ -130,6 +141,11 @@ export function parseState(v: unknown): AppState | null {
   s.favorites = list(v.favorites, text);
   s.recipes = list(v.recipes, recipe);
   s.savedMeals = list(v.savedMeals, savedMeal);
+  s.plan = list(v.plan, plannedMeal);
+  if (isObj(v.shopping)) {
+    const { people, bought, extras } = v.shopping;
+    s.shopping = { people: num(people, 1, 12) && Number.isInteger(people) ? people : 1, bought: list(bought, text), extras: list(extras, extra) };
+  }
   s.supplements = list(v.supplements, supplement);
   s.muscuSeen = list(v.muscuSeen, text);
   if (isObj(v.reminders)) {

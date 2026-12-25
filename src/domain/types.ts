@@ -66,6 +66,24 @@ export interface SavedMeal {
   entries: Entry[];
 }
 
+/** Un repas prévu au menu, pas encore mangé. */
+export interface PlannedMeal {
+  id: string;
+  date: string;
+  meal: MealId;
+  /** Recette ou repas enregistré d'origine. */
+  source: string;
+  name: string;
+  entries: Entry[];
+}
+
+export interface Shopping {
+  people: number;
+  /** « repas prévu|aliment » déjà achetés : prévoir un repas de plus ne décoche que ce qui manque. */
+  bought: string[];
+  extras: { id: string; name: string; done: boolean }[];
+}
+
 export type Level = 'easy' | 'medium' | 'hard';
 
 export interface Exercise {
@@ -134,6 +152,8 @@ export interface AppState {
   favorites: string[];
   recipes: Recipe[];
   savedMeals: SavedMeal[];
+  plan: PlannedMeal[];
+  shopping: Shopping;
   supplements: Supplement[];
   /** Séances et pesées de Muscu déjà reprises. */
   muscuSeen: string[];

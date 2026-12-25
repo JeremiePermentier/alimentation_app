@@ -9,6 +9,7 @@ import { calendarFile, firstDate, googleLink, REMINDERS } from './reminders';
 import { adjustment, shouldNotify } from './adjust';
 import { fromMuscu, importMuscu, readPaste } from './muscu';
 import { ideas, mealAim, proteinFoods } from './ideas';
+import { aisleOf, amount, choices, plan, plannedFor, shoppingList, shoppingText, toggleLine, unplan } from './plan';
 import { mondayOf, reviewToAnnounce, weekAdvice, weekReview } from './review';
 import { mealPassed, proteinAim } from './protein';
 import { matching, savedFor, saveMeal, suggestName } from './savedMeals';
@@ -319,6 +320,86 @@ describe('protéines pour la musculation', () => {
   });
   it('survit à une sauvegarde', () => {
     expect(parseState(JSON.parse(JSON.stringify(muscle())))).toEqual(muscle());
+  });
+});
+
+describe('menus et courses', () => {
+  const today = '2026-12-25';
+  const now = new Date(2026, 11, 25, 10);
+  const recipe = (id: string, grams: number, name = 'Carottes', servings = 2) =>
+    ({ id, name: id, servings, minutes: 10, custom: true, vegetarian: false, steps: [], ingredients: [{ ...e(40, grams), foodId: 'carotte-crue', name }] });
+  const base = () => ({ ...initialState(), profile: p, weights: { [today]: 75 }, recipes: [recipe('r1', 300), recipe('r2', 100)] });
+  const pick = (s: ReturnType<typeof initialState>, id: string, date = today, n = 1, key = `${id}-${date}`) =>
+    plan(s, date, 'dinner', choices(s, date, 'dinner', now).find((c) => c.id === id)!, n, key, today);
+  it('additionne les ingrédients selon les parts et les personnes', () => {
+    let s = pick(pick(base(), 'r1'), 'r2', '2026-12-31', 2);
+    expect(shoppingList(s, today)).toMatchObject([{ name: 'Carottes', grams: 250, done: false, aisle: 'Fruits et légumes' }]);
+    s = { ...s, shopping: { ...s.shopping, people: 3 } };
+    expect(shoppingList(s, today)[0].grams).toBe(750);
+    // au-delà de sept jours, ou déjà passé
+    expect(shoppingList(pick(base(), 'r1', '2027-01-01'), today)).toEqual([]);
+    expect(shoppingList(pick(base(), 'r1'), '2026-12-26')).toEqual([]);
+  });
+  it('change la quantité sans doublon, puis enlève', () => {
+    let s = pick(pick(base(), 'r1'), 'r1', today, 1.5, 'autre');
+    expect(plannedFor(s, today, 'dinner')).toHaveLength(1);
+    expect(s.plan[0]).toMatchObject({ id: `r1-${today}`, entries: [{ grams: 150 }] });
+    expect(unplan(s, s.plan[0].id).plan).toEqual([]);
+    s = pick(s, 'r1', today, 0);
+    expect(s.plan).toEqual([]);
+  });
+  it('garde les achats cochés et ne redemande que ce qui manque', () => {
+    let s = pick(base(), 'r1');
+    s = toggleLine(s, shoppingList(s, today)[0]);
+    expect(shoppingList(s, today)[0]).toMatchObject({ done: true, grams: 150 });
+    s = pick(s, 'r2', '2026-12-26');
+    expect(shoppingList(s, today)[0]).toMatchObject({ done: false, grams: 50 });
+    s = toggleLine(s, shoppingList(s, today)[0]);
+    expect(toggleLine(s, shoppingList(s, today)[0]).shopping.bought).toEqual([]);
+    // doubler une recette remet ses achats à faire
+    expect(shoppingList(pick(s, 'r1', today, 2), today)[0]).toMatchObject({ done: false, grams: 300 });
+  });
+  it('retire de la liste un repas déjà noté', () => {
+    const s = pick(base(), 'r1');
+    const day = emptyDay();
+    day.meals.dinner = s.plan[0].entries.map((x) => ({ ...x, id: 'journal' }));
+    expect(shoppingList({ ...s, days: { [today]: day } }, today)).toEqual([]);
+  });
+  it('compte les œufs et arrondit vers le haut', () => {
+    let s = { ...base(), recipes: [recipe('a', 180, 'Œufs (3)', 1), recipe('b', 60, 'Œuf (1)', 2)] };
+    s = pick(pick(s, 'a'), 'b', '2026-12-26') as typeof s;
+    expect(shoppingList(s, today)[0]).toMatchObject({ name: 'Œufs', count: 3.5 });
+    expect(amount(shoppingList(s, today)[0])).toBe('4');
+    expect([12, 142, 1210].map((grams) => amount({ grams, count: null }))).toEqual(['15 g', '150 g', '1,25 kg']);
+    expect(shoppingText(s, today)).toBe('Fruits et légumes\n- Œufs : 4');
+  });
+  it('range tous les ingrédients du catalogue dans un rayon', () => {
+    const rays = Object.fromEntries(RECIPES.flatMap((r) => r.ingredients.map((i) => [i.name.replace(/ \(\d+\)$/, ''), aisleOf(i.foodId, i.name)])));
+    expect(Object.values(rays)).not.toContain('Autres');
+    expect(rays).toMatchObject({
+      'Pommes de terre épluchées': 'Fruits et légumes', 'Persil frais': 'Fruits et légumes', Ail: 'Fruits et légumes', Salade: 'Fruits et légumes',
+      'Lentilles corail sèches': 'Épicerie', 'Maïs en boîte, égoutté': 'Épicerie', 'Thon au naturel, égoutté': 'Épicerie', 'Pâtes sèches': 'Épicerie', 'Lait de coco': 'Épicerie',
+      'Filets de poulet crus': 'Viandes et poissons', 'Dos de cabillaud cru': 'Viandes et poissons', 'Tofu ferme': 'Frais', Œufs: 'Frais', Feta: 'Frais',
+      'Huile d’olive': 'À vérifier dans vos placards', Cumin: 'À vérifier dans vos placards', 'Pain complet': 'Boulangerie',
+    });
+  });
+  it('propose des quantités normales, même tard dans la journée', () => {
+    const at = (h: number) => choices(base(), today, 'dinner', new Date(2026, 11, 25, h));
+    expect(at(20)).toEqual(at(8));
+    for (const c of at(20).filter((x) => x.recipe)) {
+      expect([1, 1.5]).toContain(c.servings);
+      expect(c.kcal, c.name).toBeCloseTo(perServing(c.recipe!).kcal * c.servings);
+      expect(c.kcal, c.name).toBeLessThan(900);
+    }
+  });
+  it('propose tout, survit à une recette supprimée et à une sauvegarde', () => {
+    expect(new Set(choices(base(), today, 'dinner', now).map((c) => c.id)).size).toBe(RECIPES.length + 2);
+    let s = pick(base(), 'r1');
+    s = { ...s, shopping: { people: 2, bought: ['x|y'], extras: [{ id: '1', name: 'Café', done: true }] } };
+    expect(parseState(JSON.parse(JSON.stringify(s)))).toEqual(s);
+    expect(shoppingList({ ...s, recipes: [] }, today)).toMatchObject([{ name: 'r1', missing: true, aisle: 'Autres' }]);
+    const { plan: _, shopping: __, ...old } = initialState();
+    expect(parseState(old)).toEqual(initialState());
   });
 });
 

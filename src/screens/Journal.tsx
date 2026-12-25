@@ -1,6 +1,7 @@
 import { addDays, daysBetween, longDate, relativeDay, toKey } from '../domain/dates';
 import { currentTarget, dayEntries, dayTarget, emptyDay, total } from '../domain/nutrition';
 import { fromMuscu } from '../domain/muscu';
+import { plannedFor } from '../domain/plan';
 import { mealPassed, proteinAim } from '../domain/protein';
 import { sum } from '../domain/sports';
 import { MEALS } from '../domain/types';
@@ -88,6 +89,7 @@ export function JournalScreen({ date }: { date?: string }) {
       <section className="card list" aria-label="Repas">
         {MEALS.map((m) => {
           const items = day.meals[m.id];
+          const planned = plannedFor(state, key, m.id).map((p) => p.name).join(', ');
           const aim = items.length || mealPassed(m.id, now) ? null : proteinAim(state, key, m.id, now);
           return (
             <div className="row" key={m.id}>
@@ -95,7 +97,7 @@ export function JournalScreen({ date }: { date?: string }) {
                 <span className="pill" style={{ background: m.color }} />
                 <span className="grow">
                   <b>{m.name}</b>
-                  <small>{items.map((e) => e.name).join(', ') || (aim ? `Visez environ ${aim} g de protéines` : 'Rien pour l’instant')}</small>
+                  <small>{items.map((e) => e.name).join(', ') || (planned ? `Prévu : ${planned}` : aim ? `Visez environ ${aim} g de protéines` : 'Rien pour l’instant')}</small>
                 </span>
                 {items.length > 0 && <span className="kcal">{int(total(items).kcal)} kcal</span>}
               </button>

@@ -36,6 +36,11 @@ en écartant ce qui a été mangé ces trois derniers jours, puis propose des al
 `src/domain/review.ts` compare les moyennes de la semaine (lundi à dimanche, sans la journée en cours) à l’objectif et à la semaine d’avant,
 puis choisit un seul conseil, le plus utile. Il s’annonce dans le journal du lundi au mercredi.
 
+## Menus et courses
+
+Les menus couvrent sept jours. `src/domain/plan.ts` additionne les ingrédients des repas prévus et pas encore notés,
+les multiplie par le nombre de personnes et les range par rayon, d’après le code Ciqual.
+
 ## Protéines pour la musculation
 
 Dans Objectifs : 1,6, 1,8 ou 2 g par kilo de poids, fourchette de la [prise de position de l’ISSN](https://link.springer.com/doi/10.1186/s12970-017-0177-8)
