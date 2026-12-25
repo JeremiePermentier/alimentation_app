@@ -1,6 +1,6 @@
 /**
  * Catalogue de recettes. Première ligne : id|nom|minutes|parts|couleurs|drapeaux
- * (v = végétarien, m = petit-déjeuner, l = pratique le midi, s = collation, d = dessert, p = soupe). Puis les ingrédients, pesés crus sauf mention contraire,
+ * (v = végétarien, m = petit-déjeuner, l = pratique le midi, s = collation, d = dessert, p = soupe, a = salade). Puis les ingrédients, pesés crus sauf mention contraire,
  * « identifiant:grammes:libellé » (un nombre est un code Ciqual), et enfin les étapes.
  */
 export const RECIPE_BOOK = `
@@ -17,7 +17,7 @@ Faites revenir l’oignon et l’ail hachés dans l’huile, puis ajoutez le cur
 Versez les lentilles rincées, les tomates, le lait de coco et 40 cl d’eau.
 Laissez mijoter 20 minutes en remuant. Salez en fin de cuisson.
 
-salade-pois-chiches|Salade de pois chiches et feta|10|2|lBGRW|vl
+salade-pois-chiches|Salade de pois chiches et feta|10|2|lBGRW|vla
 20532:265:Pois chiches en boîte, égouttés;feta:80:Feta;tomates-cerises:200:Tomates cerises;concombre:200:Concombre;20238:40:Oignon rouge;huile-d-olive:15:Huile d’olive;2007:20:Jus de citron
 Rincez et égouttez les pois chiches.
 Coupez les tomates, le concombre et l’oignon.
@@ -177,7 +177,7 @@ Faites dorer le tofu en dés dans l’huile, puis réservez-le.
 Faites sauter les légumes 6 minutes, puis remettez le tofu avec la sauce soja.
 Parsemez de sésame et servez avec le riz.
 
-taboule|Taboulé aux herbes et poulet|20|4|lWGRG|l
+taboule|Taboulé aux herbes et poulet|20|4|lWGRG|la
 9610:240:Semoule crue;36017:320:Filets de poulet crus;20276:300:Tomates;concombre:250:Concombre;11014:30:Persil frais;11027:15:Menthe fraîche;2007:60:Jus de citron;huile-d-olive:35:Huile d’olive
 Versez le même volume d’eau bouillante sur la semoule, couvrez 5 minutes, puis égrainez.
 Faites cuire le poulet à la poêle, à cœur, et coupez-le en dés.
@@ -208,7 +208,7 @@ Tartinez la tortilla de fromage frais.
 Ajoutez la dinde, la salade et la tomate en tranches.
 Roulez serré et coupez en deux.
 
-salade-thon|Salade de pommes de terre et thon|30|2|bYPGW|l
+salade-thon|Salade de pommes de terre et thon|30|2|bYPGW|la
 4008:400:Pommes de terre épluchées;thon-en-conserve-au-naturel:140:Thon au naturel, égoutté;20061:200:Haricots verts;22000:110:Œufs (2);20276:150:Tomates;vinaigrette:30:Vinaigrette
 Faites cuire les pommes de terre et les haricots verts à l’eau.
 Faites durcir les œufs 9 minutes.
@@ -274,7 +274,7 @@ Faites cuire le riz.
 Faites revenir l’oignon dans l’huile avec le curry, puis ajoutez les tomates, les pois chiches et le lait de coco.
 Laissez mijoter 12 minutes, ajoutez les épinards et attendez qu’ils tombent.
 
-lentilles-butternut|Lentilles, butternut rôtie et chèvre|40|2|yOBWG|v
+lentilles-butternut|Lentilles, butternut rôtie et chèvre|40|2|yOBWG|va
 20585:130:Lentilles vertes sèches;20138:500:Butternut épluchée;fromage-de-chevre-frais:80:Fromage de chèvre frais;15005:20:Noix;11013:10:Moutarde;2007:15:Jus de citron;huile-d-olive:20:Huile d’olive
 Préchauffez le four à 200 °C. Enfournez la butternut en cubes avec la moitié de l’huile, 30 minutes.
 Faites cuire les lentilles 20 à 25 minutes dans l’eau, puis égouttez-les.
@@ -292,7 +292,7 @@ Faites revenir l’oignon, les carottes et la courgette en dés 5 minutes dans l
 Ajoutez les tomates et 1 litre d’eau, puis laissez mijoter 15 minutes.
 Ajoutez les pâtes et les haricots, et poursuivez jusqu’à ce que les pâtes soient cuites.
 
-pates-thon|Salade de pâtes au thon|20|2|bYPRY|l
+pates-thon|Salade de pâtes au thon|20|2|bYPRY|la
 9810:160:Pâtes sèches;thon-en-conserve-au-naturel:140:Thon au naturel, égoutté;tomates-cerises:200:Tomates cerises;mais-en-conserve:100:Maïs en boîte, égoutté;huile-d-olive:20:Huile d’olive;2007:15:Jus de citron
 Faites cuire les pâtes, puis rincez-les à l’eau froide.
 Mélangez avec le thon, les tomates coupées en deux et le maïs.
@@ -304,7 +304,7 @@ Faites cuire le quinoa, puis laissez-le tiédir.
 Coupez le poulet en lanières et faites-le cuire à cœur dans l’huile, 8 à 10 minutes. Ajoutez la sauce soja.
 Servez avec les carottes râpées, le concombre et l’avocat.
 
-riz-nicoise|Salade de riz niçoise|25|2|yWGRY|vl
+riz-nicoise|Salade de riz niçoise|25|2|yWGRY|vla
 9119:140:Riz basmati cru;22000:220:Œufs (4);20061:200:Haricots verts;20276:200:Tomates;vinaigrette:40:Vinaigrette
 Faites cuire le riz et refroidissez-le vite sous l’eau froide.
 Faites cuire les œufs 10 minutes et les haricots 8 minutes à l’eau bouillante.
@@ -321,13 +321,13 @@ tortilla-de-ble:120:Tortillas de blé (2);thon-en-conserve-au-naturel:100:Thon a
 Répartissez sur les tortillas avec la carotte râpée et la salade.
 Roulez en serrant et coupez en deux.
 
-lentilles-saumon|Salade de lentilles au saumon fumé|30|2|bBOGW|l
+lentilles-saumon|Salade de lentilles au saumon fumé|30|2|bBOGW|la
 20585:160:Lentilles vertes sèches;26037:100:Saumon fumé;concombre:150:Concombre;skyr-nature:80:Skyr nature;11013:10:Moutarde;2007:15:Jus de citron;huile-d-olive:15:Huile d’olive
 Faites cuire les lentilles 20 à 25 minutes dans l’eau, puis rincez-les à l’eau froide.
 Mélangez le skyr, la moutarde, le citron et l’huile.
 Ajoutez le concombre en dés, le saumon en lanières et la sauce.
 
-boulgour-betterave|Boulgour, betterave et feta|20|2|rWPWB|vl
+boulgour-betterave|Boulgour, betterave et feta|20|2|rWPWB|vla
 9690:140:Boulgour cru;20003:250:Betterave cuite;feta:100:Feta;15005:20:Noix;salade-verte:40:Salade;huile-d-olive:10:Huile d’olive;2007:15:Jus de citron
 Faites cuire le boulgour, puis laissez-le refroidir.
 Ajoutez la betterave en dés, la feta émiettée et les noix.
@@ -350,7 +350,7 @@ Faites cuire le riz.
 Faites revenir la carotte en petits dés et les petits pois 6 minutes dans l’huile.
 Ajoutez les œufs battus et remuez, puis le riz, le jambon en dés et la sauce soja.
 
-salade-cesar|Salade César légère|20|2|yGBWG|l
+salade-cesar|Salade César légère|20|2|yGBWG|la
 36017:280:Filets de poulet crus;20270:150:Salade;pain-complet:100:Pain complet;parmesan:30:Parmesan;skyr-nature:100:Skyr nature;11013:10:Moutarde;2007:10:Jus de citron;huile-d-olive:20:Huile d’olive
 Coupez le pain en dés et dorez-le avec la moitié de l’huile.
 Faites cuire le poulet à cœur dans le reste d’huile, 5 à 6 minutes de chaque côté, puis tranchez-le.
@@ -571,4 +571,78 @@ gaspacho|Gaspacho|15|3|bRRGR|vp
 Coupez les légumes en morceaux et mixez-les avec le pain, l’ail et l’huile.
 Allongez avec un peu d’eau froide, puis salez et poivrez.
 Laissez au moins 2 heures au réfrigérateur et servez bien froid.
+
+salade-grecque|Salade grecque|10|2|bRGWP|va
+20276:350:Tomates;concombre:250:Concombre;feta:120:Feta;13032:60:Olives noires en bocal, égouttées;20238:50:Oignon rouge;huile-d-olive:15:Huile d’olive;pain-complet:100:Pain complet
+Coupez les tomates et le concombre en gros morceaux, et l’oignon en fines lamelles.
+Ajoutez les olives, la feta et l’huile. Goûtez avant de saler : la feta et les olives le sont déjà.
+Servez avec le pain.
+
+salade-chevre-chaud|Salade de chèvre chaud aux noix|15|2|lGWBR|va
+12812:100:Bûche de chèvre;pain-complet:100:Pain complet;salade-verte:120:Salade;tomates-cerises:150:Tomates cerises;15005:20:Noix;miel:10:Miel;huile-d-olive:10:Huile d’olive;11090:10:Vinaigre de cidre
+Posez le chèvre en rondelles sur le pain avec un filet de miel, et passez 5 minutes sous le gril du four.
+Mélangez la salade et les tomates avec l’huile et le vinaigre.
+Ajoutez les tartines chaudes et les noix.
+
+salade-endives|Salade d’endives, pomme et comté|10|2|yWGYB|va
+20026:350:Endives;pomme:150:Pomme;comte:70:Comté;15005:30:Noix;11013:10:Moutarde;11090:10:Vinaigre de cidre;huile-de-colza:15:Huile de colza
+Émincez les endives et coupez la pomme et le comté en dés.
+Mélangez la moutarde, le vinaigre et l’huile.
+Assaisonnez et ajoutez les noix au dernier moment.
+
+tomates-mozzarella|Tomates, mozzarella et basilic|10|2|rRWRG|va
+20276:450:Tomates;19590:150:Mozzarella;11033:8:Basilic frais;huile-d-olive:15:Huile d’olive;11091:10:Vinaigre balsamique;pain-complet:80:Pain complet
+Coupez les tomates et la mozzarella en tranches, puis alternez-les dans un plat.
+Arrosez d’huile et de vinaigre, puis parsemez de basilic.
+Servez avec le pain.
+
+salade-poulet-orange|Salade de poulet à l’orange et quinoa|25|2|oWOGB|al
+36017:260:Filets de poulet crus;9340:100:Quinoa cru;orange:300:Oranges;20099:100:Mâche;15000:20:Amandes;huile-d-olive:15:Huile d’olive
+Faites cuire le quinoa, puis laissez-le refroidir.
+Faites cuire le poulet à cœur dans la moitié de l’huile, 5 à 6 minutes de chaque côté, puis tranchez-le.
+Mélangez la mâche, le quinoa et les oranges en morceaux, avec leur jus et le reste d’huile.
+Ajoutez le poulet et les amandes concassées.
+
+salade-maquereau|Salade de haricots verts, maquereau et œufs|30|2|bGYWB|al
+20061:350:Haricots verts;4008:300:Pommes de terre épluchées;26123:120:Maquereau au naturel en boîte, égoutté;22000:110:Œufs (2);20238:40:Oignon rouge;vinaigrette:30:Vinaigrette
+Faites cuire les pommes de terre 20 minutes dans l’eau, et ajoutez les haricots pour les 10 dernières.
+Faites cuire les œufs 10 minutes à part, puis écalez-les.
+Mélangez les légumes tiédis avec l’oignon et la vinaigrette. Ajoutez le maquereau et les œufs.
+
+coleslaw|Coleslaw léger|15|3|oWOWG|va
+20116:400:Chou blanc;carotte-crue:250:Carottes;skyr-nature:150:Skyr nature;11013:15:Moutarde;2007:20:Jus de citron;huile-de-colza:15:Huile de colza
+Râpez finement le chou et les carottes.
+Mélangez le skyr, la moutarde, le citron et l’huile, puis salez légèrement.
+Mélangez le tout et laissez 1 heure au réfrigérateur.
+
+salade-mexicaine|Salade mexicaine au quinoa|25|3|rRYGW|val
+9340:140:Quinoa cru;20524:250:Haricots rouges en boîte, égouttés;mais-en-conserve:140:Maïs en boîte, égoutté;20041:150:Poivron;avocat:120:Avocat;2007:25:Jus de citron;huile-d-olive:15:Huile d’olive;11042:2:Cumin
+Faites cuire le quinoa, puis laissez-le refroidir.
+Ajoutez les haricots, le maïs et le poivron en dés.
+Assaisonnez avec le citron, l’huile et le cumin. Ajoutez l’avocat au moment de servir.
+
+carottes-orange|Carottes râpées à l’orange et raisins secs|10|3|yOOYB|va
+carotte-crue:450:Carottes;orange:180:Orange;13046:40:Raisins secs;huile-d-olive:20:Huile d’olive;2007:15:Jus de citron
+Râpez les carottes et coupez l’orange en petits morceaux.
+Mélangez avec les raisins, l’huile et le citron.
+Laissez 15 minutes au réfrigérateur avant de servir.
+
+salade-crevettes|Salade de crevettes, avocat et pamplemousse|15|2|lOGRW|a
+crevettes-cuites:240:Crevettes cuites décortiquées;avocat:140:Avocat;13180:300:Pamplemousse rose;salade-verte:80:Salade;huile-d-olive:10:Huile d’olive;pain-complet:80:Pain complet
+Pelez le pamplemousse et détachez les quartiers, en gardant le jus.
+Coupez l’avocat en lamelles et disposez le tout sur la salade, avec les crevettes.
+Arrosez du jus et de l’huile, et servez avec le pain.
+
+salade-boeuf|Salade de bœuf aux herbes et riz|25|2|rBWGO|a
+6201:240:Steaks de bœuf crus;9119:110:Riz basmati cru;concombre:200:Concombre;carotte-crue:150:Carottes;11027:10:Menthe fraîche;11104:15:Sauce soja;2007:30:Jus de citron
+Faites cuire le riz.
+Saisissez les steaks à la poêle selon la cuisson que vous aimez, laissez-les reposer 5 minutes, puis tranchez-les finement.
+Mélangez le concombre et les carottes en lamelles avec la sauce soja, le citron et la menthe.
+Servez le bœuf et les légumes sur le riz.
+
+celeri-remoulade|Céleri rémoulade léger au jambon|15|2|yWWRG|al
+20055:450:Céleri-rave;28900:160:Jambon cuit supérieur;pomme:120:Pomme;skyr-nature:130:Skyr nature;11013:20:Moutarde;2007:20:Jus de citron;huile-de-colza:10:Huile de colza
+Râpez le céleri et arrosez-le aussitôt de citron.
+Mélangez le skyr, la moutarde et l’huile, puis enrobez le céleri.
+Ajoutez la pomme en petits dés et le jambon en lanières.
 `;
