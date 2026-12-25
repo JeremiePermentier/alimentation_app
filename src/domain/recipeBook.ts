@@ -1,6 +1,6 @@
 /**
  * Catalogue de recettes. Première ligne : id|nom|minutes|parts|couleurs|drapeaux
- * (v = végétarien, m = petit-déjeuner, l = pratique le midi, s = collation, d = dessert, p = soupe, a = salade, f = poisson, b = viande, t = pâtes, r = riz). Puis les ingrédients, pesés crus sauf mention contraire,
+ * (v = végétarien, m = petit-déjeuner, l = pratique le midi, s = collation, d = dessert, p = soupe, a = salade, f = poisson, b = viande, t = pâtes, r = riz, z = pizza). Puis les ingrédients, pesés crus sauf mention contraire,
  * « identifiant:grammes:libellé » (un nombre est un code Ciqual), et enfin les étapes.
  */
 export const RECIPE_BOOK = `
@@ -717,7 +717,7 @@ Faites revenir l’oignon, l’aubergine et le poivron en dés 10 minutes dans l
 Ajoutez les courgettes et les tomates, et laissez mijoter 25 minutes.
 Creusez quatre trous, cassez-y les œufs et couvrez 6 à 8 minutes. Servez avec le pain.
 
-pizza-legumes|Pizza aux légumes et mozzarella|30|3|yTRGW|v
+pizza-legumes|Pizza aux légumes et mozzarella|30|3|yTRGW|vz
 23402:260:Pâte à pizza;sauce-tomate:150:Coulis de tomate;19590:150:Mozzarella;20020:200:Courgette;20041:100:Poivron;20217:40:Roquette;huile-d-olive:5:Huile d’olive
 Préchauffez le four à 220 °C.
 Faites revenir la courgette et le poivron en fines lamelles 5 minutes dans l’huile.
@@ -1056,4 +1056,88 @@ Faites cuire les lentilles 15 minutes dans une grande casserole d’eau.
 Faites dorer les oignons émincés 20 minutes dans l’huile, à feu moyen, en remuant souvent.
 Ajoutez le riz et le cumin aux lentilles, et poursuivez 12 minutes, jusqu’à ce que tout soit tendre. Égouttez.
 Mélangez avec la moitié des oignons, couvrez du reste et servez avec le skyr mélangé au citron.
+
+pizza-margherita|Pizza margherita, pâte maison|110|3|rTRWG|vz
+9435:270:Farine de blé;11045:5:Levure de boulanger sèche;11017:4:Sel;huile-d-olive:20:Huile d’olive;sauce-tomate:180:Coulis de tomate;19590:200:Mozzarella;11033:8:Basilic frais;11035:1:Origan séché
+Mélangez la farine et le sel, puis ajoutez la levure délayée dans 16 cl d’eau tiède et les trois quarts de l’huile.
+Pétrissez 8 minutes, couvrez et laissez lever 1 h à 1 h 15, jusqu’à ce que la pâte double de volume.
+Préchauffez le four à 240 °C avec la plaque. Étalez la pâte finement sur du papier cuisson.
+Garnissez de coulis, d’origan et de mozzarella bien égouttée, puis enfournez 10 à 12 minutes.
+Ajoutez le basilic et le reste d’huile à la sortie du four.
+
+pizza-reine|Pizza reine|30|2|yRWRB|bz
+23402:240:Pâte à pizza;sauce-tomate:120:Coulis de tomate;28900:120:Jambon cuit supérieur;champignons-de-paris:200:Champignons;19590:100:Mozzarella;11035:1:Origan séché
+Préchauffez le four à 220 °C.
+Faites revenir les champignons émincés 6 minutes à la poêle, sans matière grasse, pour retirer leur eau.
+Étalez le coulis sur la pâte, puis le jambon, les champignons et la mozzarella.
+Saupoudrez d’origan et enfournez 12 à 15 minutes.
+
+pizza-chevre-miel|Pizza chèvre, miel et noix|25|2|lWGWB|vz
+23402:240:Pâte à pizza;12069:80:Fromage frais à tartiner allégé;12812:90:Bûche de chèvre;20059:150:Épinards frais;15005:15:Noix;miel:12:Miel;20217:30:Roquette
+Préchauffez le four à 220 °C et faites fondre les épinards 3 minutes à la poêle, puis pressez-les.
+Étalez le fromage frais sur la pâte, puis les épinards et le chèvre en rondelles.
+Enfournez 12 à 15 minutes.
+Ajoutez les noix, le miel et la roquette à la sortie du four.
+
+pizza-thon|Pizza au thon, oignon et olives|25|2|bRTPK|fz
+23402:240:Pâte à pizza;sauce-tomate:140:Coulis de tomate;thon-en-conserve-au-naturel:140:Thon au naturel, égoutté;20238:80:Oignon rouge;13032:20:Olives noires en bocal, égouttées;19590:80:Mozzarella;11035:1:Origan séché
+Préchauffez le four à 220 °C.
+Étalez le coulis sur la pâte, puis le thon émietté, l’oignon en fines lamelles et les olives.
+Ajoutez la mozzarella et l’origan, et enfournez 12 à 15 minutes.
+
+pizza-poulet|Pizza au poulet, poivron et maïs|35|2|oRYRG|bz
+23402:240:Pâte à pizza;sauce-tomate:120:Coulis de tomate;36017:180:Filet de poulet cru;20041:120:Poivron;mais-en-conserve:60:Maïs en boîte, égoutté;19590:80:Mozzarella;huile-d-olive:5:Huile d’olive;11049:3:Paprika
+Préchauffez le four à 220 °C.
+Faites cuire le poulet en petits dés et le poivron 8 minutes dans l’huile, avec le paprika, jusqu’à ce que le poulet soit cuit à cœur.
+Étalez le coulis sur la pâte, puis le poulet, le poivron, le maïs et la mozzarella.
+Enfournez 12 à 15 minutes.
+
+pizza-boeuf|Pizza au bœuf épicé et à l’œuf|35|3|rRBYR|bz
+23402:260:Pâte à pizza;sauce-tomate:150:Coulis de tomate;6250:250:Bœuf haché 5 % cru;oignon:100:Oignon;20041:120:Poivron;22000:165:Œufs (3);gruyere-rape:40:Emmental râpé;11042:3:Cumin;huile-d-olive:5:Huile d’olive
+Préchauffez le four à 220 °C.
+Faites revenir l’oignon et le poivron 5 minutes dans l’huile, puis ajoutez le bœuf et le cumin, et faites-le cuire 6 minutes.
+Étalez le coulis sur la pâte, puis la viande et l’emmental, et enfournez 8 minutes.
+Cassez les œufs dessus et poursuivez 6 à 7 minutes, jusqu’à ce que le blanc soit pris.
+
+pizza-jambon-cru|Pizza au jambon cru et à la roquette|25|2|lRRGW|bz
+23402:240:Pâte à pizza;sauce-tomate:120:Coulis de tomate;19590:100:Mozzarella;28800:45:Jambon cru;tomates-cerises:150:Tomates cerises;20217:60:Roquette
+Préchauffez le four à 220 °C.
+Étalez le coulis sur la pâte, puis la mozzarella et les tomates coupées en deux.
+Enfournez 12 à 15 minutes.
+Ajoutez le jambon et la roquette à la sortie du four.
+
+pizza-reblochon|Pizza pommes de terre et reblochon|45|3|yWYBG|bz
+23402:260:Pâte à pizza;4008:300:Pommes de terre épluchées;12045:100:Reblochon;28720:60:Lardons fumés;oignon:120:Oignon;creme-legere-15:80:Crème légère 15 %;salade-verte:120:Salade
+Préchauffez le four à 220 °C. Coupez les pommes de terre en fines rondelles et faites-les cuire 8 minutes dans l’eau.
+Faites dorer les lardons et l’oignon émincé 8 minutes à la poêle, puis jetez le gras.
+Étalez la crème sur la pâte, puis les pommes de terre, les lardons, l’oignon et le reblochon en tranches.
+Enfournez 15 minutes et servez avec la salade.
+
+pizza-fromages|Pizza aux quatre fromages|25|3|bWYWB|z
+23402:260:Pâte à pizza;sauce-tomate:150:Coulis de tomate;19590:100:Mozzarella;12524:40:Gorgonzola;12812:50:Bûche de chèvre;gruyere-rape:40:Emmental râpé;salade-verte:120:Salade
+Préchauffez le four à 220 °C.
+Étalez le coulis sur la pâte.
+Répartissez les fromages en petits morceaux et enfournez 12 à 15 minutes.
+Servez avec la salade.
+
+pizza-pita|Pizza express sur pain pita|15|1|yTRWG|vz
+7180:80:Pain pita (1);sauce-tomate:60:Coulis de tomate;19590:60:Mozzarella;tomates-cerises:80:Tomates cerises;champignons-de-paris:60:Champignons;11035:1:Origan séché;20217:20:Roquette
+Préchauffez le four à 220 °C.
+Étalez le coulis sur le pain, puis les champignons en fines lamelles, les tomates coupées en deux et la mozzarella.
+Saupoudrez d’origan et enfournez 8 à 10 minutes.
+Ajoutez la roquette avant de servir.
+
+pizza-skyr|Pizza à la pâte au skyr et à la dinde|35|2|oTRRG|bz
+9435:180:Farine de blé;skyr-nature:180:Skyr nature;11046:6:Levure chimique;sauce-tomate:120:Coulis de tomate;blanc-de-dinde-en-tranches:100:Blanc de dinde;19590:80:Mozzarella;20020:150:Courgette;huile-d-olive:5:Huile d’olive
+Préchauffez le four à 220 °C.
+Mélangez la farine, la levure et le skyr, puis pétrissez 2 minutes. Ajoutez un peu de farine si la pâte colle.
+Étalez-la sur du papier cuisson et précuisez-la 6 minutes.
+Garnissez de coulis, de courgette en rondelles très fines, de dinde et de mozzarella. Ajoutez l’huile et enfournez 12 minutes.
+
+pizza-pois-chiches|Pizza à la farine de pois chiches|35|2|yYRPW|vz
+9580:160:Farine de pois chiches;huile-d-olive:20:Huile d’olive;sauce-tomate:120:Coulis de tomate;20053:200:Aubergine;feta:70:Feta;tomates-cerises:120:Tomates cerises;11035:1:Origan séché
+Fouettez la farine avec 28 cl d’eau et la moitié de l’huile, puis laissez reposer 15 minutes.
+Préchauffez le four à 230 °C. Faites dorer l’aubergine en fines tranches 8 minutes dans le reste d’huile.
+Versez la pâte sur une plaque couverte de papier cuisson, sur 5 mm d’épaisseur, et précuisez-la 10 minutes.
+Garnissez de coulis, d’aubergine, de tomates et de feta. Saupoudrez d’origan et enfournez 8 minutes.
 `;
