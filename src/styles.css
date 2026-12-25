@@ -236,3 +236,10 @@ a { color: inherit; }
 button.row { width: 100%; padding-right: 8px; }
 .paste-note { padding: 10px 8px 12px 0; }
 .paste-field { margin: 0 8px 12px 0; width: calc(100% - 8px); }
+.adjust { display: flex; flex-direction: column; gap: 12px; scroll-margin-top: calc(12px + env(safe-area-inset-top)); }
+.adjust .table { padding: 0; }
+.adjust .table > div { gap: 12px; min-height: 44px; }
+.adjust .table dd { text-align: right; }
+.adjust .link { align-self: flex-start; }
+.notice { display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; }
+.notice b, .notice small { display: block; }

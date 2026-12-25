@@ -8,6 +8,8 @@ export const initialState = (): AppState => ({
   version: 1,
   profile: null,
   customTarget: null,
+  need: null,
+  needLater: null,
   waterGoal: 2000,
   weights: {},
   days: {},
@@ -100,6 +102,8 @@ export function parseState(v: unknown): AppState | null {
   const s = initialState();
   s.profile = profile(v.profile);
   s.customTarget = nutrients(v.customTarget);
+  if (num(v.need, 500, 8000)) s.need = v.need;
+  if (isKey(v.needLater)) s.needLater = v.needLater;
   if (num(v.waterGoal, 250, 6000)) s.waterGoal = v.waterGoal;
   for (const [key, w] of Object.entries(v.weights)) if (isKey(key) && num(w, 25, 350)) s.weights[key] = w;
   for (const [key, d] of Object.entries(v.days)) {

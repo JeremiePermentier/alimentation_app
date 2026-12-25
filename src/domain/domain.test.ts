@@ -6,6 +6,7 @@ import { cleanBarcode, parseProduct } from './products';
 import { matchesFilter, perServing, recipeEntry, RECIPES } from './recipes';
 import { burned, lastExercise, SPORTS, weightOn } from './sports';
 import { calendarFile, firstDate, googleLink, REMINDERS } from './reminders';
+import { adjustment, shouldNotify } from './adjust';
 import { fromMuscu, importMuscu, readPaste } from './muscu';
 import { proteinMeal, supplementReminder } from './supplements';
 import { initialState, parseState } from './state';
@@ -255,6 +256,80 @@ describe('séances de Muscu', () => {
   it('ignore des données illisibles', () => {
     const s = start();
     for (const bad of [null, 'x', [], {}, { history: 'x', weights: 3 }, { history: [null, { id: 'a' }, { id: 'b', start: 5, end: 1 }, { id: 3, start: 1, end: 2 }], weights: [{ id: 'w', d: 1, kg: 'x' }] }]) expect(importMuscu(s, bad, today)).toBe(s);
+  });
+});
+
+describe('objectif ajusté', () => {
+  const today = '2026-12-25';
+  /** Poids simulé d'une personne dont on connaît le vrai besoin, avec des variations quotidiennes. */
+  const live = ({ need = 2500, eat = 2500, days = 30, noise = 0.4, exercise = 0, skip = (_: number): boolean => false } = {}) => {
+    const s = { ...initialState(), profile: p };
+    let kg = 75;
+    for (let i = days; i >= 0; i--) {
+      const key = addDays(today, -i);
+      s.weights[key] = Math.round((kg + noise * Math.sin(i * 2.4)) * 10) / 10;
+      kg += (eat - need - exercise) / 7700;
+      if (i === 0 || skip(i)) continue;
+      s.days[key] = emptyDay();
+      s.days[key].meals.lunch.push(e(eat));
+      if (exercise) s.days[key].exercises.push({ id: 'x', sport: 'musculation', name: 'Musculation', level: 'medium', minutes: 60, kcal: exercise });
+    }
+    return s;
+  };
+  const ready = (s: ReturnType<typeof live>) => {
+    const a = adjustment(s, today, 2026);
+    if (a.status !== 'ready') throw new Error(a.status);
+    return a;
+  };
+  it('retrouve le vrai besoin, que le poids monte, baisse ou reste stable', () => {
+    for (const eat of [2100, 2500, 2900]) {
+      const a = ready(live({ eat }));
+      expect(Math.abs(a.measure.need - 2500), `mange ${eat}`).toBeLessThan(a.measure.margin);
+    }
+  });
+  it('ne compte pas les séances dans le besoin de base', () => {
+    const a = ready(live({ eat: 2800, exercise: 300 }));
+    expect(Math.abs(a.measure.need - 2500)).toBeLessThan(a.measure.margin);
+  });
+  it('propose seulement un écart net, puis se tait une fois accepté', () => {
+    const formula = computeTarget(p, 75, 2026).kcal;
+    expect(ready(live({ need: formula, eat: formula })).change).toBe(false);
+    const s = live({ need: 2900, eat: 2900 });
+    const a = ready(s);
+    expect(a.change).toBe(true);
+    expect(shouldNotify(s, a, today)).toBe(true);
+    expect(shouldNotify({ ...s, needLater: '2026-12-20' }, a, today)).toBe(false);
+    expect(shouldNotify({ ...s, needLater: '2026-12-01' }, a, today)).toBe(true);
+    const after = { ...s, need: Math.round(a.measure.need) };
+    expect(ready(after).change).toBe(false);
+    expect(dayTarget(after, today, 2026).kcal).toBe(a.target);
+    expect(parseState(JSON.parse(JSON.stringify(after)))).toEqual(after);
+  });
+  it('garde le déficit prévu et son plancher', () => {
+    const s = live({ need: 2500, eat: 2500 });
+    expect(ready({ ...s, profile: { ...p, goal: 'lose' } }).target).toBe(ready(s).target - 400);
+    expect(computeTarget({ ...p, goal: 'lose' }, 75, 2026, 1600).kcal).toBe(1500);
+  });
+  it('attend assez de repas et de pesées', () => {
+    expect(adjustment(initialState(), today, 2026)).toEqual({ status: 'waiting', days: 0, weighings: 0 });
+    expect(adjustment(live({ days: 10 }), today, 2026).status).toBe('waiting');
+    expect(adjustment(live({ skip: (i) => i % 2 === 0 }), today, 2026).status).toBe('waiting');
+  });
+  it('utilise la période récente si le début est mal rempli', () => {
+    const a = ready(live({ days: 35, skip: (i) => i > 24 }));
+    expect(a.measure.days).toBeLessThanOrEqual(33);
+    expect(Math.abs(a.measure.need - 2500)).toBeLessThan(a.measure.margin);
+  });
+  it('ne conclut pas sur des pesées trop variables ou des repas oubliés', () => {
+    expect(adjustment(live({ noise: 2.5 }), today, 2026).status).toBe('noisy');
+    const s = live({ need: 2500, eat: 2500 });
+    for (const d of Object.values(s.days)) d.meals.lunch = [e(1300)];
+    expect(adjustment(s, today, 2026).status).toBe('odd');
+  });
+  it('écarte une journée notée à moitié', () => {
+    const s = live();
+    s.days['2026-12-15'].meals.lunch = [e(300)];
+    expect(ready(s).measure.eaten).toBe(2500);
   });
 });
 

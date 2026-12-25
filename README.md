@@ -16,6 +16,11 @@ Ouvrir https://jeremiepermentier.github.io/alimentation_app/ puis :
 « Coller ma séance ». La copie contient tout l’historique et chaque séance n’est reprise qu’une fois. Sur iPhone, chaque
 icône de l’écran d’accueil a son propre stockage : les deux applications ne peuvent pas lire leurs données directement.
 
+## Objectif ajusté
+
+`src/domain/adjust.ts` mesure le besoin réel : calories mangées, moins les séances, moins 7 700 kcal par kilo de variation du poids
+(pente des pesées, sur 14 à 35 jours). Un nouvel objectif n’est proposé que si l’écart dépasse l’incertitude, et rien ne change sans accord.
+
 ## Développer
 
 ```bash

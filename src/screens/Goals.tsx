@@ -3,6 +3,7 @@ import { toKey } from '../domain/dates';
 import { computeTarget, currentTarget, deficitBlocked, latestWeight } from '../domain/nutrition';
 import { parseState } from '../domain/state';
 import type { Activity, Goal, Profile, Sex } from '../domain/types';
+import { AdjustCard } from './Adjust';
 import { giveFile } from '../files';
 import { navigate } from '../router';
 import { getState, update, useAppState } from '../store';
@@ -26,13 +27,15 @@ function ProfileForm({ submit, onDone }: { submit: string; onDone?: () => void }
   const weight = parseNum(f.weight, 25, 350);
   const targetWeight = goal === 'maintain' && !f.targetWeight.trim() ? weight : parseNum(f.targetWeight, 25, 350);
   const profile: Profile | null = birthYear && height && targetWeight ? { sex, activity, goal, birthYear: Math.round(birthYear), height, targetWeight } : null;
+  // Le besoin mesuré ne vaut plus si l'activité quotidienne change.
+  const need = p && p.activity === activity ? state.need : null;
   const blocked = profile && weight ? deficitBlocked(profile, weight, year) : null;
 
   const save = () => {
     setTried(true);
     if (!profile || !weight) return;
     const key = toKey(new Date());
-    update((s) => ({ ...s, profile, weights: latestWeight(s.weights) === weight ? s.weights : { ...s.weights, [key]: weight } }));
+    update((s) => ({ ...s, profile, need, weights: latestWeight(s.weights) === weight ? s.weights : { ...s.weights, [key]: weight } }));
     // Demande au navigateur de ne pas effacer les données quand l'espace manque.
     void navigator.storage?.persist?.();
     onDone?.();
@@ -56,7 +59,7 @@ function ProfileForm({ submit, onDone }: { submit: string; onDone?: () => void }
         <Choices label="Activité" value={activity} onChange={setActivity} options={[{ value: 'low', name: 'Faible' }, { value: 'light', name: 'Légère' }, { value: 'moderate', name: 'Modérée' }, { value: 'high', name: 'Forte' }]} />
         <p className="muted">Votre quotidien, sans les séances que vous noterez dans le journal.</p>
       </section>
-      {profile && weight && <p className="note">Objectif calculé : <b>{int(computeTarget(profile, weight, year).kcal)} kcal par jour</b>. C’est une estimation, pas un avis médical.</p>}
+      {profile && weight && <p className="note">Objectif calculé : <b>{int(computeTarget(profile, weight, year, need).kcal)} kcal par jour</b>. C’est une estimation, pas un avis médical.</p>}
       {blocked && <p className="note">{blocked === 'age' ? 'Avant 18 ans, l’application ne calcule pas de déficit calorique.' : 'Votre poids est déjà bas pour votre taille : l’application ne calcule pas de déficit calorique.'} Parlez-en à un médecin.</p>}
       {tried && (!profile || !weight) && <p role="alert" className="error">Vérifiez les champs signalés.</p>}
       <button type="button" className="btn primary" onClick={save}>{submit}</button>
@@ -139,12 +142,13 @@ export function GoalsScreen() {
     <main className="screen">
       <h1>Mes objectifs</h1>
       <section className="card dark">
-        <span className="light">{state.customTarget ? 'Objectif personnalisé' : 'Objectif calculé pour vous'}</span>
+        <span className="light">{state.customTarget ? 'Objectif personnalisé' : state.need !== null ? 'Objectif ajusté à vos résultats' : 'Objectif calculé pour vous'}</span>
         <strong className="big">{int(t.kcal)} kcal</strong>
         <div className="split">{parts.map(([n, g, k, c]) => <span key={n} style={{ width: `${(g * k * 100) / energy}%`, background: c }} />)}</div>
         <div className="macros">{parts.map(([n, g, , c]) => <div key={n}><span><i style={{ background: c }} />{n}</span><b>{int(g)} g</b></div>)}</div>
       </section>
       <button type="button" className="btn outline" onClick={() => show('target')}>Personnaliser l’objectif</button>
+      <AdjustCard />
       <dl className="card table">
         <div><dt>Poids actuel</dt><dd>{dec(latestWeight(state.weights) ?? p.targetWeight)} kg</dd></div>
         <div><dt>Poids visé</dt><dd>{dec(p.targetWeight)} kg</dd></div>

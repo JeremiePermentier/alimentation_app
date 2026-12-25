@@ -110,6 +110,10 @@ export interface AppState {
   profile: Profile | null;
   /** Objectif saisi à la main ; null = calculé depuis le profil. */
   customTarget: Nutrients | null;
+  /** Besoin quotidien hors séances, mesuré puis accepté ; null = estimé par la formule. */
+  need: number | null;
+  /** Date du dernier refus d'un nouvel objectif. */
+  needLater: string | null;
   waterGoal: number;
   weights: Record<string, number>;
   days: Record<string, Day>;

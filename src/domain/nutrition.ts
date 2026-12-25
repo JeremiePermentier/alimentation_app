@@ -43,10 +43,15 @@ export function deficitBlocked(profile: Profile, weight: number, year: number): 
   return null;
 }
 
-/** Besoin quotidien estimé (Mifflin-St Jeor), ajusté selon l'objectif. */
-export function computeTarget(profile: Profile, weight: number, year: number): Nutrients {
+/** Besoin quotidien estimé (Mifflin-St Jeor). */
+export function formulaNeed(profile: Profile, weight: number, year: number): number {
   const rest = 10 * weight + 6.25 * profile.height - 5 * (year - profile.birthYear) + SEX[profile.sex];
-  const need = rest * ACTIVITY[profile.activity];
+  return rest * ACTIVITY[profile.activity];
+}
+
+/** Besoin mesuré, sinon estimé, ajusté selon le but. */
+export function computeTarget(profile: Profile, weight: number, year: number, measured: number | null = null): Nutrients {
+  const need = measured ?? formulaNeed(profile, weight, year);
   let delta = 0;
   if (profile.goal === 'gain') delta = 300;
   if (profile.goal === 'lose' && !deficitBlocked(profile, weight, year)) delta = -400;
@@ -61,7 +66,7 @@ export function latestWeight(weights: Record<string, number>): number | null {
 export function currentTarget(state: AppState, year: number): Nutrients {
   if (state.customTarget) return state.customTarget;
   if (!state.profile) return macrosFor(2000);
-  return computeTarget(state.profile, latestWeight(state.weights) ?? state.profile.targetWeight, year);
+  return computeTarget(state.profile, latestWeight(state.weights) ?? state.profile.targetWeight, year, state.need);
 }
 
 /** Budget d'un jour : l'objectif plus les calories des activités, macros augmentées en proportion. */
