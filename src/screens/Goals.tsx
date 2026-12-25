@@ -50,8 +50,9 @@ function ProfileForm({ submit, onDone }: { submit: string; onDone?: () => void }
         <Field label="Année de naissance" value={f.birthYear} onChange={set('birthYear')} error={tried && !birthYear && 'Par exemple 1990'} />
         <span className="field-label">Sexe (la formule en tient compte)</span>
         <Choices label="Sexe" value={sex} onChange={setSex} options={[{ value: 'female', name: 'Femme' }, { value: 'male', name: 'Homme' }, { value: 'unspecified', name: 'Non précisé' }]} />
-        <span className="field-label">Activité</span>
+        <span className="field-label">Activité habituelle</span>
         <Choices label="Activité" value={activity} onChange={setActivity} options={[{ value: 'low', name: 'Faible' }, { value: 'light', name: 'Légère' }, { value: 'moderate', name: 'Modérée' }, { value: 'high', name: 'Forte' }]} />
+        <p className="muted">Votre quotidien, sans les séances que vous noterez dans le journal.</p>
       </section>
       {profile && weight && <p className="note">Objectif calculé : <b>{int(computeTarget(profile, weight, year).kcal)} kcal par jour</b>. C’est une estimation, pas un avis médical.</p>}
       {blocked && <p className="note">{blocked === 'age' ? 'Avant 18 ans, l’application ne calcule pas de déficit calorique.' : 'Votre poids est déjà bas pour votre taille : l’application ne calcule pas de déficit calorique.'} Parlez-en à un médecin.</p>}
@@ -173,7 +174,7 @@ export function GoalsScreen() {
         <p className="muted">Tout reste sur ce téléphone. Faites une sauvegarde de temps en temps : supprimer l’application efface vos données.</p>
         <div className="two"><button type="button" className="btn lime" onClick={() => void backup()}>Sauvegarder</button><Restore /></div>
       </section>
-      <p className="note">Valeurs nutritionnelles : Anses, table Ciqual 2025 ; produits scannés : Open Food Facts (licence ODbL). Les portions sont des estimations.</p>
+      <p className="note">Valeurs nutritionnelles : Anses, table Ciqual 2025 ; produits scannés : Open Food Facts (licence ODbL) ; dépense des activités : Compendium 2024. Les portions et les dépenses sont des estimations.</p>
       {!installed && <section className="card"><h2>Installer l’application</h2><p className="muted">iPhone : dans Safari, bouton Partager, puis « Sur l’écran d’accueil ». Android : dans Chrome, menu ⋮, puis « Installer l’application ».</p></section>}
     </main>
   );

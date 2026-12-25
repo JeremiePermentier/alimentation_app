@@ -1,6 +1,7 @@
 import { isKey } from './domain/dates';
 import { MEALS, type MealId } from './domain/types';
 import { usePath } from './router';
+import { ExerciseScreen } from './screens/Exercise';
 import { FastingScreen } from './screens/Fasting';
 import { CustomFoodScreen, FoodScreen } from './screens/Food';
 import { JournalScreen } from './screens/Journal';
@@ -28,6 +29,7 @@ function Screen({ path }: { path: string }) {
   if (page === 'jeune') return <><FastingScreen /><Tabs active="/jeune" /></>;
   if (page === 'progres') return <><ProgressScreen /><Tabs active="/progres" /></>;
   if (page === 'objectifs') return <><GoalsScreen /><Tabs active="/objectifs" /></>;
+  if (page === 'activite' && isKey(date)) return <ExerciseScreen key={path} date={date} id={parts[2]} />;
   if (isKey(date) && MEALS.some((m) => m.id === meal)) {
     const at = { date, meal: meal as MealId };
     if (page === 'repas') return <MealScreen {...at} />;

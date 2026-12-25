@@ -1,6 +1,6 @@
 import { isKey } from './dates';
 import { emptyDay } from './nutrition';
-import { MEALS, type AppState, type Day, type Entry, type Fast, type Food, type Nutrients, type Profile, type Recipe } from './types';
+import { MEALS, type AppState, type Day, type Entry, type Exercise, type Fast, type Food, type Nutrients, type Profile, type Recipe } from './types';
 
 export const initialState = (): AppState => ({
   version: 1,
@@ -36,6 +36,12 @@ function entry(v: unknown): Entry | null {
   if (!num(v.grams, 0, 10000)) return null;
   const e: Entry = { id: v.id, foodId: v.foodId, name: v.name, grams: v.grams, per100 };
   return v.unit === 'serving' ? { ...e, unit: 'serving' } : e;
+}
+
+function exercise(v: unknown): Exercise | null {
+  if (!isObj(v) || typeof v.id !== 'string' || typeof v.sport !== 'string' || typeof v.name !== 'string') return null;
+  if (!oneOf(v.level, ['easy', 'medium', 'hard'] as const) || !num(v.minutes, 1, 1440) || !num(v.kcal, 0, 10000)) return null;
+  return { id: v.id, sport: v.sport, name: v.name, level: v.level, minutes: v.minutes, kcal: v.kcal };
 }
 
 function food(v: unknown): Food | null {
@@ -89,6 +95,7 @@ export function parseState(v: unknown): AppState | null {
     const day: Day = emptyDay();
     if (num(d.water, 0, 20000)) day.water = d.water;
     if (isObj(d.meals)) for (const m of MEALS) day.meals[m.id] = list(d.meals[m.id], entry);
+    day.exercises = list(d.exercises, exercise);
     s.days[key] = day;
   }
   s.customFoods = list(v.customFoods, food);

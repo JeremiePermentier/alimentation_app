@@ -1,9 +1,10 @@
 import { addDays, daysBetween, longDate, relativeDay, toKey } from '../domain/dates';
-import { currentTarget, dayEntries, emptyDay, total } from '../domain/nutrition';
+import { currentTarget, dayEntries, dayTarget, emptyDay, total } from '../domain/nutrition';
+import { sum } from '../domain/sports';
 import { MEALS } from '../domain/types';
 import { navigate, replace } from '../router';
 import { updateDay, useAppState } from '../store';
-import { IconButton, int, litres, useNow } from '../ui';
+import { Icon, IconButton, int, litres, useNow } from '../ui';
 
 const R = 72;
 const C = 2 * Math.PI * R;
@@ -15,7 +16,9 @@ export function JournalScreen({ date }: { date?: string }) {
   const today = toKey(now);
   const key = date ?? today;
   const day = state.days[key] ?? emptyDay();
-  const target = currentTarget(state, now.getFullYear());
+  const goal = currentTarget(state, now.getFullYear());
+  const target = dayTarget(state, key, now.getFullYear());
+  const active = sum(day.exercises, 'kcal');
   const eaten = total(dayEntries(day));
   const left = Math.round(target.kcal) - Math.round(eaten.kcal);
   const go = (k: string) => replace(k === today ? '/' : `/jour/${k}`);
@@ -57,7 +60,8 @@ export function JournalScreen({ date }: { date?: string }) {
           </div>
           <dl>
             <div><dt>Mangées</dt><dd>{int(eaten.kcal)} kcal</dd></div>
-            <div><dt>Objectif</dt><dd>{int(target.kcal)} kcal</dd></div>
+            <div><dt>Objectif</dt><dd>{int(goal.kcal)} kcal</dd></div>
+            {active > 0 && <div><dt>Activités</dt><dd>+{int(active)} kcal</dd></div>}
           </dl>
         </div>
         <div className="macros">
@@ -88,6 +92,21 @@ export function JournalScreen({ date }: { date?: string }) {
             </div>
           );
         })}
+      </section>
+
+      <section className="card list" aria-label="Activités">
+        <div className="row">
+          <div className="row-main"><Icon name="sport" /><span className="grow"><b>Activités</b>{!day.exercises.length && <small>Rien pour l’instant</small>}</span></div>
+          <IconButton icon="plus" label="Ajouter une activité" onClick={() => navigate(`/activite/${key}`)} />
+        </div>
+        {day.exercises.map((e) => (
+          <div className="row" key={e.id}>
+            <button type="button" className="row-main" onClick={() => navigate(`/activite/${key}/${e.id}`)}>
+              <span className="grow"><b>{e.name}</b><small>{int(e.minutes)} min</small></span>
+              <span className="kcal exercise-kcal">+{int(e.kcal)} kcal</span>
+            </button>
+          </div>
+        ))}
       </section>
 
       <section className="card water" aria-label="Eau">

@@ -35,4 +35,5 @@ Valeurs nutritionnelles : Anses, table de composition nutritionnelle des aliment
 [Ciqual 2025](https://doi.org/10.57745/RDMHWY), converties par `scripts/ciqual.py`.
 Produits scannés : [Open Food Facts](https://world.openfoodfacts.org) (licence ODbL), interrogé uniquement au moment du scan.
 Lecture des codes : zxing-wasm (licence MIT), servie avec l’application.
+Dépense des activités : [Compendium 2024](https://pacompendium.com), dans `src/domain/sports.ts`.
 Les noms courts et les portions de `src/domain/commonFoods.ts` sont propres à l’application.

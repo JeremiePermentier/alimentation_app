@@ -20,7 +20,7 @@ export function total(entries: Entry[]): Nutrients {
   }, ZERO);
 }
 
-export const emptyDay = (): Day => ({ meals: { breakfast: [], lunch: [], dinner: [], snacks: [] }, water: 0 });
+export const emptyDay = (): Day => ({ meals: { breakfast: [], lunch: [], dinner: [], snacks: [] }, water: 0, exercises: [] });
 export const dayEntries = (day: Day | undefined) => (day ? MEALS.flatMap((m) => day.meals[m.id]) : []);
 
 const ACTIVITY = { low: 1.2, light: 1.375, moderate: 1.55, high: 1.725 };
@@ -62,6 +62,15 @@ export function currentTarget(state: AppState, year: number): Nutrients {
   if (state.customTarget) return state.customTarget;
   if (!state.profile) return macrosFor(2000);
   return computeTarget(state.profile, latestWeight(state.weights) ?? state.profile.targetWeight, year);
+}
+
+/** Budget d'un jour : l'objectif plus les calories des activités, macros augmentées en proportion. */
+export function dayTarget(state: AppState, key: string, year: number): Nutrients {
+  const base = currentTarget(state, year);
+  const extra = (state.days[key]?.exercises ?? []).reduce((n, e) => n + e.kcal, 0);
+  if (!extra) return base;
+  const k = (base.kcal + extra) / base.kcal;
+  return { kcal: base.kcal + extra, protein: base.protein * k, carbs: base.carbs * k, fat: base.fat * k };
 }
 
 const tracked = (state: AppState, key: string) => dayEntries(state.days[key]).length > 0;

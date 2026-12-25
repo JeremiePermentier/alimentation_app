@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { addDays, daysBetween, relativeDay, shortDate, toKey, weekdayName } from '../domain/dates';
-import { bestStreak, currentTarget, dayEntries, latestWeight, streak, total } from '../domain/nutrition';
+import { bestStreak, currentTarget, dayEntries, dayTarget, latestWeight, streak, total } from '../domain/nutrition';
+import { sum } from '../domain/sports';
 import { update, useAppState } from '../store';
 import { dec, int, parseNum, useNow } from '../ui';
 
@@ -42,10 +43,12 @@ export function ProgressScreen() {
   const points = Object.entries(state.weights).filter(([k]) => k <= today && k >= addDays(today, -90)).sort(([a], [b]) => a.localeCompare(b));
   const week = Array.from({ length: 7 }, (_, i) => {
     const key = addDays(today, i - 6);
-    return { key, name: weekdayName(key), kcal: total(dayEntries(state.days[key])).kcal };
+    return { key, name: weekdayName(key), kcal: total(dayEntries(state.days[key])).kcal, budget: dayTarget(state, key, now.getFullYear()).kcal, minutes: sum(state.days[key]?.exercises, 'minutes'), active: sum(state.days[key]?.exercises, 'kcal') };
   });
   const max = Math.max(target, ...week.map((d) => d.kcal));
   const day = week[selected];
+  const minutes = week.reduce((n, d) => n + d.minutes, 0);
+  const sessions = week.filter((d) => d.minutes > 0).length;
   const run = streak(state, today);
 
   const saveWeight = () => {
@@ -71,7 +74,7 @@ export function ProgressScreen() {
       </section>
       <section className="card">
         <h2>Calories, 7 derniers jours</h2>
-        <p className="muted">{selected === 6 ? relativeDay(day.key, today) : day.name} : {day.kcal ? `${int(day.kcal)} kcal sur ${int(target)}` : 'rien de noté'}</p>
+        <p className="muted">{selected === 6 ? relativeDay(day.key, today) : day.name} : {day.kcal ? `${int(day.kcal)} kcal sur ${int(day.budget)}` : 'rien de noté'}</p>
         <div className="week">
           <div className="week-target" style={{ bottom: 24 + (target / max) * 120 }} />
           {week.map((d, i) => (
@@ -81,6 +84,12 @@ export function ProgressScreen() {
             </button>
           ))}
         </div>
+      </section>
+      <section className="card">
+        <h2>Activités, 7 derniers jours</h2>
+        {minutes > 0
+          ? <><strong className="big">{int(minutes)} min</strong><p className="muted">{sessions} {sessions > 1 ? 'jours actifs' : 'jour actif'}, {int(week.reduce((n, d) => n + d.active, 0))} kcal dépensées</p></>
+          : <p className="muted">Rien de noté. Ajoutez vos activités depuis le journal.</p>}
       </section>
       <section className="card lime streak">
         <strong>{run}</strong>

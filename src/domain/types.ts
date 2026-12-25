@@ -57,10 +57,24 @@ export interface Recipe {
   custom?: boolean;
 }
 
+export type Level = 'easy' | 'medium' | 'hard';
+
+export interface Exercise {
+  id: string;
+  /** Identifiant de `sports.ts`, ou « autre ». */
+  sport: string;
+  name: string;
+  level: Level;
+  minutes: number;
+  /** Dépense au-delà du repos, figée au moment de la saisie. */
+  kcal: number;
+}
+
 export interface Day {
   meals: Record<MealId, Entry[]>;
   /** Eau bue, en ml. */
   water: number;
+  exercises: Exercise[];
 }
 
 export interface Profile {

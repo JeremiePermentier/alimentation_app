@@ -50,6 +50,7 @@ const PATHS = {
   fast: 'M12 5a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 9v4l3 2M9 2h6',
   progress: 'M4 19h16M5 15l5-5 4 3 6-7',
   scan: 'M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M8 9v6M12 9v6M16 9v6',
+  sport: 'M7 7v10M4 9v6M17 7v10M20 9v6M7 12h10',
   recipes: 'M4 11h16a8 8 0 0 1-16 0zM8 7V4M12 7V3M16 7V4',
   target: 'M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM4 21c1-5 4-7 8-7s7 2 8 7',
   plus: 'M12 5v14M5 12h14',

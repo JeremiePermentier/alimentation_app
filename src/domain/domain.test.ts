@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { addDays, daysBetween, isKey } from './dates';
 import { FOODS, findFood, frequentFoods, searchFoods } from './foods';
-import { bestStreak, computeTarget, deficitBlocked, emptyDay, streak, total } from './nutrition';
+import { bestStreak, computeTarget, dayTarget, deficitBlocked, emptyDay, streak, total } from './nutrition';
 import { cleanBarcode, parseProduct } from './products';
 import { matchesFilter, perServing, recipeEntry, RECIPES } from './recipes';
+import { burned, lastExercise, SPORTS, weightOn } from './sports';
 import { initialState, parseState } from './state';
 import type { Entry, Profile } from './types';
 
@@ -89,6 +90,41 @@ describe('aliments', () => {
   it('propose tous ses classiques au départ', () => {
     expect(frequentFoods(initialState())).toHaveLength(12);
     expect(findFood(initialState(), 'comte')?.name).toBe('Comté');
+  });
+});
+
+describe('activités', () => {
+  const run = { id: 'a', sport: 'course', name: 'Course', level: 'medium' as const, minutes: 30, kcal: 311 };
+  it('compte la dépense au-delà du repos', () => {
+    expect(burned('course', 'medium', 60, 75)).toBe(623); // (9,3 - 1) x 75
+    expect(burned('autre', 'medium', 60, 75)).toBeNull();
+    for (const s of SPORTS) expect(s.met[0] < s.met[1] && s.met[1] < s.met[2], s.name).toBe(true);
+    expect(new Set(SPORTS.map((s) => s.id)).size).toBe(SPORTS.length);
+  });
+  it('ajoute la dépense au budget de ce jour seulement', () => {
+    const s = withDays('2026-12-24', '2026-12-25');
+    s.customTarget = { kcal: 2000, protein: 100, carbs: 200, fat: 80 };
+    s.days['2026-12-25'].exercises.push({ ...run, kcal: 500 });
+    expect(dayTarget(s, '2026-12-25', 2026)).toEqual({ kcal: 2500, protein: 125, carbs: 250, fat: 100 });
+    expect(dayTarget(s, '2026-12-24', 2026).kcal).toBe(2000);
+  });
+  it('prend le poids de l’époque et la dernière activité', () => {
+    const s = withDays('2026-12-20', '2026-12-25');
+    s.weights = { '2026-12-10': 80, '2026-12-22': 78 };
+    expect([weightOn(s, '2026-12-01'), weightOn(s, '2026-12-15'), weightOn(s, '2026-12-25')]).toEqual([80, 80, 78]);
+    expect(lastExercise(s)).toBeUndefined();
+    s.days['2026-12-20'].exercises.push(run);
+    expect(lastExercise(s)).toBe(run);
+  });
+  it('garde les activités dans la sauvegarde et lit les anciennes', () => {
+    const s = withDays('2026-12-25');
+    s.days['2026-12-25'].exercises.push(run);
+    const json = JSON.parse(JSON.stringify(s));
+    expect(parseState(json)).toEqual(s);
+    json.days['2026-12-25'].exercises.push({ ...run, minutes: -5 }, null);
+    expect(parseState(json)).toEqual(s);
+    delete json.days['2026-12-25'].exercises;
+    expect(parseState(json)!.days['2026-12-25'].exercises).toEqual([]);
   });
 });
 

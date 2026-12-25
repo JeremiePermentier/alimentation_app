@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { addDays, relativeDay, toKey } from '../domain/dates';
 import { findFood, FOODS, frequentFoods, searchFoods } from '../domain/foods';
-import { currentTarget, dayEntries, scale, total } from '../domain/nutrition';
+import { dayEntries, dayTarget, scale, total } from '../domain/nutrition';
 import { MEALS, type Food, type MealId } from '../domain/types';
 import { back, navigate } from '../router';
 import { addFood, newId, updateMeal, useAppState } from '../store';
@@ -61,7 +61,7 @@ export function AddScreen({ date, meal }: At) {
   // Figé à l'ouverture, pour que la liste ne bouge pas sous le doigt à chaque ajout.
   const [frequent] = useState(() => frequentFoods(state));
   const entries = state.days[date]?.meals[meal] ?? [];
-  const left = Math.round(currentTarget(state, now.getFullYear()).kcal - total(dayEntries(state.days[date])).kcal);
+  const left = Math.round(dayTarget(state, date, now.getFullYear()).kcal - total(dayEntries(state.days[date])).kcal);
 
   const favorites = state.favorites.map((id) => findFood(state, id)).filter((f): f is Food => !!f);
   const base = tab === 'favorites' ? favorites : tab === 'mine' ? state.customFoods : query.trim() ? [...state.customFoods, ...FOODS] : frequent;

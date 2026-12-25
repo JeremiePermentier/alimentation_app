@@ -219,3 +219,8 @@ textarea { font: inherit; color: inherit; width: 100%; padding: 12px 14px; borde
 .camera-frame { position: absolute; inset: 22% 10%; border: 3px solid var(--lime); border-radius: 18px; }
 [data-theme='dark'] .plate { filter: brightness(.8); }
 .fasting, .card.dark { --focus: #ddf25b; }
+
+.sports { display: flex; flex-wrap: wrap; gap: 6px; }
+.sports button { min-height: 44px; padding: 0 14px; border-radius: 22px; background: var(--soft); font-size: 14px; font-weight: 600; }
+.sports [aria-pressed='true'] { background: var(--primary); color: var(--on-primary); }
+.exercise-kcal { padding-right: 8px; }
