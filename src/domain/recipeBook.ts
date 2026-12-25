@@ -1,6 +1,6 @@
 /**
  * Catalogue de recettes. Première ligne : id|nom|minutes|parts|couleurs|drapeaux
- * (v = végétarien, m = petit-déjeuner, l = pratique le midi). Puis les ingrédients, pesés crus sauf mention contraire,
+ * (v = végétarien, m = petit-déjeuner, l = pratique le midi, s = collation). Puis les ingrédients, pesés crus sauf mention contraire,
  * « identifiant:grammes:libellé » (un nombre est un code Ciqual), et enfin les étapes.
  */
 export const RECIPE_BOOK = `
@@ -362,4 +362,69 @@ tortilla-de-ble:160:Tortillas de blé (4);20524:250:Haricots rouges en boîte, �
 Écrasez grossièrement les haricots avec le paprika, puis ajoutez le maïs et le poivron en petits dés.
 Étalez sur deux tortillas, parsemez de fromage et couvrez avec les deux autres.
 Faites dorer 3 minutes de chaque côté à la poêle, sans matière grasse, et coupez en parts.
+
+skyr-amandes|Skyr, framboises et amandes|5|1|rWRBW|vs
+skyr-nature:150:Skyr nature;framboises:80:Framboises;15000:12:Amandes
+Versez le skyr dans un bol.
+Ajoutez les framboises et les amandes concassées.
+
+pomme-cacahuete|Pomme et beurre de cacahuète|5|1|lWGBR|vs
+pomme:150:Pomme;15202:15:Beurre de cacahuète
+Coupez la pomme en quartiers et retirez le cœur.
+Étalez le beurre de cacahuète dessus, ou servez-le à part pour y tremper les quartiers.
+
+houmous|Houmous et bâtonnets de légumes|15|4|oTOGW|vs
+20532:265:Pois chiches en boîte, égouttés;carotte-crue:300:Carottes;concombre:200:Concombre;huile-d-olive:20:Huile d’olive;2007:30:Jus de citron;15010:15:Graines de sésame;11000:4:Ail;11042:2:Cumin
+Mixez les pois chiches, l’huile, le citron, le sésame, l’ail et le cumin avec 3 cuillères à soupe d’eau. Salez à votre goût.
+Coupez les carottes et le concombre en bâtonnets.
+Le houmous se garde 2 à 3 jours au réfrigérateur, dans une boîte fermée.
+
+oeufs-tomates|Œufs durs et tomates cerises|10|1|yWRYR|vs
+22000:110:Œufs (2);tomates-cerises:100:Tomates cerises
+Faites cuire les œufs 10 minutes dans l’eau bouillante, puis passez-les sous l’eau froide.
+Écalez-les et servez avec les tomates.
+
+boules-dattes|Boules dattes, avoine et cacao|15|6|bBTBW|vs
+13011:150:Dattes sèches dénoyautées;flocons-d-avoine:100:Flocons d’avoine;15202:60:Beurre de cacahuète;18100:15:Cacao non sucré
+Mixez tous les ingrédients avec 2 cuillères à soupe d’eau, jusqu’à obtenir une pâte qui colle.
+Formez 12 boules. Une part correspond à 2 boules.
+Gardez-les jusqu’à une semaine au réfrigérateur.
+
+shake-cacao|Shake banane et cacao|5|1|yBYWB|vs
+lait-demi-ecreme:250:Lait demi-écrémé;skyr-nature:100:Skyr nature;banane:80:Banane;18100:8:Cacao non sucré
+Mettez tous les ingrédients dans un mixeur.
+Mixez 30 secondes et buvez aussitôt.
+
+tartine-concombre|Tartine fromage frais et concombre|5|1|lBWGG|vs
+pain-complet:45:Pain complet;12069:35:Fromage frais à tartiner allégé;concombre:60:Concombre;11003:2:Ciboulette fraîche
+Faites griller le pain et étalez le fromage frais.
+Ajoutez le concombre en rondelles et la ciboulette, puis poivrez.
+
+fromage-blanc-poire|Fromage blanc, poire et noix|5|1|bWGBY|vs
+fromage-blanc-3:150:Fromage blanc 3 %;13037:100:Poire;15005:10:Noix;11025:1:Cannelle
+Coupez la poire en dés.
+Mélangez-la au fromage blanc, puis ajoutez les noix concassées et la cannelle.
+
+roules-dinde|Roulés de dinde au fromage frais|5|1|rRWGG|s
+blanc-de-dinde-en-tranches:80:Blanc de dinde;12069:35:Fromage frais à tartiner allégé;concombre:80:Concombre
+Étalez le fromage frais sur les tranches de dinde.
+Posez un bâtonnet de concombre sur chacune et roulez.
+
+glace-banane|Glace minute banane et skyr|5|1|oYWYB|vs
+banane:120:Banane;skyr-nature:80:Skyr nature
+La veille, congelez la banane en rondelles.
+Mixez-la avec le skyr jusqu’à obtenir une crème glacée, et mangez aussitôt.
+
+barres-avoine|Barres d’avoine maison|30|8|yTBWB|vs
+flocons-d-avoine:200:Flocons d’avoine;miel:60:Miel;15202:60:Beurre de cacahuète;15000:50:Amandes;22000:55:Œuf (1);31074:30:Chocolat noir 70 %
+Préchauffez le four à 170 °C.
+Mélangez le miel, le beurre de cacahuète et l’œuf, puis ajoutez les flocons, les amandes et le chocolat hachés.
+Tassez dans un petit plat recouvert de papier cuisson et enfournez 18 à 20 minutes.
+Laissez refroidir avant de couper en 8 barres. Gardez-les 3 à 4 jours au réfrigérateur.
+
+compote-skyr|Compote pomme-poire et skyr|25|4|lYGWB|vs
+pomme:400:Pommes;13037:300:Poires;skyr-nature:400:Skyr nature;11025:1:Cannelle
+Épluchez les fruits et coupez-les en morceaux.
+Faites-les cuire 15 à 20 minutes à couvert avec un fond d’eau et la cannelle, puis écrasez-les.
+Laissez refroidir et servez avec le skyr. La compote se garde 3 jours au réfrigérateur.
 `;

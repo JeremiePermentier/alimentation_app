@@ -61,6 +61,7 @@ export interface Recipe {
   breakfast?: boolean;
   /** Rapide ou facile à emporter. */
   lunch?: boolean;
+  snack?: boolean;
   /** Fond puis quatre ingrédients, pour l'illustration. */
   colors?: string;
   custom?: boolean;

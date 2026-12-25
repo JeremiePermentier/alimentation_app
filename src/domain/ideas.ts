@@ -40,8 +40,9 @@ function suits(meal: MealId, kind: MealId): boolean {
   return meal === kind || (main(meal) && main(kind));
 }
 
-/** Les recettes du catalogue sont du matin ou d'un repas ; celles de l'utilisateur vont partout. */
-const recipeSuits = (r: Recipe, meal: MealId) => !!r.custom || !!r.breakfast === (meal === 'breakfast' || meal === 'snacks');
+/** Les recettes du catalogue ont leur moment, celles du matin allant aussi en collation ; celles de l'utilisateur vont partout. */
+const recipeSuits = (r: Recipe, meal: MealId) =>
+  !!r.custom || (meal === 'snacks' ? !!r.snack || !!r.breakfast : meal === 'breakfast' ? !!r.breakfast : !r.breakfast && !r.snack);
 
 /** Idées de la plus à la moins adaptée : calories proches, protéines suffisantes, et du changement. */
 export function ideas(state: AppState, key: string, meal: MealId, now: Date, filter: IdeaFilter = 'all'): Idea[] {
