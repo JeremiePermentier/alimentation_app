@@ -44,6 +44,9 @@ function Screen({ path }: { path: string }) {
   if (page === 'repartition') return <SharesScreen />;
   if (page === 'reserves') return <><PantryScreen /><Tabs active="/recettes" /></>;
   if (page === 'reserve') return <StockScreen key={path} id={parts[1]} />;
+  if (page === 'reserve-produit') return <StockScreen key={path} product={parts[1]} />;
+  if (page === 'scanner-reserve') return <ScanScreen key={path} />;
+  if (page === 'creer-reserve') return <CustomFoodScreen key={path} />;
   if (page === 'rappels') return <RemindersScreen />;
   if (page === 'objectifs') return <><GoalsScreen /><Tabs active="/objectifs" /></>;
   if (page === 'activite' && isKey(date)) return <ExerciseScreen key={path} date={date} id={parts[2]} />;
@@ -52,13 +55,13 @@ function Screen({ path }: { path: string }) {
     if (page === 'repas') return <MealScreen {...at} />;
     if (page === 'prevoir') return <PlanScreen key={path} {...at} />;
     if (page === 'idees') return <IdeasScreen key={path} {...at} />;
-    if (page === 'scanner') return <ScanScreen key={path} {...at} />;
+    if (page === 'scanner') return <ScanScreen key={path} at={at} />;
     if (page === 'ajouter') return <AddScreen {...at} />;
     if (page === 'aliment') return <FoodScreen key={path} {...at} foodId={id} />;
     const entry = page === 'entree' && state.days[date]?.meals[at.meal].find((e) => e.id === id);
     if (entry && entry.unit) return <ServingScreen key={path} {...at} entry={entry} />;
     if (page === 'entree') return <FoodScreen key={path} {...at} entryId={id} />;
-    if (page === 'creer') return <CustomFoodScreen key={path} {...at} foodId={id} />;
+    if (page === 'creer') return <CustomFoodScreen key={path} at={at} foodId={id} />;
   }
   return <><JournalScreen date={page === 'jour' && isKey(date) ? date : undefined} /><Tabs active="/" /></>;
 }

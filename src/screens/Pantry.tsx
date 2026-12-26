@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { toKey } from '../domain/dates';
 import { findFood, FOODS, searchFoods } from '../domain/foods';
-import { addPacks, defaultMin, inStock, STAPLES, storable } from '../domain/pantry';
+import { addPacks, defaultMin, inStock, recipesWith, scannedMin, STAPLES, storable } from '../domain/pantry';
 import { restock, weight } from '../domain/plan';
-import type { StockItem } from '../domain/types';
-import { back, navigate } from '../router';
+import type { Food, StockItem } from '../domain/types';
+import { back, navigate, replace } from '../router';
 import { newId, update, useAppState } from '../store';
 import { dec, Field, Icon, IconButton, PageHeader, parseNum, useNow } from '../ui';
 
@@ -33,7 +33,8 @@ export function PantryScreen() {
       ) : (
         <section className="card"><p className="muted">Notez ce que vous avez au placard : riz, pâtes, boîtes de thon… Les quantités baissent quand vous notez un repas, et ce qui manque arrive dans la liste de courses.</p></section>
       )}
-      <button type="button" className="btn primary" onClick={() => navigate('/reserve')}><Icon name="plus" />Ajouter une réserve</button>
+      <button type="button" className="btn primary" onClick={() => navigate('/scanner-reserve')}><Icon name="scan" />Scanner un produit</button>
+      <button type="button" className="btn outline" onClick={() => navigate('/reserve')}><Icon name="plus" />Ajouter sans scanner</button>
       <button type="button" className="btn outline" onClick={() => navigate('/courses')}>Liste de courses</button>
       {items.length > 0 && <p className="muted">Le bouton + ajoute un paquet. Touchez une ligne pour corriger la quantité. {state.shopping.people > 1 ? `Un plat noté est retiré pour ${state.shopping.people} personnes, comme dans la liste de courses.` : 'Seule votre part est retirée ; pour cuisiner à plusieurs, réglez le nombre de personnes dans la liste de courses.'}</p>}
     </main>
@@ -42,21 +43,26 @@ export function PantryScreen() {
 
 const str = (n: number) => String(Math.round(n * 100) / 100).replace('.', ',');
 
-export function StockScreen({ id }: { id?: string }) {
+/** `id` : une réserve à modifier ; `product` : un produit scanné à ranger. */
+export function StockScreen({ id, product }: { id?: string; product?: string }) {
   const state = useAppState();
   const today = toKey(useNow());
   const old = state.pantry.find((s) => s.id === id);
-  const [foodId, setFoodId] = useState(old?.foodId ?? '');
+  const scanned = product ? findFood(state, product) : undefined;
+  const [again] = useState(() => !!history.state?.scanned);
+  const [foodId, setFoodId] = useState(old?.foodId ?? scanned?.id ?? '');
+  const [as, setAs] = useState(old ? old.as : scanned?.like);
   const [query, setQuery] = useState('');
-  const [f, setF] = useState({ name: old?.name ?? '', pack: old ? str(old.pack) : '', count: old ? str(inStock(old) / old.pack) : '1', min: old ? str(old.min) : '' });
+  const [f, setF] = useState({ name: old?.name ?? scanned?.name ?? '', pack: old ? str(old.pack) : scanned?.pack ? str(scanned.pack) : '', count: old ? str(inStock(old) / old.pack) : '1', min: old ? str(old.min) : scanned ? str(scannedMin(scanned.pack ?? 0)) : '' });
   const [tried, setTried] = useState(false);
   const set = (k: keyof typeof f) => (v: string) => setF({ ...f, [k]: v });
   const have = new Set(state.pantry.map((s) => s.foodId));
-  const pick = (food: { id: string; name: string }, pack: number, min = defaultMin(pack)) => {
+  const pick = (food: { id: string; name: string; like?: string }, pack: number, min = defaultMin(pack)) => {
     // Déjà suivi : on ouvre sa fiche plutôt que d'en créer une deuxième.
     const same = state.pantry.find((s) => s.foodId === food.id);
     if (same) return navigate(`/reserve/${same.id}`);
     setFoodId(food.id);
+    setAs(food.like);
     setF({ name: food.name, pack: str(pack), count: '1', min: str(min) });
     window.scrollTo(0, 0);
   };
@@ -66,10 +72,13 @@ export function StockScreen({ id }: { id?: string }) {
     return (
       <main className="screen">
         <PageHeader title="Ajouter une réserve" parent="/reserves" />
-        <label className="search"><Icon name="search" size={20} /><input type="search" autoComplete="off" aria-label="Chercher un aliment" placeholder="Chercher un aliment" value={query} onChange={(e) => setQuery(e.target.value)} /></label>
+        <div className="search-row">
+          <label className="search"><Icon name="search" size={20} /><input type="search" autoComplete="off" aria-label="Chercher un aliment" placeholder="Chercher un aliment" value={query} onChange={(e) => setQuery(e.target.value)} /></label>
+          <button type="button" className="scan-btn" aria-label="Scanner un code-barres" onClick={() => navigate('/scanner-reserve')}><Icon name="scan" size={24} /></button>
+        </div>
         {query.trim() && <section className="card list" aria-label="Aliments">
           {query.trim() && found.map((food) => ({ food, name: food.name, pack: food.portion })).map(({ food, name, pack }) => (
-            <div className="row" key={food.id}><button type="button" className="row-main" onClick={() => pick({ id: food.id, name }, pack)}><span className="grow"><b>{name}</b>{have.has(food.id) && <small>Déjà dans vos réserves</small>}</span><Icon name="plus" size={20} /></button></div>
+            <div className="row" key={food.id}><button type="button" className="row-main" onClick={() => pick({ id: food.id, name, like: food.like }, food.pack ?? pack)}><span className="grow"><b>{name}</b>{have.has(food.id) && <small>Déjà dans vos réserves</small>}</span><Icon name="plus" size={20} /></button></div>
           ))}
           {query.trim() && !found.length && <p className="empty">Aucun aliment trouvé.</p>}
         </section>}
@@ -88,7 +97,7 @@ export function StockScreen({ id }: { id?: string }) {
             })}
           </section>
         ))}
-        <p className="muted">Choisissez l’aliment que vous notez d’habitude dans vos repas. Un produit scanné se suit avec sa propre fiche, mais les recettes ne le reconnaissent pas : pour elles, prenez l’aliment courant. Le riz, les pâtes et les légumes secs notés cuits sont convertis en poids sec.</p>
+        <p className="muted">Pour un produit précis, scannez son code-barres. Le riz, les pâtes et les légumes secs notés cuits sont convertis en poids sec.</p>
       </main>
     );
   }
@@ -96,18 +105,20 @@ export function StockScreen({ id }: { id?: string }) {
   const pack = parseNum(f.pack, 1, 50000);
   const count = parseNum(f.count, 0, 1000);
   const min = parseNum(f.min, 0, 100000);
-  const save = () => {
+  const custom = !!findFood(state, foodId)?.custom;
+  const save = (next = false) => {
     setTried(true);
     if (!f.name.trim() || pack === null || count === null || min === null) return;
     const same = old && pack === old.pack && f.count === str(inStock(old) / old.pack);
     // Quantité inchangée : on garde le compte exact et son point de départ.
-    const item: StockItem = { id: old?.id ?? newId(), foodId, name: f.name.trim(), pack, min, grams: same ? old.grams : Math.round(count * pack * 100) / 100, since: same ? old.since : today, ...(old?.auto && !min && { auto: true }) };
-    update((s) => ({ ...s, pantry: old ? s.pantry.map((x) => (x.id === old.id ? item : x)) : [...s.pantry, item] }));
-    back('/reserves');
+    const item: StockItem = { id: old?.id ?? newId(), foodId, name: f.name.trim(), pack, min, grams: same ? old.grams : Math.round(count * pack * 100) / 100, since: same ? old.since : today, ...(old?.auto && !min && { auto: true }), ...(custom && as && { as }) };
+    update((s) => ({ ...s, pantry: old ? s.pantry.map((x) => (x.id === old.id ? item : x)) : [...s.pantry, item], customFoods: custom ? s.customFoods.map((x): Food => (x.id === foodId ? { ...x, pack, like: as } : x)) : s.customFoods }));
+    if (next) replace('/scanner-reserve');
+    else back('/reserves');
   };
   return (
     <main className="screen with-action">
-      <PageHeader title={old ? 'Modifier la réserve' : 'Ajouter une réserve'} sub={findFood(state, foodId)?.name} parent="/reserves" />
+      <PageHeader title={old ? 'Modifier la réserve' : 'Ajouter une réserve'} sub={old && again ? 'Déjà en réserve : indiquez combien vous en avez en tout' : findFood(state, foodId)?.name} parent="/reserves" />
       <section className="card form">
         <Field text label="Nom" value={f.name} onChange={set('name')} error={tried && !f.name.trim() && 'Donnez un nom'} />
         <Field label="Poids d’un paquet, d’une boîte ou d’une pièce" unit="g" value={f.pack} onChange={set('pack')} error={tried && pack === null && 'Poids en grammes'} />
@@ -116,9 +127,44 @@ export function StockScreen({ id }: { id?: string }) {
         <Field label="À racheter quand il reste" unit="g" value={f.min} onChange={set('min')} error={tried && min === null && 'Quantité en grammes'} />
         <p className="muted">Pour une conserve, indiquez le poids égoutté : c’est celui des repas.</p>
       </section>
+      {custom && <LikeCard value={as} onChange={setAs} />}
+      {again && <button type="button" className="btn outline" onClick={() => save(true)}><Icon name="scan" />Enregistrer et scanner un autre</button>}
       {old && <button type="button" className="btn outline" onClick={() => { if (confirm(`Ne plus suivre « ${old.name} » ?`)) { update((s) => ({ ...s, pantry: s.pantry.filter((x) => x.id !== old.id) })); back('/reserves'); } }}>Ne plus suivre</button>}
-      <div className="action"><button type="button" className="btn primary" onClick={save}>Enregistrer</button></div>
+      <div className="action"><button type="button" className="btn primary" onClick={() => save()}>Enregistrer</button></div>
     </main>
+  );
+}
+
+/** Un produit scanné n'est pas dans les recettes : on dit quel aliment courant il remplace. */
+function LikeCard({ value, onChange }: { value?: string; onChange: (id: string | undefined) => void }) {
+  const state = useAppState();
+  const [query, setQuery] = useState('');
+  const [open, setOpen] = useState(false);
+  // Utile aux recettes d'abord, et cru ou sec avant cuit : c'est ce qu'il y a dans un paquet.
+  const rank = ({ f, n }: { f: Food; n: number }) => (n ? 0 : 2) + (storable(f) ? 0 : 1);
+  const food = value ? findFood(state, value) : undefined;
+  const count = food ? recipesWith(state, food.id) : 0;
+  const found = query.trim() ? searchFoods(FOODS, query).slice(0, 150).map((f) => ({ f, n: recipesWith(state, f.id) })).sort((a, b) => rank(a) - rank(b)).slice(0, 8) : [];
+  const choose = (id: string | undefined) => { onChange(id); setQuery(''); setOpen(false); };
+  return (
+    <section className="card form">
+      <h2>Dans les recettes</h2>
+      {food
+        ? <p>Compte comme <b>{food.name}</b>{count ? `, présent dans ${count} ${count > 1 ? 'recettes' : 'recette'}` : '. Aucune recette n’en utilise pour l’instant'}.</p>
+        : <p>Aucun aliment associé : les recettes ne se serviront pas de ce produit.</p>}
+      {(open || !food) && (
+        <>
+          <label className="search"><Icon name="search" size={20} /><input type="search" autoComplete="off" aria-label="Aliment que ce produit remplace" placeholder="Pâtes, thon, lait…" value={query} onChange={(e) => setQuery(e.target.value)} /></label>
+          {found.length > 0 && (
+            <div className="results">
+              {found.map(({ f, n }) => <button type="button" key={f.id} onClick={() => choose(f.id)}><span className="grow"><b>{f.name}</b><small className="muted">{n ? `${n} ${n > 1 ? 'recettes' : 'recette'}` : 'Aucune recette'}</small></span><Icon name="plus" size={20} /></button>)}
+            </div>
+          )}
+          {query.trim() && !found.length && <p className="muted">Aucun aliment trouvé.</p>}
+        </>
+      )}
+      {food && !open && <div className="two"><button type="button" className="btn soft" onClick={() => setOpen(true)}>Changer</button><button type="button" className="btn soft" onClick={() => choose(undefined)}>Dissocier</button></div>}
+    </section>
   );
 }
 

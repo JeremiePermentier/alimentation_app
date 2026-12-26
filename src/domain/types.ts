@@ -26,6 +26,9 @@ export interface Food extends Nutrients, Extra {
   portionLabel: string;
   custom?: boolean;
   barcode?: string;
+  /** Produit scanné : poids net du paquet, et aliment courant qu'il remplace dans les recettes. */
+  pack?: number;
+  like?: string;
   /** Aliment courant, affiché en premier dans les recherches. */
   common?: boolean;
   /** Nom exact dans la table Ciqual, et autre nom utile à la recherche. */
@@ -120,6 +123,8 @@ export interface StockItem {
   since: string;
   /** Rangé depuis la liste de courses pour un repas : une fois fini, on ne le rachète que si un menu le demande. */
   auto?: true;
+  /** Produit scanné : aliment courant qu'il remplace dans les recettes. */
+  as?: string;
 }
 
 export type Level = 'easy' | 'medium' | 'hard';

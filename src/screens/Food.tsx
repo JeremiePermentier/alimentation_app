@@ -3,7 +3,7 @@ import { findFood } from '../domain/foods';
 import type { Draft } from '../domain/products';
 import { pickExtra, scale } from '../domain/nutrition';
 import { MEALS, type Food, type MealId } from '../domain/types';
-import { back, navigate } from '../router';
+import { back, navigate, replace } from '../router';
 import { addFood, newId, toggleFavorite, update, updateMeal, useAppState } from '../store';
 import { ExtraRows } from './Extras';
 import { Choices, dec, Field, IconButton, int, PageHeader, parseNum } from '../ui';
@@ -58,7 +58,8 @@ export function FoodScreen({ date, meal, foodId, entryId }: At & { foodId?: stri
   );
 }
 
-export function CustomFoodScreen({ date, meal, foodId }: At & { foodId?: string }) {
+/** Sans `at` : un produit à ranger dans les réserves, pas à manger tout de suite. */
+export function CustomFoodScreen({ at, foodId }: { at?: At; foodId?: string }) {
   const existing = useAppState().customFoods.find((f) => f.id === foodId);
   const s = (n: number | undefined) => (n === undefined ? '' : String(n).replace('.', ','));
   // Fiche préremplie après un scan sans résultat complet.
@@ -67,7 +68,7 @@ export function CustomFoodScreen({ date, meal, foodId }: At & { foodId?: string 
   const [name, setName] = useState(from?.name ?? '');
   const [f, setF] = useState({ kcal: s(from?.kcal), carbs: s(from?.carbs), protein: s(from?.protein), fat: s(from?.fat), fiber: s(from?.fiber), sugars: s(from?.sugars), salt: s(from?.salt), portion: s(from?.portion ?? 100) });
   const [tried, setTried] = useState(false);
-  const parent = `/ajouter/${date}/${meal}`;
+  const parent = at ? `/ajouter/${at.date}/${at.meal}` : '/reserves';
   // Les macros sont facultatives : vide = 0.
   const opt = (t: string) => (t.trim() ? parseNum(t, 0, 100) : 0);
   // Fibres, sucres et sel : vide = inconnu.
@@ -84,8 +85,11 @@ export function CustomFoodScreen({ date, meal, foodId }: At & { foodId?: string 
     if (!name.trim() || tooMuch || kcal === null || carbs === null || protein === null || fat === null || portion === null || fiber === null || sugars === null || salt === null || sweet) return;
     const food: Food = { id: existing?.id ?? `perso-${newId()}`, name: name.trim(), kcal, carbs, protein, fat, ...pickExtra({ fiber, sugars, salt }), portion, portionLabel: '1 portion', custom: true };
     if (from?.barcode) food.barcode = from.barcode;
+    if (from?.pack) food.pack = from.pack;
+    if (from?.like) food.like = from.like;
     update((st) => ({ ...st, customFoods: existing ? st.customFoods.map((x) => (x.id === food.id ? food : x)) : [food, ...st.customFoods] }));
-    if (!existing) addFood(date, meal, food, portion);
+    if (!at) return replace(`/reserve-produit/${encodeURIComponent(food.id)}`, { scanned: true });
+    if (!existing) addFood(at.date, at.meal, food, portion);
     back(parent);
   };
   const remove = () => {
@@ -110,7 +114,7 @@ export function CustomFoodScreen({ date, meal, foodId }: At & { foodId?: string 
         {tried && tooMuch && <p className="error">Les macros dépassent 100 g pour 100 g d’aliment.</p>}
       </section>
       {existing && <button type="button" className="btn outline" onClick={remove}>Supprimer cet aliment</button>}
-      <div className="action"><button type="button" className="btn primary" onClick={save}>{existing ? 'Enregistrer' : 'Créer et ajouter au repas'}</button></div>
+      <div className="action"><button type="button" className="btn primary" onClick={save}>{existing ? 'Enregistrer' : at ? 'Créer et ajouter au repas' : 'Continuer'}</button></div>
     </main>
   );
 }

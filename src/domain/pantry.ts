@@ -1,6 +1,6 @@
 import { findFood, FOODS } from './foods';
 import { dayEntries } from './nutrition';
-import { findRecipe } from './recipes';
+import { allRecipes, findRecipe } from './recipes';
 import type { AppState, Day, Entry, Food, StockItem } from './types';
 
 /**
@@ -76,21 +76,66 @@ const FRESH_LIST: [code: string, name: string, pack: number][] = [
 const staple = (fresh: boolean) => ([ref, name, pack]: [string, string, number]) =>
   ({ food: FOODS.find((f) => f.code === ref || f.id === ref)!, name, pack, min: fresh ? 0 : defaultMin(pack), fresh });
 
-/** La réserve concernée par un aliment, et par quoi multiplier son poids. */
-export function stockFor(state: AppState, foodId: string): { item: StockItem; factor: number } | null {
-  if (!state.pantry.length) return null;
-  const same = state.pantry.find((s) => s.foodId === foodId);
-  if (same) return { item: same, factor: 1 };
+export interface Stock { item: StockItem; factor: number }
+
+/** Les réserves qui conviennent pour un aliment, la plus exacte d'abord, et par quoi multiplier son poids. */
+export function stocksFor(state: AppState, foodId: string): Stock[] {
+  if (!state.pantry.length) return [];
   const food = findFood(state, foodId);
   const family = familyOf(food?.code);
-  if (!food || !family) return null;
+  const ranks: Stock[][] = [[], [], []];
   for (const item of state.pantry) {
-    const stored = findFood(state, item.foodId);
-    if (!stored || familyOf(stored.code) !== family) continue;
-    if (family.store.includes(food.code!)) return { item, factor: 1 };
-    return { item, factor: family.weight ?? food.kcal / stored.kcal };
+    if (item.foodId === foodId) { ranks[0].push({ item, factor: 1 }); continue; }
+    const stored = findFood(state, item.as ?? item.foodId);
+    if (!food || !stored) continue;
+    if (stored.id === foodId) ranks[1].push({ item, factor: 1 });
+    else if (family && familyOf(stored.code) === family) {
+      const dry = family.store.includes(food.code!);
+      const weight = family.weight && (dry ? 1 / family.weight : family.weight);
+      ranks[2].push({ item, factor: dry === family.store.includes(stored.code!) ? 1 : weight ?? food.kcal / stored.kcal });
+    }
   }
-  return null;
+  return ranks.flat();
+}
+
+/** Prend dans ces réserves, l'une après l'autre. Ce qui manque est compté sur la première. Donne ce qui est pris dans chacune. */
+export function take(left: Map<string, number>, stocks: Stock[], grams: number): Map<string, number> {
+  const taken = new Map<string, number>();
+  const from = (s: Stock, g: number) => {
+    taken.set(s.item.id, (taken.get(s.item.id) ?? 0) + g * s.factor);
+    left.set(s.item.id, left.get(s.item.id)! - g * s.factor);
+  };
+  let rest = grams;
+  for (const s of stocks) {
+    const g = Math.min(rest, Math.max(0, left.get(s.item.id)!) / s.factor);
+    if (g > 0) { from(s, g); rest -= g; }
+  }
+  if (rest > 1e-6) from(stocks.find((s) => !s.item.auto) ?? stocks[0], rest);
+  return taken;
+}
+/** Quantité disponible, dans l'unité de l'aliment demandé. */
+export const available = (left: Map<string, number>, stocks: Stock[]) => stocks.reduce((n, s) => n + Math.max(0, left.get(s.item.id)!) / s.factor, 0);
+
+/** Rend ce qui n'a finalement pas été mangé : d'abord aux réserves passées sous zéro. */
+function giveBack(left: Map<string, number>, stocks: Stock[], grams: number) {
+  let rest = grams;
+  for (const s of stocks) {
+    const g = Math.min(rest, Math.max(0, -left.get(s.item.id)!) / s.factor);
+    left.set(s.item.id, left.get(s.item.id)! + g * s.factor);
+    rest -= g;
+  }
+  left.set(stocks[0].item.id, left.get(stocks[0].item.id)! + rest * stocks[0].factor);
+}
+
+/** Combien de recettes savent se servir de cet aliment. */
+export function recipesWith(state: AppState, foodId: string): number {
+  const alone = { ...state, pantry: [{ id: 'x', foodId, name: '', grams: 1, pack: 1, min: 0, since: '' }] };
+  const seen = new Map<string, boolean>();
+  const fits = (id: string) => {
+    if (!seen.has(id)) seen.set(id, stocksFor(alone, id).length > 0);
+    return seen.get(id)!;
+  };
+  return allRecipes(state).filter((r) => r.ingredients.some((i) => fits(i.foodId))).length;
 }
 
 /** Aliments d'une entrée, recettes détaillées. */
@@ -100,13 +145,12 @@ export function foodsIn(state: AppState, e: Entry): { foodId: string; name: stri
   return (recipe?.ingredients ?? []).map((i) => ({ foodId: i.foodId, name: i.name, grams: (i.grams * e.grams) / 100 / recipe!.servings }));
 }
 
-function used(state: AppState, key: string, day: Day | undefined, sum: Map<string, number>, sign: number) {
+/** Ce que mange une journée, aliment par aliment. */
+function used(state: AppState, day: Day | undefined, sum: Map<string, number>, sign: number) {
   for (const e of dayEntries(day)) for (const f of foodsIn(state, e)) {
     // Un plat se cuisine pour toute la table, comme dans la liste de courses.
     const people = e.unit === 'serving' ? state.shopping.people : 1;
-    const s = stockFor(state, f.foodId);
-    // Un repas noté pour un jour d'avant la réserve avait déjà été mangé.
-    if (s && key >= s.item.since) sum.set(s.item.id, (sum.get(s.item.id) ?? 0) + sign * f.grams * s.factor * people);
+    sum.set(f.foodId, (sum.get(f.foodId) ?? 0) + sign * f.grams * people);
   }
 }
 
@@ -117,14 +161,25 @@ function used(state: AppState, key: string, day: Day | undefined, sum: Map<strin
 export function followJournal(before: AppState, after: AppState): AppState {
   // Réserves modifiées en même temps : une sauvegarde restaurée, déjà à jour.
   if (before.days === after.days || before.pantry !== after.pantry || !after.pantry.length) return after;
-  const sum = new Map<string, number>();
+  const left = new Map(after.pantry.map((s) => [s.id, s.grams]));
+  let changed = false;
   for (const key of new Set([...Object.keys(before.days), ...Object.keys(after.days)])) {
     if (before.days[key] === after.days[key]) continue;
-    used(after, key, before.days[key], sum, -1);
-    used(after, key, after.days[key], sum, 1);
+    const sum = new Map<string, number>();
+    used(after, before.days[key], sum, -1);
+    used(after, after.days[key], sum, 1);
+    for (const [foodId, grams] of sum) {
+      if (Math.abs(grams) < 1e-6) continue;
+      // Un repas noté pour un jour d'avant la réserve avait déjà été mangé.
+      const stocks = stocksFor(after, foodId).filter((s) => key >= s.item.since);
+      if (!stocks.length) continue;
+      changed = true;
+      if (grams > 0) take(left, stocks, grams);
+      else giveBack(left, stocks, -grams);
+    }
   }
-  if (![...sum.values()].some((n) => Math.abs(n) > 1e-6)) return after;
-  return { ...after, pantry: after.pantry.map((s) => ({ ...s, grams: Math.round((s.grams - (sum.get(s.id) ?? 0)) * 100) / 100 })) };
+  if (!changed) return after;
+  return { ...after, pantry: after.pantry.map((s) => ({ ...s, grams: Math.round(left.get(s.id)! * 100) / 100 })) };
 }
 
 export const inStock = (s: StockItem) => Math.max(0, s.grams);
@@ -134,6 +189,8 @@ export const addPacks = (state: AppState, id: string, packs: number): AppState =
 
 /** Seuil proposé : un paquet pour les petits formats, un quart pour les gros. */
 export const defaultMin = (pack: number) => (pack <= 60 ? pack * 2 : pack <= 400 ? pack : Math.round(pack / 4));
+/** Pour un produit scanné : le racheter avant la fin pour les gros paquets, une fois fini pour les autres. */
+export const scannedMin = (pack: number) => (pack > 400 ? Math.round(pack / 4) : 0);
 export const STAPLES = [...STAPLE_LIST.map(staple(false)), ...FRESH_LIST.map(staple(true))];
 
 /** À ce compte, on préfère encore cuisiner que retourner aux courses. */
@@ -141,23 +198,23 @@ const CLOSE = 0.9;
 
 /** Pour chercher vite, dans beaucoup de recettes, ce qui manque en réserve. Donne les noms à acheter, et combien d'ingrédients sont pris en réserve. */
 export function stockCheck(state: AppState): (items: { foodId: string; name: string; grams: number }[]) => { missing: string[]; used: number } {
-  const seen = new Map<string, ReturnType<typeof stockFor>>();
+  const seen = new Map<string, Stock[]>();
   return (items) => {
-    const left = new Map<string, number>();
+    const left = new Map(state.pantry.map((s) => [s.id, inStock(s)]));
     const missing = new Set<string>();
     let used = 0;
     for (const i of items) {
-      if (!seen.has(i.foodId)) seen.set(i.foodId, stockFor(state, i.foodId));
-      const s = seen.get(i.foodId);
-      if (!s) {
+      if (!seen.has(i.foodId)) seen.set(i.foodId, stocksFor(state, i.foodId));
+      const stocks = seen.get(i.foodId)!;
+      if (!stocks.length) {
         if (!isBasic(findFood(state, i.foodId)?.code)) missing.add(i.name);
         continue;
       }
-      const need = i.grams * s.factor * CLOSE;
-      const have = left.get(s.item.id) ?? inStock(s.item);
+      const need = i.grams * CLOSE;
+      const have = available(left, stocks);
       if (need > have || !have) missing.add(i.name);
       else used++;
-      left.set(s.item.id, have - need);
+      take(left, stocks, need);
     }
     return { missing: [...missing].map((n) => n.replace(/,.*| \(\d+\)$/, '')), used };
   };

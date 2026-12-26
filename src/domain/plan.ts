@@ -1,7 +1,7 @@
 import { addDays } from './dates';
 import { findFood, FOODS } from './foods';
 import { ideas } from './ideas';
-import { inStock, isBasic, STAPLES, stockFor } from './pantry';
+import { available, inStock, isBasic, STAPLES, stocksFor, take } from './pantry';
 import { perServing, allRecipes, findRecipe, recipeEntry } from './recipes';
 import { matching } from './savedMeals';
 import { total } from './nutrition';
@@ -121,9 +121,11 @@ export interface Restock { item: StockItem; stock: number; need: number; packs: 
 /** Réserves à racheter : sous leur seuil, une fois retirés les repas prévus. */
 export function restock(state: AppState, today: string): Restock[] {
   const need = new Map<string, number>();
+  const left = new Map(state.pantry.map((s) => [s.id, inStock(s)]));
   for (const { e, factor } of planned(state, today)) {
-    const s = stockFor(state, e.foodId);
-    if (s) need.set(s.item.id, (need.get(s.item.id) ?? 0) + e.grams * factor * s.factor);
+    const stocks = stocksFor(state, e.foodId);
+    if (stocks.every((s) => s.item.auto)) continue;
+    for (const [id, g] of take(left, stocks, e.grams * factor)) need.set(id, (need.get(id) ?? 0) + g);
   }
   return state.pantry.flatMap((item) => {
     if (item.auto) return [];
@@ -140,10 +142,10 @@ export function shoppingList(state: AppState, today: string): Line[] {
   const left = new Map(state.pantry.map((s) => [s.id, inStock(s)]));
   const sources = new Map<string, { name: string; grams: number; count: number | null; key: string; missing: boolean }[]>();
   for (const { key, e, factor, missing } of planned(state, today)) {
-    const stock = stockFor(state, e.foodId);
-    if (stock && !stock.item.auto) continue;
+    const stocks = stocksFor(state, e.foodId);
+    if (stocks.some((s) => !s.item.auto)) continue;
     // Déjà promis à un repas dont les achats sont faits.
-    if (stock && state.shopping.put?.[`${key}|${e.foodId}`] !== undefined) left.set(stock.item.id, left.get(stock.item.id)! - e.grams * factor * stock.factor);
+    if (stocks.length && state.shopping.put?.[`${key}|${e.foodId}`] !== undefined) take(left, stocks, e.grams * factor);
     const n = e.name.match(COUNT);
     const list = sources.get(e.foodId) ?? [];
     list.push({ name: e.name.replace(COUNT, ''), grams: e.grams * factor, count: n ? Number(n[1]) * factor : null, key: `${key}|${e.foodId}`, missing });
@@ -152,9 +154,9 @@ export function shoppingList(state: AppState, today: string): Line[] {
   return [...sources].flatMap(([id, list]): Line[] => {
     let todo = list.filter((s) => !bought.has(s.key));
     const sum = todo.reduce((n, s) => n + s.grams, 0);
-    const stock = stockFor(state, id);
-    const cover = stock && !todo.some((s) => s.missing) ? Math.min(sum, Math.max(0, left.get(stock.item.id)! / stock.factor)) : 0;
-    if (cover) left.set(stock!.item.id, left.get(stock!.item.id)! - cover * stock!.factor);
+    const stocks = stocksFor(state, id);
+    const cover = todo.some((s) => s.missing) ? 0 : Math.min(sum, available(left, stocks));
+    if (cover) take(left, stocks, cover);
     if (cover && sum - cover < 0.5) {
       if (todo.length === list.length) return [];
       todo = [];
@@ -189,7 +191,7 @@ export function amount(l: Pick<Line, 'grams' | 'count' | 'missing'>): string {
 /** Coche ou décoche une ligne. Ce qui est acheté rejoint les réserves, sauf huile et épices, qu'on ne compte pas. */
 export function toggleLine(state: AppState, line: Line, today: string): AppState {
   const rest = state.shopping.bought.filter((k) => !line.keys.includes(k));
-  const stock = stockFor(state, line.id);
+  const stock = stocksFor(state, line.id)[0];
   const store = (grams: number): StockItem[] => {
     if (stock) return state.pantry.map((s) => (s.id === stock.item.id ? { ...s, grams: Math.round(((grams > 0 ? inStock(s) : s.grams) + grams * stock.factor) * 100) / 100 } : s));
     if (grams <= 0) return state.pantry;

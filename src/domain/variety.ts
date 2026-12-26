@@ -27,7 +27,7 @@ export function suggestions(state: AppState, today: string, turn: number, max = 
       const code = findFood(state, f.foodId)?.code;
       if (code) count.set(code, (count.get(code) ?? 0) + 1);
     }
-  const known = new Set([...count.keys(), ...state.pantry.map((s) => findFood(state, s.foodId)?.code ?? s.foodId)]);
+  const known = new Set([...count.keys(), ...state.pantry.map((s) => findFood(state, s.as ?? s.foodId)?.code ?? s.foodId)]);
   const families = new Set([...known].map(familyOf).filter(Boolean));
   const listed = new Set(state.shopping.extras.map((x) => normalize(x.name)));
   const taken = new Set<string>();

@@ -69,6 +69,8 @@ function food(v: unknown): Food | null {
   const n = nutrients(v);
   if (!n || !isObj(v) || typeof v.id !== 'string' || typeof v.name !== 'string' || !num(v.portion, 1, 10000)) return null;
   const f: Food = { ...n, ...extraValues(v, 100), id: v.id, name: v.name, portion: v.portion, portionLabel: String(v.portionLabel ?? 'portion'), custom: true };
+  if (num(v.pack, 1, 50000)) f.pack = v.pack;
+  if (typeof v.like === 'string') f.like = v.like;
   return typeof v.barcode === 'string' && /^\d{8,13}$/.test(v.barcode) ? { ...f, barcode: v.barcode } : f;
 }
 
@@ -100,7 +102,7 @@ const extra = (v: unknown) =>
 function stockItem(v: unknown): StockItem | null {
   if (!isObj(v) || typeof v.id !== 'string' || typeof v.foodId !== 'string' || typeof v.name !== 'string' || !v.name.trim() || !isKey(v.since)) return null;
   if (!num(v.grams, -1e6, 1e6) || !num(v.pack, 1, 50000) || !num(v.min, 0, 1e6)) return null;
-  return { id: v.id, foodId: v.foodId, name: v.name, grams: v.grams, pack: v.pack, min: v.min, since: v.since, ...(v.auto === true && { auto: true }) };
+  return { id: v.id, foodId: v.foodId, name: v.name, grams: v.grams, pack: v.pack, min: v.min, since: v.since, ...(v.auto === true && { auto: true }), ...(typeof v.as === 'string' && { as: v.as }) };
 }
 
 function supplement(v: unknown): Supplement | null {

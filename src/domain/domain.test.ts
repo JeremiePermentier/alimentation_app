@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { addDays, daysBetween, isKey } from './dates';
 import { FOODS, findFood, frequentFoods, searchFoods } from './foods';
 import { bestStreak, computeTarget, currentTarget, proteinCapped, dayTarget, deficitBlocked, emptyDay, streak, total } from './nutrition';
-import { cleanBarcode, parseProduct } from './products';
+import { cleanBarcode, LIKE, likeOf, parseProduct } from './products';
 import { matchesFilter, perServing, recipeEntry, RECIPES } from './recipes';
 import { burned, lastExercise, SPORTS, weightOn } from './sports';
 import { calendarFile, firstDate, googleLink, REMINDERS } from './reminders';
@@ -18,7 +18,7 @@ import { proteinMeal, supplementReminder } from './supplements';
 import { initialState, parseState } from './state';
 import { kcalGoal, sharesTotal } from './shares';
 import { DEFAULT_SHARES, type AppState, type Entry, type Profile, type StockItem } from './types';
-import { addPacks, followJournal, inStock, STAPLES, stockCheck, storable } from './pantry';
+import { addPacks, followJournal, inStock, recipesWith, STAPLES, stockCheck, storable } from './pantry';
 import { suggestions, SWAPS } from './variety';
 
 /** Le même état avec les protéines par kilo, qui demandent un objectif calculé. */
@@ -681,6 +681,65 @@ describe('répartition des repas', () => {
     const { mealShares: _gone, ...old } = initialState();
     expect(parseState(JSON.parse(JSON.stringify(old)))!.mealShares).toEqual(DEFAULT_SHARES);
     expect(parseState(JSON.parse(JSON.stringify({ ...old, mealShares: { breakfast: 50, lunch: 60, dinner: 0, snacks: 0 } })))!.mealShares).toEqual(DEFAULT_SHARES);
+  });
+});
+
+describe('produits scannés en réserve', () => {
+  const key = '2026-12-25';
+  const off = (tags: string[], more: object = {}) => ({ status: 1, product: { product_name: 'Produit', categories_tags: tags.map((x) => `en:${x}`), nutriments: { 'energy-kcal_100g': 350, proteins_100g: 12, carbohydrates_100g: 70, fat_100g: 1 }, ...more } });
+  const read = (tags: string[], more?: object) => { const r = parseProduct(off(tags, more), '8076800195057'); return r.kind === 'found' ? r.food : null; };
+  const scan = (id: string, as: string | undefined, grams: number): StockItem => ({ id, foodId: `off-${id}`, name: id, grams, pack: 500, min: 0, since: key, ...(as && { as }) });
+  const base = (...pantry: StockItem[]): AppState => ({ ...initialState(), profile: p, pantry });
+  const eat = (s: AppState, foodId: string, grams: number) => {
+    const day = s.days[key] ?? emptyDay();
+    return followJournal(s, { ...s, days: { ...s.days, [key]: { ...day, meals: { ...day.meals, lunch: [...day.meals.lunch, { ...e(100), foodId, grams }] } } } });
+  };
+  it('lit le poids du paquet et l’aliment courant', () => {
+    expect(read(['pastas', 'dry-pastas', 'penne'], { product_quantity: 500 })).toMatchObject({ pack: 500, like: 'ciqual-9810' });
+    expect(read(['canned-tunas'], { product_quantity: '200', drained_weight: '140 g' })).toMatchObject({ pack: 140, like: 'thon-en-conserve-au-naturel' });
+    expect(read(['canned-tunas'], { product_quantity: 160, quantity: '160g (120g net égoutté)' })?.pack).toBe(120);
+    expect(read(['canned-tunas'], { product_quantity: 400, quantity: '400 g, poids net égoutté : 265 g' })?.pack).toBe(265);
+    expect(read(['chicken-eggs'], { quantity: '6 œufs' })).toMatchObject({ pack: 330, like: findFood(initialState(), 'ciqual-22000')!.id });
+    expect(read(['spreads'], { categories_properties: { 'ciqual_food_code:en': '31032' } })?.like).toBe('pate-a-tartiner');
+    expect(read(['chicken-breasts', 'breaded-chicken-breasts'])?.like).toBeUndefined();
+    expect(read([], { product_quantity: 'abc', categories_tags: 'x' })).not.toHaveProperty('pack');
+  });
+  it('relie chaque catégorie connue à un aliment utilisé dans une recette', () => {
+    for (const tag of LIKE.keys()) {
+      const id = likeOf([tag], '');
+      expect(id, tag).toBeTruthy();
+      expect(recipesWith(initialState(), id!), tag).toBeGreaterThan(0);
+    }
+  });
+  it('sert aux recettes, sauf sans association', () => {
+    const pasta = [{ foodId: 'ciqual-9810', name: 'Pâtes', grams: 300 }];
+    expect(stockCheck(base(scan('a', 'ciqual-9810', 500)))(pasta).missing).toEqual([]);
+    expect(stockCheck(base(scan('a', undefined, 500)))(pasta).missing).toEqual(['Pâtes']);
+    // deux marques s'additionnent
+    expect(stockCheck(base(scan('a', 'ciqual-9810', 200), scan('b', 'ciqual-9810', 200)))(pasta).missing).toEqual([]);
+    expect(stockCheck(base(scan('a', 'ciqual-9810', 100), scan('b', 'ciqual-9810', 100)))(pasta).missing).toEqual(['Pâtes']);
+  });
+  it('finit un paquet avant l’autre, et rend tout si on retire le repas', () => {
+    const s = base(scan('a', 'ciqual-9810', 200), scan('b', 'ciqual-9810', 500));
+    const after = eat(s, 'ciqual-9810', 300);
+    expect(after.pantry.map((x) => x.grams)).toEqual([0, 400]);
+    const back = followJournal(after, { ...after, days: {} });
+    expect(back.pantry.reduce((n, x) => n + x.grams, 0)).toBe(700);
+    // le produit exact d'abord
+    expect(eat(s, 'off-b', 100).pantry.map((x) => x.grams)).toEqual([200, 400]);
+    // noté cuit, compté en sec ; et l'inverse pour un riz déjà cuit
+    expect(eat(s, 'pates-cuites', 100).pantry[0].grams).toBeGreaterThan(130);
+    expect(eat(base(scan('r', 'riz-blanc-cuit', 500)), 'ciqual-9119', 100).pantry[0].grams).toBeLessThan(300);
+  });
+  it('ne redemande pas ce que deux paquets couvrent', () => {
+    const r = RECIPES.find((x) => x.ingredients.some((i) => i.foodId === 'ciqual-9810'))!;
+    const s = plan(base(scan('a', 'ciqual-9810', 1), scan('b', 'ciqual-9810', 5000)), key, 'dinner', { id: r.id, name: r.name, kcal: 0, protein: 0, servings: 1, recipe: r }, 1, 'k', key);
+    expect(shoppingList(s, key).some((l) => l.id === 'ciqual-9810')).toBe(false);
+    expect(restock(s, key).map((x) => x.item.id)).toEqual(['a']);
+    expect(restock({ ...s, pantry: [scan('b', 'ciqual-9810', 5000)] }, key)).toEqual([]);
+    const f = read(['pastas'], { product_quantity: 500 })!;
+    const saved = { ...s, customFoods: [f] };
+    expect(parseState(JSON.parse(JSON.stringify(saved)))).toEqual(saved);
   });
 });
 

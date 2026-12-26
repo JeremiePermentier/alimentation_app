@@ -95,20 +95,26 @@ function Camera({ onCode }: { onCode: (code: string) => void }) {
   );
 }
 
-export function ScanScreen({ date, meal }: At) {
+/** Sans `at` : pour ranger le produit dans les réserves. */
+export function ScanScreen({ at }: { at?: At }) {
   const [status, setStatus] = useState<Status>({ kind: 'scanning' });
   const [typed, setTyped] = useState('');
   const [invalid, setInvalid] = useState(false);
   const request = useRef<AbortController>(null);
   useEffect(() => () => request.current?.abort(), []);
 
-  const openFood = (id: string) => replace(`/aliment/${date}/${meal}/${encodeURIComponent(id)}`);
-  const complete = (draft: Draft) => replace(`/creer/${date}/${meal}`, { draft });
+  const openFood = (id: string) => {
+    if (at) return replace(`/aliment/${at.date}/${at.meal}/${encodeURIComponent(id)}`);
+    const stock = getState().pantry.find((s) => s.foodId === id);
+    replace(stock ? `/reserve/${stock.id}` : `/reserve-produit/${encodeURIComponent(id)}`, { scanned: true });
+  };
+  const complete = (draft: Draft) => replace(at ? `/creer/${at.date}/${at.meal}` : '/creer-reserve', { draft });
 
   const search = async (code: string) => {
     // Déjà scanné : la fiche est sur le téléphone, avec vos corrections éventuelles.
     const known = getState().customFoods.find((f) => f.barcode === code);
-    if (known) return openFood(known.id);
+    // Scanné avant les réserves : il manque le poids du paquet et l'aliment des recettes.
+    if (known && (at || known.pack || known.like)) return openFood(known.id);
     setStatus({ kind: 'searching', code });
     request.current?.abort();
     const controller = new AbortController();
@@ -117,13 +123,19 @@ export function ScanScreen({ date, meal }: At) {
     try {
       const result = await lookupProduct(code, controller.signal);
       if (controller.signal.aborted) return;
-      if (result.kind === 'found') {
+      if (known) {
+        const { pack, like } = result.kind === 'found' ? result.food : result.kind === 'partial' ? result.draft : {};
+        update((s) => ({ ...s, customFoods: s.customFoods.map((f) => (f.id === known.id ? { ...f, ...(pack && { pack }), ...(like && { like }) } : f)) }));
+        openFood(known.id);
+      } else if (result.kind === 'found') {
         update((s) => ({ ...s, customFoods: [result.food, ...s.customFoods] }));
         openFood(result.food.id);
       } else if (result.kind === 'partial') setStatus(result);
       else setStatus({ kind: 'missing', code });
     } catch {
-      if (!controller.signal.aborted || controller.signal.reason === 'timeout') setStatus({ kind: 'failed', code });
+      if (controller.signal.aborted && controller.signal.reason !== 'timeout') return;
+      if (known) openFood(known.id);
+      else setStatus({ kind: 'failed', code });
     } finally {
       clearTimeout(timeout);
     }
@@ -133,11 +145,12 @@ export function ScanScreen({ date, meal }: At) {
     setInvalid(!code);
     if (code) void search(code);
   };
+  const common = !at && <button type="button" className="btn outline" onClick={() => replace('/reserve')}>Choisir un aliment courant</button>;
   const again = <button type="button" className="btn soft" onClick={() => setStatus({ kind: 'scanning' })}>Scanner un autre produit</button>;
 
   return (
     <main className="screen">
-      <PageHeader title="Scanner un produit" parent={`/ajouter/${date}/${meal}`} />
+      <PageHeader title="Scanner un produit" sub={at ? undefined : 'Pour vos réserves'} parent={at ? `/ajouter/${at.date}/${at.meal}` : '/reserves'} />
       {status.kind === 'scanning' && (
         <>
           <Camera onCode={(code) => void search(code)} />
@@ -145,7 +158,7 @@ export function ScanScreen({ date, meal }: At) {
             <Field label="Ou tapez les chiffres du code" value={typed} onChange={setTyped} error={invalid && 'Ce code n’est pas valide : vérifiez les 8 ou 13 chiffres.'} />
             <button type="submit" className="btn soft"><Icon name="search" size={20} />Chercher</button>
           </form>
-          <p className="note">Seul le code-barres est envoyé à Open Food Facts, une base publique et collaborative. Votre journal reste sur ce téléphone.</p>
+          <p className="note">Seul le code-barres est envoyé à Open Food Facts, une base publique et collaborative. Votre journal et vos réserves restent sur ce téléphone.</p>
         </>
       )}
       {status.kind === 'searching' && <p role="status" className="card">Recherche du produit {status.code}…</p>}
@@ -154,6 +167,7 @@ export function ScanScreen({ date, meal }: At) {
           <h2>Produit inconnu</h2>
           <p>Le code {status.code} n’est pas dans Open Food Facts. Créez l’aliment avec les valeurs de l’étiquette : il sera reconnu au prochain scan.</p>
           <button type="button" className="btn primary" onClick={() => complete({ barcode: status.code, name: '' })}>Créer l’aliment</button>
+          {common}
           {again}
         </section>
       )}
@@ -162,6 +176,7 @@ export function ScanScreen({ date, meal }: At) {
           <h2>{status.draft.name || 'Produit sans nom'}</h2>
           <p>La fiche de ce produit est incomplète ou incohérente. Vérifiez-la avec l’étiquette.</p>
           <button type="button" className="btn primary" onClick={() => complete(status.draft)}>Compléter la fiche</button>
+          {common}
           {again}
         </section>
       )}
@@ -171,6 +186,7 @@ export function ScanScreen({ date, meal }: At) {
           <p>Vérifiez votre connexion. Hors connexion, seuls les produits déjà scannés sont reconnus.</p>
           <button type="button" className="btn primary" onClick={() => void search(status.code)}>Réessayer</button>
           <button type="button" className="btn outline" onClick={() => complete({ barcode: status.code, name: '' })}>Créer l’aliment</button>
+          {common}
           {again}
         </section>
       )}
