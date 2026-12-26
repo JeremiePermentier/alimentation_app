@@ -1,7 +1,7 @@
 import { CIQUAL_GROUPS, CIQUAL_TABLE } from './ciqualTable';
 import { COMMON_FOODS } from './commonFoods';
 import { dayEntries } from './nutrition';
-import type { AppState, Food } from './types';
+import type { AppState, Food, MealId } from './types';
 
 export const normalize = (s: string) =>
   s.toLowerCase().replace(/œ/g, 'oe').replace(/’/g, "'").normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
@@ -84,6 +84,18 @@ export function searchFoods(foods: Food[], query: string): Food[] {
     .map((food) => ({ food, rank: score(food) }))
     .sort((a, b) => a.rank - b.rank || a.food.name.length - b.food.name.length)
     .map(({ food }) => food);
+}
+
+/** La quantité proposée : celle de la dernière fois, d'abord au même repas ; sinon la portion usuelle. */
+export function usualGrams(state: AppState, food: Food, meal: MealId): number {
+  let other: number | undefined;
+  for (const key of Object.keys(state.days).sort().reverse()) {
+    const { meals } = state.days[key];
+    const same = meals[meal].findLast((e) => e.foodId === food.id);
+    if (same) return same.grams;
+    other ??= dayEntries(state.days[key]).findLast((e) => e.foodId === food.id)?.grams;
+  }
+  return other ?? food.portion;
 }
 
 /** Les aliments les plus consignés, complétés par quelques classiques. */

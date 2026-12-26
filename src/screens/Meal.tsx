@@ -6,7 +6,8 @@ import { proteinAim } from '../domain/protein';
 import { kcalGoal, tens } from '../domain/shares';
 import { MEALS, type Food, type MealId } from '../domain/types';
 import { back, navigate } from '../router';
-import { addFood, newId, updateMeal, useAppState } from '../store';
+import { newId, updateMeal, useAppState } from '../store';
+import { FoodRow } from './FoodRow';
 import { PlannedCard } from './Menus';
 import { MealExtras } from './Extras';
 import { SavedMealsCard, SaveMealButton } from './SavedMeals';
@@ -100,20 +101,11 @@ export function AddScreen({ date, meal }: At) {
       )}
       {!entries.length && !query && <CopyButton date={date} meal={meal} />}
       <section className="card list" aria-label="Aliments">
-        {foods.map((f) => {
-          const added = entries.filter((e) => e.foodId === f.id);
-          return (
-            <div className="row" key={f.id}>
-              <button type="button" className="row-main" onClick={() => navigate(`/aliment/${date}/${meal}/${encodeURIComponent(f.id)}`)}>
-                <span className="grow"><b>{f.name}</b><small>{f.portionLabel} ({dec(f.portion)} g), {int((f.kcal * f.portion) / 100)} kcal</small></span>
-              </button>
-              {f.custom && tab === 'mine' && <IconButton icon="edit" label={`Modifier ${f.name}`} onClick={() => navigate(`/creer/${date}/${meal}/${f.id}`)} />}
-              {added.length
-                ? <IconButton icon="check" label={`Retirer ${f.name}`} tone="lime" onClick={() => updateMeal(date, meal, (l) => l.filter((e) => e.id !== added.at(-1)!.id))} />
-                : <IconButton icon="plus" label={`Ajouter ${f.name}`} onClick={() => addFood(date, meal, f, f.portion)} />}
-            </div>
-          );
-        })}
+        {foods.map((f) => (
+          <FoodRow key={f.id} date={date} meal={meal} food={f}>
+            {f.custom && tab === 'mine' && <IconButton icon="edit" label={`Modifier ${f.name}`} onClick={() => navigate(`/creer/${date}/${meal}/${f.id}`)} />}
+          </FoodRow>
+        ))}
         {!foods.length && <p className="empty">{emptyText}</p>}
         {found.length > foods.length && <p className="empty">{int(found.length - foods.length)} autres résultats : précisez votre recherche.</p>}
       </section>

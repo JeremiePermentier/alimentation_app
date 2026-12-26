@@ -1,12 +1,14 @@
 import { useState } from 'react';
 import { ENOUGH, mealAim, pantryIdeas, proteinFoods, type Idea, type IdeaFilter } from '../domain/ideas';
+import { usualGrams } from '../domain/foods';
 import { stockCheck } from '../domain/pantry';
 import { mealPassed } from '../domain/protein';
 import { matching } from '../domain/savedMeals';
 import { MEALS, type MealId } from '../domain/types';
 import { back, navigate } from '../router';
-import { addFood, getState, newId, updateMeal, useAppState } from '../store';
-import { dec, Icon, IconButton, int, PageHeader, portions, useHistoryState } from '../ui';
+import { getState, newId, updateMeal, useAppState } from '../store';
+import { Icon, IconButton, int, PageHeader, portions, useHistoryState } from '../ui';
+import { FoodRow } from './FoodRow';
 import { Plate } from './Recipes';
 
 const TITLE: Record<MealId, string> = {
@@ -38,7 +40,7 @@ export function IdeasScreen({ date, meal }: { date: string; meal: MealId }) {
     // Réserves suffisantes : les compléments aussi viennent des réserves.
     const only = pantryIdeas(s, date, meal, now).ready.length >= ENOUGH;
     const check = stockCheck(s);
-    return { state: s, now, aim, foods: only ? foods.filter((f) => !check([{ foodId: f.id, name: f.name, grams: f.portion }]).missing.length) : foods };
+    return { state: s, now, aim, foods: only ? foods.filter((f) => !check([{ foodId: f.id, name: f.name, grams: usualGrams(s, f, meal) }]).missing.length) : foods };
   });
   const { aim, foods } = start;
   const { ready, others } = pantryIdeas(start.state, date, meal, start.now, filter);
@@ -84,19 +86,7 @@ export function IdeasScreen({ date, meal }: { date: string; meal: MealId }) {
       {foods.length > 0 && filter === 'all' && (
         <section className="card list" aria-label="Aliments riches en protéines">
           <h2 className="list-title">Pour compléter en protéines</h2>
-          {foods.map((f) => {
-            const added = entries.filter((e) => e.foodId === f.id);
-            return (
-              <div className="row" key={f.id}>
-                <button type="button" className="row-main" onClick={() => navigate(`/aliment/${date}/${meal}/${encodeURIComponent(f.id)}`)}>
-                  <span className="grow"><b>{f.name}</b><small>{f.portionLabel} ({dec(f.portion)} g), {int((f.kcal * f.portion) / 100)} kcal, {int((f.protein * f.portion) / 100)} g de protéines</small></span>
-                </button>
-                {added.length
-                  ? <IconButton icon="check" label={`Retirer ${f.name}`} tone="lime" onClick={() => updateMeal(date, meal, (l) => l.filter((e) => e.id !== added.at(-1)!.id))} />
-                  : <IconButton icon="plus" label={`Ajouter ${f.name}`} onClick={() => addFood(date, meal, f, f.portion)} />}
-              </div>
-            );
-          })}
+          {foods.map((f) => <FoodRow key={f.id} date={date} meal={meal} food={f} protein />)}
         </section>
       )}
       <div className="action"><button type="button" className="btn primary" onClick={() => back('/')}>Terminer</button></div>

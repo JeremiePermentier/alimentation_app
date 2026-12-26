@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { addDays, daysBetween, isKey } from './dates';
-import { FOODS, findFood, frequentFoods, searchFoods } from './foods';
+import { FOODS, findFood, frequentFoods, searchFoods, usualGrams } from './foods';
 import { bestStreak, computeTarget, currentTarget, proteinCapped, dayTarget, deficitBlocked, emptyDay, streak, total } from './nutrition';
 import { cleanBarcode, LIKE, likeOf, parseProduct } from './products';
 import { matchesFilter, perServing, recipeEntry, RECIPES } from './recipes';
@@ -681,6 +681,21 @@ describe('répartition des repas', () => {
     const { mealShares: _gone, ...old } = initialState();
     expect(parseState(JSON.parse(JSON.stringify(old)))!.mealShares).toEqual(DEFAULT_SHARES);
     expect(parseState(JSON.parse(JSON.stringify({ ...old, mealShares: { breakfast: 50, lunch: 60, dinner: 0, snacks: 0 } })))!.mealShares).toEqual(DEFAULT_SHARES);
+  });
+});
+
+describe('quantité proposée', () => {
+  const oats = findFood(initialState(), 'flocons-d-avoine')!;
+  const day = (meals: Partial<Record<'breakfast' | 'snacks', number[]>>) => ({
+    ...emptyDay(),
+    meals: { ...emptyDay().meals, ...Object.fromEntries(Object.entries(meals).map(([m, l]) => [m, l.map((grams, i) => ({ ...e(370, grams), id: `${m}${i}`, foodId: oats.id }))])) },
+  });
+  it('reprend la dernière fois, d’abord au même repas', () => {
+    expect(usualGrams(initialState(), oats, 'breakfast')).toBe(50);
+    const s: AppState = { ...initialState(), days: { '2026-12-25': day({ breakfast: [60, 70] }), '2026-12-20': day({ breakfast: [40] }), '2026-12-26': day({ snacks: [30] }) } };
+    expect(usualGrams(s, oats, 'breakfast')).toBe(70);
+    expect(usualGrams(s, oats, 'snacks')).toBe(30);
+    expect(usualGrams(s, oats, 'dinner')).toBe(30);
   });
 });
 

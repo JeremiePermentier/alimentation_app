@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { findFood } from '../domain/foods';
+import { findFood, usualGrams } from '../domain/foods';
 import type { Draft } from '../domain/products';
 import { pickExtra, scale } from '../domain/nutrition';
 import { MEALS, type Food, type MealId } from '../domain/types';
@@ -15,7 +15,7 @@ export function FoodScreen({ date, meal, foodId, entryId }: At & { foodId?: stri
   const state = useAppState();
   const entry = state.days[date]?.meals[meal].find((e) => e.id === entryId);
   const food = findFood(state, entry?.foodId ?? foodId ?? '');
-  const [text, setText] = useState(() => String(entry?.grams ?? food?.portion ?? 100).replace('.', ','));
+  const [text, setText] = useState(() => String(entry?.grams ?? (food ? usualGrams(state, food, meal) : 100)).replace('.', ','));
   const parent = `/${entryId ? 'repas' : 'ajouter'}/${date}/${meal}`;
   const source = entry?.per100 ?? food;
   if (!source) return <main className="screen"><PageHeader title="Aliment introuvable" parent={parent} /></main>;
