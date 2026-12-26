@@ -9,7 +9,7 @@ import { calendarFile, firstDate, googleLink, REMINDERS } from './reminders';
 import { adjustment, shouldNotify } from './adjust';
 import { fromMuscu, importMuscu, readPaste } from './muscu';
 import { ENOUGH, ideas, mealAim, pantryIdeas, proteinFoods } from './ideas';
-import { aisleOf, amount, choices, plan, plannedFor, restock, shoppingList, shoppingText, toggleLine, unplan } from './plan';
+import { aisleOf, amount, byStock, choices, plan, planMissing, type Choice, plannedFor, restock, shoppingList, shoppingText, toggleLine, unplan } from './plan';
 import { extrasOf } from './extras';
 import { mondayOf, reviewToAnnounce, weekAdvice, weekReview } from './review';
 import { mealPassed, proteinAim } from './protein';
@@ -681,6 +681,53 @@ describe('répartition des repas', () => {
     const { mealShares: _gone, ...old } = initialState();
     expect(parseState(JSON.parse(JSON.stringify(old)))!.mealShares).toEqual(DEFAULT_SHARES);
     expect(parseState(JSON.parse(JSON.stringify({ ...old, mealShares: { breakfast: 50, lunch: 60, dinner: 0, snacks: 0 } })))!.mealShares).toEqual(DEFAULT_SHARES);
+  });
+});
+
+describe('menus selon les réserves', () => {
+  const key = '2026-12-25';
+  const now = new Date(2026, 11, 25, 10);
+  const full = (grams: number): AppState => ({ ...initialState(), profile: p, weights: { [key]: 75 }, pantry: STAPLES.map((s) => ({ id: s.food.id, foodId: s.food.id, name: s.name, grams, pack: 100, min: 0, since: key })) });
+  const add = (s: AppState, date: string, c: Choice, id: string) => plan(s, date, 'dinner', c, c.servings, id, key);
+  it('ne montre que les plats réalisables dès qu’il y en a assez', () => {
+    expect(byStock(choices({ ...full(0), pantry: [] }, key, 'dinner', now))).toBeNull();
+    expect(byStock(choices(full(2000), key, 'breakfast', now))).toBeNull();
+    const list = choices(full(2000), key, 'dinner', now);
+    expect(list.length).toBe(RECIPES.length);
+    expect(byStock(list)!.ready.length).toBeGreaterThanOrEqual(ENOUGH);
+    expect(byStock(list)!.others).toEqual([]);
+    const poor = byStock(choices({ ...full(0), pantry: full(500).pantry.slice(0, 2) }, key, 'dinner', now))!;
+    expect(poor.ready.length).toBeLessThan(ENOUGH);
+    expect(poor.others.length).toBeGreaterThan(20);
+  });
+  it('met de côté ce que les autres repas utiliseront, sans promettre deux fois', () => {
+    let s = full(300);
+    let days = 0;
+    for (; days < 7; days++) {
+      const date = addDays(key, days);
+      const [c] = byStock(choices(s, date, 'dinner', now))!.ready;
+      if (!c) break;
+      s = add(s, date, c, `d${days}`);
+      // tous les repas prévus restent possibles ensemble
+      expect([...planMissing(s, key).values()].flat(), c.name).toEqual([]);
+    }
+    expect(days).toBeGreaterThan(1);
+    const before = byStock(choices(full(300), addDays(key, 6), 'dinner', now))!.ready.length;
+    expect(byStock(choices(s, addDays(key, 6), 'lunch', now))!.ready.length).toBeLessThan(before);
+  });
+  it('ne compte pas contre lui un plat déjà prévu à ce repas', () => {
+    const s = full(300);
+    const [c] = byStock(choices(s, key, 'dinner', now))!.ready;
+    const after = add(s, key, c, 'x');
+    expect(choices(after, key, 'dinner', now).find((x) => x.id === c.id)!.missing).toEqual([]);
+  });
+  it('sert les premiers repas d’abord', () => {
+    const recipe = { id: 'r', name: 'Pâtes', servings: 1, minutes: 10, custom: true, vegetarian: true, steps: [], ingredients: [{ ...e(350, 100), foodId: 'ciqual-9810', name: 'Pâtes sèches' }] };
+    const c = { id: 'r', name: 'Pâtes', kcal: 350, protein: 10, servings: 1, recipe };
+    const base: AppState = { ...full(0), recipes: [recipe], pantry: [{ ...full(100).pantry.find((x) => x.foodId === 'ciqual-9810')! }] };
+    const s = add(add(base, '2026-12-27', c, 'tard'), '2026-12-26', c, 'tot');
+    expect([...planMissing(s, key)]).toEqual([['tot', []], ['tard', ['Pâtes sèches']]]);
+    expect(planMissing({ ...s, recipes: [] }, key).get('tot')).toEqual(['Pâtes']);
   });
 });
 

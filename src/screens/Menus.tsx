@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { longDate, relativeDay, shortDate, toKey } from '../domain/dates';
 import { normalize } from '../domain/foods';
 import { total } from '../domain/nutrition';
-import { AISLES, amount, choices, eatenIds, plan, planDates, plannedFor, restock, shoppingList, shoppingText, toggleLine, unplan, type Choice } from '../domain/plan';
+import { AISLES, amount, byStock, choices, eatenIds, plan, planDates, planMissing, plannedFor, restock, shoppingList, shoppingText, toggleLine, unplan, type Choice } from '../domain/plan';
 import { MEALS, type MealId, type PlannedMeal } from '../domain/types';
 import { suggestions, weekTurn } from '../domain/variety';
 import { back, navigate } from '../router';
@@ -15,9 +15,12 @@ const order = (p: PlannedMeal) => MEALS.findIndex((m) => m.id === p.meal);
 const servingsOf = (p: PlannedMeal) => (p.entries[0]?.unit === 'serving' ? portions(p.entries[0].grams / 100) : '');
 const small = (p: PlannedMeal) => [SHORT[p.meal], servingsOf(p), `${int(total(p.entries).kcal)} kcal`].filter(Boolean).join(', ');
 
+const stockNote = (m: string[]) => (m.length ? `À acheter : ${m.join(', ').toLowerCase()}` : 'Tout est en réserve');
+
 export function MenusScreen() {
   const state = useAppState();
   const today = toKey(useNow());
+  const missing = planMissing(state, today);
   return (
     <main className="screen">
       <PageHeader title="Menus" sub="Les 7 prochains jours" parent="/recettes" />
@@ -32,8 +35,8 @@ export function MenusScreen() {
               <IconButton icon="plus" label={`Prévoir un repas : ${longDate(date)}`} onClick={() => navigate(`/prevoir/${date}/${free}`)} />
             </div>
             {items.map((p) => (
-              <div className="row" key={p.id}>
-                <button type="button" className="row-main" onClick={() => navigate(`/prevoir/${date}/${p.meal}`)}><span className="grow"><b>{p.name}</b><small>{small(p)}{eatenIds(state, p) && ', noté'}</small></span></button>
+              <div className="row idea" key={p.id}>
+                <button type="button" className="row-main" onClick={() => navigate(`/prevoir/${date}/${p.meal}`)}><span className="grow"><b>{p.name}</b><small>{small(p)}{eatenIds(state, p) && ', noté'}</small>{missing.has(p.id) && <small>{stockNote(missing.get(p.id)!)}</small>}</span></button>
                 <IconButton icon="trash" label={`Enlever ${p.name}`} onClick={() => update((s) => unplan(s, p.id))} />
               </div>
             ))}
@@ -60,7 +63,18 @@ export function PlanScreen({ date, meal: first }: { date: string; meal: MealId }
     const text = normalize([c.name, ...(c.recipe?.ingredients ?? c.saved?.entries ?? []).map((i) => i.name)].join(' '));
     return words.every((w) => text.includes(w));
   });
-  const shown = all || query ? found : found.slice(0, SHOWN);
+  // Figé à l'ouverture, comme la liste.
+  const placed = useMemo(() => new Set(plannedFor(getState(), date, meal).map((p) => p.source)), [date, meal]);
+  const stock = all || query ? null : byStock(list);
+  const fresh = (l: Choice[]) => l.filter((c) => !placed.has(c.id));
+  const groups = stock
+    ? [
+        { title: 'Déjà prévu', items: list.filter((c) => placed.has(c.id)) },
+        { title: 'Avec vos réserves', items: fresh(stock.ready).slice(0, SHOWN) },
+        { title: 'Avec quelques achats', items: fresh(stock.others).slice(0, Math.max(0, SHOWN - stock.ready.length)) },
+      ].filter((g) => g.items.length)
+    : [{ title: '', items: all || query ? found : found.slice(0, SHOWN) }];
+  const shown = groups.reduce((n, g) => n + g.items.length, 0);
   const set = (c: Choice, servings: number) => update((s) => plan(s, date, meal, c, servings, newId(), today));
   const week = planDates(today);
   return (
@@ -68,8 +82,10 @@ export function PlanScreen({ date, meal: first }: { date: string; meal: MealId }
       <PageHeader title="Prévoir un repas" sub={longDate(date)} parent="/menus" />
       <Choices label="Repas" value={meal} onChange={setMeal} options={MEALS.map((m) => ({ value: m.id, name: SHORT[m.id] }))} />
       <label className="search"><Icon name="search" size={20} /><input type="search" autoComplete="off" aria-label="Chercher un plat ou un ingrédient" placeholder="Plat ou ingrédient" value={query} onChange={(e) => setQuery(e.target.value)} /></label>
-      <section className="card list" aria-label="Plats">
-        {shown.map((c) => {
+      {stock && <p className="muted">Ce que vos autres repas prévus utiliseront est déjà mis de côté.</p>}
+      {groups.map(({ title, items }) => <section className="card list" key={title} aria-label={title || 'Plats'}>
+        {title && <h2 className="list-title">{title}</h2>}
+        {items.map((c) => {
           const here = plannedFor(state, date, meal).find((p) => p.source === c.id);
           const n = here && c.recipe ? here.entries[0].grams / 100 : c.servings;
           const other = state.plan.find((p) => p !== here && p.source === c.id && week.includes(p.date));
@@ -77,7 +93,7 @@ export function PlanScreen({ date, meal: first }: { date: string; meal: MealId }
           return (
             <div className="row idea" key={c.id}>
               <button type="button" className="row-main" onClick={() => navigate(c.recipe ? `/recette/${encodeURIComponent(c.id)}` : `/repas-enregistre/${c.id}`)}>
-                <span className="grow"><b>{c.name}</b><small>{[c.recipe && portions(n), `${int(one * n)} kcal`, !!c.recipe?.minutes && `${c.recipe.minutes} min`, other && `déjà prévu ${other.date === date ? 'ce jour' : `le ${shortDate(other.date)}`}`].filter(Boolean).join(', ')}</small></span>
+                <span className="grow"><b>{c.name}</b><small>{[c.recipe && portions(n), `${int(one * n)} kcal`, !!c.recipe?.minutes && `${c.recipe.minutes} min`, other && `déjà prévu ${other.date === date ? 'ce jour' : `le ${shortDate(other.date)}`}`].filter(Boolean).join(', ')}</small>{!!c.missing?.length && <small className="low">{stockNote(c.missing)}</small>}</span>
               </button>
               {!here && <IconButton icon="plus" label={`Prévoir ${c.name}`} onClick={() => set(c, c.servings)} />}
               {here && !c.recipe && <IconButton icon="check" tone="lime" label={`Enlever ${c.name}`} onClick={() => set(c, 0)} />}
@@ -91,8 +107,8 @@ export function PlanScreen({ date, meal: first }: { date: string; meal: MealId }
           );
         })}
         {!found.length && <p className="empty">Aucun plat trouvé.</p>}
-      </section>
-      {shown.length < found.length && <button type="button" className="btn outline" onClick={() => setAll(true)}>Voir tous les plats ({found.length})</button>}
+      </section>)}
+      {shown < found.length && <button type="button" className="btn outline" onClick={() => setAll(true)}>Voir tous les plats ({found.length})</button>}
       <div className="action"><button type="button" className="btn primary" onClick={() => back('/menus')}>Terminer</button></div>
     </main>
   );

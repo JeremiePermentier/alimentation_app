@@ -1,10 +1,11 @@
-import { addDays } from './dates';
+import { addDays, toKey } from './dates';
 import { findFood, FOODS } from './foods';
-import { ideas } from './ideas';
-import { available, inStock, isBasic, STAPLES, stocksFor, take } from './pantry';
+import { ENOUGH, ideas } from './ideas';
+import { available, inStock, isBasic, foodsIn, STAPLES, stockCheck, stockLeft, stocksFor, take } from './pantry';
 import { perServing, allRecipes, findRecipe, recipeEntry } from './recipes';
 import { matching } from './savedMeals';
 import { total } from './nutrition';
+import { MEALS } from './types';
 import type { AppState, Entry, MealId, PlannedMeal, Recipe, SavedMeal, StockItem } from './types';
 
 /** Les menus couvrent aujourd'hui et les six jours suivants. */
@@ -18,24 +19,71 @@ export const plannedFor = (state: AppState, date: string, meal?: MealId) =>
 export const eatenIds = (state: AppState, p: PlannedMeal) =>
   matching(state.days[p.date]?.meals[p.meal] ?? [], { id: p.id, name: p.name, meal: p.meal, entries: p.entries });
 
-export interface Choice { id: string; name: string; kcal: number; protein: number; servings: number; recipe?: Recipe; saved?: SavedMeal }
+export interface Choice { id: string; name: string; kcal: number; protein: number; servings: number; recipe?: Recipe; saved?: SavedMeal;
+  /** Ce qui n'est pas en réserve ; absent si on ne regarde pas les réserves. */
+  missing?: string[];
+  /** Convient à ce repas. */
+  suited?: boolean;
+}
 
-/** Tout ce qu'on peut prévoir : d'abord ce qui convient à ce repas, puis le reste. */
+/** Les réserves, une fois mis de côté ce que mangeront les autres repas prévus. */
+function spare(state: AppState, date: string, meal: MealId, today: string): AppState {
+  const here = new Set(plannedFor(state, date, meal).map((p) => p.id));
+  const left = stockLeft(state);
+  for (const { key, e, factor } of planned(state, today)) {
+    const stocks = here.has(key) ? [] : stocksFor(state, e.foodId);
+    if (stocks.length) take(left, stocks, e.grams * factor);
+  }
+  return { ...state, pantry: state.pantry.map((s) => ({ ...s, grams: Math.max(0, left.get(s.id)!) })) };
+}
+
+/** Les ingrédients d'un repas, pour toute la table. Une recette supprimée compte comme un ingrédient inconnu. */
+const needs = (state: AppState, entries: Entry[]) => entries.flatMap((e) => {
+  const foods = foodsIn(state, e);
+  return (foods.length ? foods : [e]).map((f) => ({ foodId: f.foodId, name: f.name, grams: f.grams * state.shopping.people }));
+});
+
+/** Pour chaque repas prévu et pas encore noté, ce qui manque en réserve ; les premiers repas se servent d'abord. */
+export function planMissing(state: AppState, today: string): Map<string, string[]> {
+  if (!state.pantry.length) return new Map();
+  const check = stockCheck(state);
+  const left = stockLeft(state);
+  const order = (m: MealId) => MEALS.findIndex((x) => x.id === m);
+  return new Map(planDates(today)
+    .flatMap((date) => [...plannedFor(state, date)].sort((a, b) => order(a.meal) - order(b.meal)))
+    .filter((p) => !eatenIds(state, p))
+    .map((p) => [p.id, check(needs(state, p.entries), left).missing]));
+}
+
+/** Les plats à montrer d'emblée, selon les réserves ; null s'il n'y a pas lieu d'en tenir compte. */
+export function byStock(list: Choice[]): { ready: Choice[]; others: Choice[] } | null {
+  const suited = list.filter((c) => c.suited && c.missing);
+  if (!suited.length) return null;
+  const ready = suited.filter((c) => !c.missing!.length);
+  return { ready, others: ready.length >= ENOUGH ? [] : suited.filter((c) => c.missing!.length) };
+}
+
+/** Tout ce qu'on peut prévoir : d'abord ce qui convient à ce repas, puis le reste. Midi et soir, les réserves comptent. */
 export function choices(state: AppState, date: string, meal: MealId, now: Date): Choice[] {
   // Un menu se prévoit pour une journée normale : on fait comme si aucun repas n'était encore passé,
   // et on propose une part, ou une et demie.
   const morning = new Date(now);
   morning.setHours(0, 0, 0, 0);
-  const best: Choice[] = ideas(state, date, meal, morning).map((i) => {
+  const pantry = state.pantry.length > 0 && (meal === 'lunch' || meal === 'dinner');
+  const free = pantry ? spare(state, date, meal, toKey(now)) : state;
+  const check = pantry ? stockCheck(free) : null;
+  const withStock = (c: Choice): Choice =>
+    (check ? { ...c, missing: check(needs(state, c.recipe ? [recipeEntry(c.recipe, c.servings, '')] : c.saved!.entries)).missing } : c);
+  const best: Choice[] = ideas(free, date, meal, morning, 'all', pantry).map((i) => {
     const servings = i.servings ? Math.min(1.5, Math.max(1, i.servings)) : 1;
     const k = i.servings ? servings / i.servings : 1;
-    return { id: i.id, name: i.name, kcal: i.kcal * k, protein: i.protein * k, servings, recipe: i.recipe, saved: i.recipe ? undefined : state.savedMeals.find((m) => m.id === i.id) };
-  });
+    return { id: i.id, name: i.name, kcal: i.kcal * k, protein: i.protein * k, servings, recipe: i.recipe, saved: i.recipe ? undefined : state.savedMeals.find((m) => m.id === i.id), suited: true };
+  }).map(withStock);
   const seen = new Set(best.map((c) => c.id));
   const rest: Choice[] = [
     ...state.savedMeals.map((m) => ({ id: m.id, name: m.name, kcal: total(m.entries).kcal, protein: total(m.entries).protein, servings: 1, saved: m })),
     ...allRecipes(state).map((r) => ({ id: r.id, name: r.name, kcal: perServing(r).kcal, protein: perServing(r).protein, servings: 1, recipe: r })),
-  ].filter((c) => !seen.has(c.id));
+  ].filter((c) => !seen.has(c.id)).map(withStock);
   return [...best, ...rest];
 }
 

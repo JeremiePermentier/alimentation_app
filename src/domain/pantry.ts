@@ -196,11 +196,12 @@ export const STAPLES = [...STAPLE_LIST.map(staple(false)), ...FRESH_LIST.map(sta
 /** À ce compte, on préfère encore cuisiner que retourner aux courses. */
 const CLOSE = 0.9;
 
-/** Pour chercher vite, dans beaucoup de recettes, ce qui manque en réserve. Donne les noms à acheter, et combien d'ingrédients sont pris en réserve. */
-export function stockCheck(state: AppState): (items: { foodId: string; name: string; grams: number }[]) => { missing: string[]; used: number } {
+export const stockLeft = (state: AppState) => new Map(state.pantry.map((s) => [s.id, inStock(s)]));
+
+/** Pour chercher vite, dans beaucoup de recettes, ce qui manque en réserve. Donne les noms à acheter, et combien d'ingrédients sont pris en réserve. Avec `left`, plusieurs plats se partagent les réserves. */
+export function stockCheck(state: AppState): (items: { foodId: string; name: string; grams: number }[], left?: Map<string, number>) => { missing: string[]; used: number } {
   const seen = new Map<string, Stock[]>();
-  return (items) => {
-    const left = new Map(state.pantry.map((s) => [s.id, inStock(s)]));
+  return (items, left = stockLeft(state)) => {
     const missing = new Set<string>();
     let used = 0;
     for (const i of items) {
