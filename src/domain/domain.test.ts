@@ -691,11 +691,12 @@ describe('menus selon les réserves', () => {
   const add = (s: AppState, date: string, c: Choice, id: string) => plan(s, date, 'dinner', c, c.servings, id, key);
   it('ne montre que les plats réalisables dès qu’il y en a assez', () => {
     expect(byStock(choices({ ...full(0), pantry: [] }, key, 'dinner', now))).toBeNull();
-    expect(byStock(choices(full(2000), key, 'breakfast', now))).toBeNull();
-    const list = choices(full(2000), key, 'dinner', now);
-    expect(list.length).toBe(RECIPES.length);
-    expect(byStock(list)!.ready.length).toBeGreaterThanOrEqual(ENOUGH);
-    expect(byStock(list)!.others).toEqual([]);
+    for (const meal of ['breakfast', 'lunch', 'dinner', 'snacks'] as const) {
+      const list = choices(full(2000), key, meal, now);
+      expect(list.length).toBe(RECIPES.length);
+      expect(byStock(list)!.ready.length, meal).toBeGreaterThanOrEqual(ENOUGH);
+      expect(byStock(list)!.others).toEqual([]);
+    }
     const poor = byStock(choices({ ...full(0), pantry: full(500).pantry.slice(0, 2) }, key, 'dinner', now))!;
     expect(poor.ready.length).toBeLessThan(ENOUGH);
     expect(poor.others.length).toBeGreaterThan(20);
@@ -796,9 +797,8 @@ describe('repas selon les réserves', () => {
   const stock = (foodId: string, grams: number): StockItem => ({ id: foodId, foodId, name: foodId, grams, pack: 100, min: 0, since: key });
   const base = (...pantry: StockItem[]): AppState => ({ ...initialState(), profile: p, weights: { [key]: 75 }, pantry });
   const full = () => base(...STAPLES.map((s) => stock(s.food.id, 2000)));
-  it('ne change rien sans réserves, ni le matin', () => {
+  it('ne change rien sans réserves', () => {
     expect(pantryIdeas(base(), key, 'lunch', now)).toEqual({ ready: [], others: ideas(base(), key, 'lunch', now) });
-    expect(pantryIdeas(full(), key, 'breakfast', now).ready).toEqual([]);
   });
   it('propose d’abord ce qui demande le moins d’achats quand la réserve est maigre', () => {
     const { ready, others } = pantryIdeas(base(stock('ciqual-9810', 500)), key, 'lunch', now);
@@ -808,7 +808,7 @@ describe('repas selon les réserves', () => {
     expect(others.every((i) => i.missing!.length)).toBe(true);
   });
   it('ne propose que des plats réalisables dès que la réserve suffit', () => {
-    for (const meal of ['lunch', 'dinner'] as const) {
+    for (const meal of ['breakfast', 'lunch', 'dinner', 'snacks'] as const) {
       const s = full();
       const { ready, others } = pantryIdeas(s, key, meal, now);
       expect(ready.length).toBeGreaterThanOrEqual(ENOUGH);

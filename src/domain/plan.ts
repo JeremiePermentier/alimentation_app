@@ -63,13 +63,13 @@ export function byStock(list: Choice[]): { ready: Choice[]; others: Choice[] } |
   return { ready, others: ready.length >= ENOUGH ? [] : suited.filter((c) => c.missing!.length) };
 }
 
-/** Tout ce qu'on peut prévoir : d'abord ce qui convient à ce repas, puis le reste. Midi et soir, les réserves comptent. */
+/** Tout ce qu'on peut prévoir : d'abord ce qui convient à ce repas, puis le reste. Les réserves comptent, s'il y en a. */
 export function choices(state: AppState, date: string, meal: MealId, now: Date): Choice[] {
   // Un menu se prévoit pour une journée normale : on fait comme si aucun repas n'était encore passé,
   // et on propose une part, ou une et demie.
   const morning = new Date(now);
   morning.setHours(0, 0, 0, 0);
-  const pantry = state.pantry.length > 0 && (meal === 'lunch' || meal === 'dinner');
+  const pantry = state.pantry.length > 0;
   const free = pantry ? spare(state, date, meal, toKey(now)) : state;
   const check = pantry ? stockCheck(free) : null;
   const withStock = (c: Choice): Choice =>

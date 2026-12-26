@@ -34,17 +34,16 @@ export function IdeasScreen({ date, meal }: { date: string; meal: MealId }) {
     const now = new Date();
     const s = getState();
     const aim = mealAim(s, date, meal, now);
-    const main = meal === 'lunch' || meal === 'dinner';
     const foods = proteinFoods(s, aim, meal);
     // Réserves suffisantes : les compléments aussi viennent des réserves.
-    const only = main && pantryIdeas(s, date, meal, now).ready.length >= ENOUGH;
+    const only = pantryIdeas(s, date, meal, now).ready.length >= ENOUGH;
     const check = stockCheck(s);
-    return { state: s, now, aim, main, foods: only ? foods.filter((f) => !check([{ foodId: f.id, name: f.name, grams: f.portion }]).missing.length) : foods };
+    return { state: s, now, aim, foods: only ? foods.filter((f) => !check([{ foodId: f.id, name: f.name, grams: f.portion }]).missing.length) : foods };
   });
   const { aim, foods } = start;
   const { ready, others } = pantryIdeas(start.state, date, meal, start.now, filter);
   const list = [...ready, ...others];
-  const stocked = start.main && start.state.pantry.length > 0;
+  const stocked = start.state.pantry.length > 0;
   const entries = state.days[date]?.meals[meal] ?? [];
   const pick = (f: IdeaFilter) => { setFilter(f); setShown(STEP); };
   const detail = (i: Idea) => [
@@ -60,8 +59,8 @@ export function IdeasScreen({ date, meal }: { date: string; meal: MealId }) {
       <div className="chips" role="group" aria-label="Filtre">
         {FILTERS.map((f) => <button type="button" key={f.value} aria-pressed={f.value === filter} onClick={() => pick(f.value)}>{f.name}</button>)}
       </div>
-      {start.main && !stocked && <p className="muted">Notez ce que vous avez à la maison pour recevoir des idées adaptées. <button type="button" className="link" onClick={() => navigate('/reserves')}>Remplir mes réserves</button></p>}
-      {stocked && ready.length < ENOUGH && <p className="note">{ready.length ? `Vos réserves ne permettent que ${ready.length} ${ready.length > 1 ? 'plats' : 'plat'} ici` : 'Vos réserves ne suffisent pas pour un plat complet ici'} : voici aussi des idées à compléter. <button type="button" className="link" onClick={() => navigate('/reserves')}>Voir mes réserves</button></p>}
+      {!stocked && <p className="muted">Notez ce que vous avez à la maison pour recevoir des idées adaptées. <button type="button" className="link" onClick={() => navigate('/reserves')}>Remplir mes réserves</button></p>}
+      {stocked && ready.length < ENOUGH && <p className="note">{ready.length ? `Vos réserves ne permettent que ${ready.length} ${ready.length > 1 ? 'recettes' : 'recette'} ici` : 'Vos réserves ne suffisent pas pour une recette complète ici'} : voici aussi des idées à compléter. <button type="button" className="link" onClick={() => navigate('/reserves')}>Voir mes réserves</button></p>}
       {[{ title: 'Avec vos réserves', items: ready.slice(0, shown) }, { title: stocked ? 'Avec quelques achats' : '', items: others.slice(0, Math.max(0, shown - ready.length)) }].map(({ title, items }) => items.length > 0 && <section className="card list" key={title} aria-label={title || 'Idées de repas'}>
         {title && <h2 className="list-title">{title}</h2>}
         {items.map((i) => {

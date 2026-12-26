@@ -63,13 +63,15 @@ const STAPLE_LIST: [code: string, name: string, pack: number][] = [
   ['9119', 'Riz', 1000], ['9810', 'Pâtes', 500], ['26181', 'Thon en boîte', 140], ['22000', 'Œufs', 55],
   ['32140', 'Flocons d’avoine', 500], ['20585', 'Lentilles', 500], ['20532', 'Pois chiches en boîte', 265], ['20169', 'Tomates concassées', 400],
   ['20524', 'Haricots rouges en boîte', 250], ['20066', 'Maïs en boîte', 285], ['20260', 'Coulis de tomate', 500], ['9435', 'Farine', 1000],
+  ['15005', 'Noix', 150], ['15202', 'Beurre de cacahuète', 350], ['31074', 'Chocolat noir', 100],
 ];
 /** Rachetés quand il n'en reste plus. */
 const FRESH_LIST: [code: string, name: string, pack: number][] = [
   ['20034', 'Oignons', 120], ['11000', 'Ail', 50], ['13009', 'Citrons', 120], ['4008', 'Pommes de terre', 1000], ['20009', 'Carottes', 500],
   ['20276', 'Tomates', 500], ['20041', 'Poivrons', 200], ['20020', 'Courgettes', 250], ['20056', 'Champignons', 250], ['20057', 'Brocoli', 500],
+  ['13005', 'Bananes', 120], ['13039', 'Pommes', 150], ['13037', 'Poires', 160], ['13015', 'Framboises', 125],
   ['20019', 'Concombre', 350], ['25604', 'Salade', 250], ['11014', 'Persil', 30], ['7110', 'Pain complet', 400], ['36017', 'Filets de poulet', 300],
-  ['6250', 'Bœuf haché 5 %', 250], ['26036', 'Pavés de saumon', 250], ['28900', 'Jambon blanc', 160], ['skyr-nature', 'Skyr', 450],
+  ['6250', 'Bœuf haché 5 %', 250], ['26036', 'Pavés de saumon', 250], ['28900', 'Jambon blanc', 160], ['skyr-nature', 'Skyr', 450], ['19646', 'Fromage blanc', 500], ['12069', 'Fromage frais à tartiner', 150],
   ['19033', 'Lait', 1000], ['16400', 'Beurre', 250], ['19431', 'Crème légère', 200], ['12118', 'Emmental râpé', 200], ['12120', 'Parmesan', 100],
   ['19590', 'Mozzarella', 125], ['12066', 'Feta', 200],
 ];

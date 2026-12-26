@@ -98,9 +98,9 @@ export function ideas(state: AppState, key: string, meal: MealId, now: Date, fil
 /** À partir de ce nombre de plats réalisables, inutile de proposer des achats. */
 export const ENOUGH = 3;
 
-/** Midi et soir : les plats que permettent les réserves et, tant qu'il y en a trop peu, d'autres à compléter. */
+/** Les plats que permettent les réserves et, tant qu'il y en a trop peu, d'autres à compléter. */
 export function pantryIdeas(state: AppState, key: string, meal: MealId, now: Date, filter: IdeaFilter = 'all'): { ready: Idea[]; others: Idea[] } {
-  if (!state.pantry.length || (meal !== 'lunch' && meal !== 'dinner')) return { ready: [], others: ideas(state, key, meal, now, filter) };
+  if (!state.pantry.length) return { ready: [], others: ideas(state, key, meal, now, filter) };
   const list = ideas(state, key, meal, now, filter, true);
   const ready = list.filter((i) => !i.missing!.length);
   return { ready, others: ready.length >= ENOUGH ? [] : list.filter((i) => i.missing!.length) };
