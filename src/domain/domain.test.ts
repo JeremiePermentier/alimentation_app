@@ -8,7 +8,7 @@ import { burned, lastExercise, SPORTS, weightOn } from './sports';
 import { calendarFile, firstDate, googleLink, REMINDERS } from './reminders';
 import { adjustment, shouldNotify } from './adjust';
 import { fromMuscu, importMuscu, readPaste } from './muscu';
-import { ideas, mealAim, proteinFoods } from './ideas';
+import { ENOUGH, ideas, mealAim, pantryIdeas, proteinFoods } from './ideas';
 import { aisleOf, amount, choices, plan, plannedFor, restock, shoppingList, shoppingText, toggleLine, unplan } from './plan';
 import { extrasOf } from './extras';
 import { mondayOf, reviewToAnnounce, weekAdvice, weekReview } from './review';
@@ -18,7 +18,7 @@ import { proteinMeal, supplementReminder } from './supplements';
 import { initialState, parseState } from './state';
 import { kcalGoal, sharesTotal } from './shares';
 import { DEFAULT_SHARES, type AppState, type Entry, type Profile, type StockItem } from './types';
-import { addPacks, followJournal, inStock, storable } from './pantry';
+import { addPacks, followJournal, inStock, STAPLES, stockCheck, storable } from './pantry';
 import { suggestions, SWAPS } from './variety';
 
 /** Le même état avec les protéines par kilo, qui demandent un objectif calculé. */
@@ -631,6 +631,69 @@ describe('répartition des repas', () => {
     const { mealShares: _gone, ...old } = initialState();
     expect(parseState(JSON.parse(JSON.stringify(old)))!.mealShares).toEqual(DEFAULT_SHARES);
     expect(parseState(JSON.parse(JSON.stringify({ ...old, mealShares: { breakfast: 50, lunch: 60, dinner: 0, snacks: 0 } })))!.mealShares).toEqual(DEFAULT_SHARES);
+  });
+});
+
+describe('repas selon les réserves', () => {
+  const key = '2026-12-25';
+  const now = new Date(2026, 11, 25, 11);
+  const stock = (foodId: string, grams: number): StockItem => ({ id: foodId, foodId, name: foodId, grams, pack: 100, min: 0, since: key });
+  const base = (...pantry: StockItem[]): AppState => ({ ...initialState(), profile: p, weights: { [key]: 75 }, pantry });
+  const full = () => base(...STAPLES.map((s) => stock(s.food.id, 2000)));
+  it('ne change rien sans réserves, ni le matin', () => {
+    expect(pantryIdeas(base(), key, 'lunch', now)).toEqual({ ready: [], others: ideas(base(), key, 'lunch', now) });
+    expect(pantryIdeas(full(), key, 'breakfast', now).ready).toEqual([]);
+  });
+  it('propose d’abord ce qui demande le moins d’achats quand la réserve est maigre', () => {
+    const { ready, others } = pantryIdeas(base(stock('ciqual-9810', 500)), key, 'lunch', now);
+    expect(ready.length).toBeLessThan(ENOUGH);
+    expect(others.length).toBeGreaterThan(20);
+    expect(others[0].recipe!.ingredients.some((i) => i.foodId === 'ciqual-9810')).toBe(true);
+    expect(others.every((i) => i.missing!.length)).toBe(true);
+  });
+  it('ne propose que des plats réalisables dès que la réserve suffit', () => {
+    for (const meal of ['lunch', 'dinner'] as const) {
+      const s = full();
+      const { ready, others } = pantryIdeas(s, key, meal, now);
+      expect(ready.length).toBeGreaterThanOrEqual(ENOUGH);
+      expect(others).toEqual([]);
+      // Noter le plat baisse bien les réserves, sans passer sous zéro.
+      for (const i of ready) {
+        const day = emptyDay();
+        day.meals[meal] = i.entries;
+        const after = followJournal(s, { ...s, days: { [key]: day } });
+        expect(after.pantry.every((x) => x.grams >= 0), i.name).toBe(true);
+        expect(after.pantry, i.name).not.toEqual(s.pantry);
+      }
+    }
+  });
+  it('vérifie les quantités, pour le nombre de personnes', () => {
+    const pasta = [{ foodId: 'ciqual-9810', name: 'Pâtes sèches', grams: 100 }];
+    expect(stockCheck(base(stock('ciqual-9810', 100)))(pasta).missing).toEqual([]);
+    expect(stockCheck(base(stock('ciqual-9810', 95)))(pasta).missing).toEqual([]);
+    expect(stockCheck(base(stock('ciqual-9810', 50)))(pasta).missing).toEqual(['Pâtes sèches']);
+    expect(stockCheck(base(stock('ciqual-9810', 150)))([...pasta, ...pasta]).missing).toEqual(['Pâtes sèches']);
+    const s = base(...STAPLES.map((x) => stock(x.food.id, 300)));
+    const many = { ...s, shopping: { ...s.shopping, people: 8 } };
+    expect(pantryIdeas(many, key, 'lunch', now).ready.length).toBeLessThan(pantryIdeas(s, key, 'lunch', now).ready.length);
+  });
+  it('suppose huile et épices au placard, sauf si elles sont suivies et finies', () => {
+    const oil = [{ foodId: 'huile-d-olive', name: 'Huile d’olive', grams: 10 }, { foodId: 'ciqual-11042', name: 'Cumin', grams: 2 }];
+    expect(stockCheck(base())(oil).missing).toEqual([]);
+    expect(stockCheck(base(stock('huile-d-olive', 0)))(oil).missing).toEqual(['Huile d’olive']);
+    expect(stockCheck(base())([{ foodId: 'pesto', name: 'Pesto', grams: 20 }, { foodId: 'ciqual-11000', name: 'Ail', grams: 4 }]).missing).toEqual(['Pesto', 'Ail']);
+  });
+  it('reconnaît un même produit sous une autre fiche', () => {
+    const check = stockCheck(base(stock('citron', 120), stock('ciqual-20238', 200), stock('lait-entier', 500)));
+    expect(check([{ foodId: 'ciqual-2007', name: 'Jus de citron', grams: 30 }, { foodId: 'oignon', name: 'Oignon', grams: 100 }, { foodId: 'lait-demi-ecreme', name: 'Lait', grams: 200 }]).missing).toEqual([]);
+  });
+  it('ne croit pas complet un repas enregistré dont la recette a disparu', () => {
+    const saved = { id: 'm', name: 'Perdu', meal: 'lunch' as const, entries: [{ ...e(600), foodId: 'ma-recette-x', name: 'Disparue', unit: 'serving' as const }] };
+    expect(pantryIdeas({ ...full(), savedMeals: [saved] }, key, 'lunch', now).ready.some((i) => i.id === 'm')).toBe(false);
+  });
+  it('a des produits courants tous reconnus et rangeables', () => {
+    for (const s of STAPLES) expect(s.food && storable(s.food), s.name).toBe(true);
+    expect(new Set(STAPLES.map((s) => s.food.id)).size).toBe(STAPLES.length);
   });
 });
 

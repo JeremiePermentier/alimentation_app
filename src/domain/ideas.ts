@@ -1,6 +1,7 @@
 import { addDays } from './dates';
 import { findFood } from './foods';
 import { dayEntries, dayTarget, scale, total } from './nutrition';
+import { foodsIn, stockCheck } from './pantry';
 import { mealShare } from './protein';
 import { allRecipes, matchesFilter, perServing, recipeEntry } from './recipes';
 import { kcalLeft } from './shares';
@@ -16,6 +17,8 @@ export interface Idea {
   entries: Entry[];
   recipe?: Recipe;
   servings?: number;
+  /** Ce qui n'est pas en réserve ; absent si on ne regarde pas les réserves. */
+  missing?: string[];
 }
 export interface Aim { kcal: number; protein: number }
 
@@ -44,8 +47,17 @@ function suits(meal: MealId, kind: MealId): boolean {
 const recipeSuits = (r: Recipe, meal: MealId) =>
   !!r.custom || (meal === 'snacks' ? !!r.snack || !!r.breakfast || !!r.dessert : meal === 'breakfast' ? !!r.breakfast : !r.breakfast && !r.snack && !r.dessert);
 
-/** Idées de la plus à la moins adaptée : calories proches, protéines suffisantes, et du changement. */
-export function ideas(state: AppState, key: string, meal: MealId, now: Date, filter: IdeaFilter = 'all'): Idea[] {
+/** Au-delà de tout écart de calories : un plat réalisable passe toujours devant. */
+const TO_BUY = 10;
+
+/**
+ * Idées de la plus à la moins adaptée : calories proches, protéines suffisantes, et du changement.
+ * Avec `pantry`, ce qui se prépare avec les réserves passe devant, puis ce qui demande le moins d'achats.
+ */
+export function ideas(state: AppState, key: string, meal: MealId, now: Date, filter: IdeaFilter = 'all', pantry = false): Idea[] {
+  const check = pantry ? stockCheck(state) : null;
+  const { people } = state.shopping;
+  const shop = (c: { missing: string[]; used: number } | undefined) => (c?.missing.length ? TO_BUY + (2 * c.missing.length) / (c.missing.length + c.used) : 0);
   const aim = mealAim(state, key, meal, now);
   const light = aim.kcal < LIGHT;
   const main = meal === 'lunch' || meal === 'dinner';
@@ -62,9 +74,10 @@ export function ideas(state: AppState, key: string, meal: MealId, now: Date, fil
     for (const [servings, cost] of SERVINGS) {
       const kcal = one.kcal * servings;
       if (!fits(kcal) || (light && (servings > 1 || (main && servings < 1)))) continue;
-      const s = score(kcal, one.protein * servings) + cost + (recent.has(recipe.id) ? 0.4 : 0);
+      const stock = check?.(recipe.ingredients.map((i) => ({ ...i, grams: (i.grams * servings * people) / recipe.servings })));
+      const s = score(kcal, one.protein * servings) + cost + (recent.has(recipe.id) ? 0.4 : 0) + shop(stock);
       if (best && s >= best.score) continue;
-      best = { score: s, idea: { id: recipe.id, name: recipe.name, kcal, protein: one.protein * servings, entries: [recipeEntry(recipe, servings, recipe.id)], recipe, servings } };
+      best = { score: s, idea: { id: recipe.id, name: recipe.name, kcal, protein: one.protein * servings, entries: [recipeEntry(recipe, servings, recipe.id)], recipe, servings, missing: stock?.missing } };
     }
     if (best) scored.push(best);
   }
@@ -72,10 +85,25 @@ export function ideas(state: AppState, key: string, meal: MealId, now: Date, fil
   if (filter === 'all') {
     for (const m of state.savedMeals) {
       const t = total(m.entries);
-      if (suits(meal, m.meal) && fits(t.kcal)) scored.push({ score: score(t.kcal, t.protein) - 0.1, idea: { id: m.id, name: m.name, kcal: t.kcal, protein: t.protein, entries: m.entries } });
+      if (!suits(meal, m.meal) || !fits(t.kcal)) continue;
+      // Une recette supprimée n'a plus d'ingrédients : on ne peut pas dire qu'on a tout.
+      const foods = m.entries.flatMap((e) => { const f = foodsIn(state, e); return f.length ? f : [e]; }).map((f) => ({ ...f, grams: f.grams * people }));
+      const stock = check?.(foods);
+      scored.push({ score: score(t.kcal, t.protein) - 0.1 + shop(stock), idea: { id: m.id, name: m.name, kcal: t.kcal, protein: t.protein, entries: m.entries, missing: stock?.missing } });
     }
   }
   return scored.sort((a, b) => a.score - b.score).map((x) => x.idea);
+}
+
+/** À partir de ce nombre de plats réalisables, inutile de proposer des achats. */
+export const ENOUGH = 3;
+
+/** Midi et soir : les plats que permettent les réserves et, tant qu'il y en a trop peu, d'autres à compléter. */
+export function pantryIdeas(state: AppState, key: string, meal: MealId, now: Date, filter: IdeaFilter = 'all'): { ready: Idea[]; others: Idea[] } {
+  if (!state.pantry.length || (meal !== 'lunch' && meal !== 'dinner')) return { ready: [], others: ideas(state, key, meal, now, filter) };
+  const list = ideas(state, key, meal, now, filter, true);
+  const ready = list.filter((i) => !i.missing!.length);
+  return { ready, others: ready.length >= ENOUGH ? [] : list.filter((i) => i.missing!.length) };
 }
 
 /** Aliments simples, sans vraie préparation. Les autres viennent des habitudes ou des aliments créés. */

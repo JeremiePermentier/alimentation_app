@@ -51,12 +51,12 @@ export function StockScreen({ id }: { id?: string }) {
   const [tried, setTried] = useState(false);
   const set = (k: keyof typeof f) => (v: string) => setF({ ...f, [k]: v });
   const have = new Set(state.pantry.map((s) => s.foodId));
-  const pick = (food: { id: string; name: string }, pack: number) => {
+  const pick = (food: { id: string; name: string }, pack: number, min = defaultMin(pack)) => {
     // Déjà suivi : on ouvre sa fiche plutôt que d'en créer une deuxième.
     const same = state.pantry.find((s) => s.foodId === food.id);
     if (same) return navigate(`/reserve/${same.id}`);
     setFoodId(food.id);
-    setF({ name: food.name, pack: str(pack), count: '1', min: str(defaultMin(pack)) });
+    setF({ name: food.name, pack: str(pack), count: '1', min: str(min) });
     window.scrollTo(0, 0);
   };
 
@@ -66,14 +66,28 @@ export function StockScreen({ id }: { id?: string }) {
       <main className="screen">
         <PageHeader title="Ajouter une réserve" parent="/reserves" />
         <label className="search"><Icon name="search" size={20} /><input type="search" autoComplete="off" aria-label="Chercher un aliment" placeholder="Chercher un aliment" value={query} onChange={(e) => setQuery(e.target.value)} /></label>
-        <section className="card list" aria-label="Aliments">
-          {!query.trim() && <h2 className="list-title">Les plus courants</h2>}
-          {(query.trim() ? found.map((food) => ({ food, name: food.name, pack: food.portion })) : STAPLES.filter((s) => !have.has(s.food.id))).map(({ food, name, pack }) => (
+        {query.trim() && <section className="card list" aria-label="Aliments">
+          {query.trim() && found.map((food) => ({ food, name: food.name, pack: food.portion })).map(({ food, name, pack }) => (
             <div className="row" key={food.id}><button type="button" className="row-main" onClick={() => pick({ id: food.id, name }, pack)}><span className="grow"><b>{name}</b>{have.has(food.id) && <small>Déjà dans vos réserves</small>}</span><Icon name="plus" size={20} /></button></div>
           ))}
           {query.trim() && !found.length && <p className="empty">Aucun aliment trouvé.</p>}
-        </section>
-        <p className="muted">Choisissez l’aliment que vous notez d’habitude dans vos repas. Pour un produit scanné, prenez sa fiche. Le riz, les pâtes et les légumes secs notés cuits sont convertis en poids sec.</p>
+        </section>}
+        {!query.trim() && <p className="muted">Le bouton + ajoute un paquet, une boîte ou une pièce. Touchez le nom pour choisir la quantité.</p>}
+        {!query.trim() && [false, true].map((fresh) => (
+          <section className="card list" key={String(fresh)} aria-label={fresh ? 'Frais' : 'Placard'}>
+            <h2 className="list-title">{fresh ? 'Frais' : 'Placard'}</h2>
+            {STAPLES.filter((s) => s.fresh === fresh).map(({ food, name, pack, min }) => {
+              const stock = state.pantry.find((s) => s.foodId === food.id);
+              return (
+                <div className="row" key={food.id}>
+                  <button type="button" className="row-main" onClick={() => pick({ id: food.id, name }, pack, min)}><span className="grow"><b>{name}</b><small>{stock ? `${weight(inStock(stock))} en réserve` : weight(pack)}</small></span></button>
+                  <IconButton icon="plus" tone={stock ? 'lime' : undefined} label={`Un paquet de plus : ${name}`} onClick={() => update((s) => (stock ? addPacks(s, stock.id, 1) : { ...s, pantry: [...s.pantry, { id: newId(), foodId: food.id, name, pack, min, grams: pack, since: today }] }))} />
+                </div>
+              );
+            })}
+          </section>
+        ))}
+        <p className="muted">Choisissez l’aliment que vous notez d’habitude dans vos repas. Un produit scanné se suit avec sa propre fiche, mais les recettes ne le reconnaissent pas : pour elles, prenez l’aliment courant. Le riz, les pâtes et les légumes secs notés cuits sont convertis en poids sec.</p>
       </main>
     );
   }

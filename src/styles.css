@@ -247,6 +247,7 @@ button.row { width: 100%; padding-right: 8px; }
 .idea .plate { width: 56px; height: 56px; border-radius: 16px; flex-shrink: 0; }
 .idea .plate.saved { display: grid; place-items: center; background: var(--soft); }
 .idea small { white-space: normal; }
+.idea .low { margin-top: 2px; color: var(--ink); }
 .review-title { text-align: center; }
 .review-title b { font-size: 18px; }
 .review .table { padding: 0; }
