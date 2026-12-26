@@ -13,7 +13,8 @@ const packs = (s: StockItem) => `${dec(inStock(s) / s.pack)} × ${weight(s.pack)
 export function PantryScreen() {
   const state = useAppState();
   const low = new Set(restock(state, toKey(useNow())).map((r) => r.item.id));
-  const items = [...state.pantry].sort((a, b) => a.name.localeCompare(b.name, 'fr'));
+  // Un achat fait pour un repas disparaît une fois mangé.
+  const items = state.pantry.filter((s) => !s.auto || inStock(s) > 0).sort((a, b) => a.name.localeCompare(b.name, 'fr'));
   return (
     <main className="screen">
       <PageHeader title="Mes réserves" sub="Ce que vous avez à la maison" parent="/recettes" />
@@ -34,7 +35,7 @@ export function PantryScreen() {
       )}
       <button type="button" className="btn primary" onClick={() => navigate('/reserve')}><Icon name="plus" />Ajouter une réserve</button>
       <button type="button" className="btn outline" onClick={() => navigate('/courses')}>Liste de courses</button>
-      {items.length > 0 && <p className="muted">Le bouton + ajoute un paquet. Touchez une ligne pour corriger la quantité. Seul ce que vous notez pour vous est retiré.</p>}
+      {items.length > 0 && <p className="muted">Le bouton + ajoute un paquet. Touchez une ligne pour corriger la quantité. {state.shopping.people > 1 ? `Un plat noté est retiré pour ${state.shopping.people} personnes, comme dans la liste de courses.` : 'Seule votre part est retirée ; pour cuisiner à plusieurs, réglez le nombre de personnes dans la liste de courses.'}</p>}
     </main>
   );
 }
@@ -100,7 +101,7 @@ export function StockScreen({ id }: { id?: string }) {
     if (!f.name.trim() || pack === null || count === null || min === null) return;
     const same = old && pack === old.pack && f.count === str(inStock(old) / old.pack);
     // Quantité inchangée : on garde le compte exact et son point de départ.
-    const item: StockItem = { id: old?.id ?? newId(), foodId, name: f.name.trim(), pack, min, grams: same ? old.grams : Math.round(count * pack * 100) / 100, since: same ? old.since : today };
+    const item: StockItem = { id: old?.id ?? newId(), foodId, name: f.name.trim(), pack, min, grams: same ? old.grams : Math.round(count * pack * 100) / 100, since: same ? old.since : today, ...(old?.auto && !min && { auto: true }) };
     update((s) => ({ ...s, pantry: old ? s.pantry.map((x) => (x.id === old.id ? item : x)) : [...s.pantry, item] }));
     back('/reserves');
   };

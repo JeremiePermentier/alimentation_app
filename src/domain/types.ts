@@ -100,6 +100,8 @@ export interface Shopping {
   people: number;
   /** « repas prévu|aliment » déjà achetés : prévoir un repas de plus ne décoche que ce qui manque. */
   bought: string[];
+  /** Grammes rangés en réserve pour chacun de ces achats, pour pouvoir les en retirer. */
+  put?: Record<string, number>;
   extras: { id: string; name: string; done: boolean }[];
 }
 
@@ -116,6 +118,8 @@ export interface StockItem {
   min: number;
   /** Jour où la quantité a été saisie. */
   since: string;
+  /** Rangé depuis la liste de courses pour un repas : une fois fini, on ne le rachète que si un menu le demande. */
+  auto?: true;
 }
 
 export type Level = 'easy' | 'medium' | 'hard';

@@ -160,10 +160,11 @@ export function ShoppingScreen() {
         return items.length > 0 && (
           <section className="card shop" key={aisle}>
             <h2>{aisle}</h2>
-            {items.map((l) => <label className="check" key={l.id}><input type="checkbox" checked={l.done} onChange={() => update((s) => toggleLine(s, l))} /><span className="grow">{l.name}</span><b>{amount(l)}</b></label>)}
+            {items.map((l) => <label className="check" key={l.id}><input type="checkbox" checked={l.done} onChange={() => update((s) => toggleLine(s, l, today))} /><span className="grow">{l.name}</span><b>{amount(l)}</b></label>)}
           </section>
         );
       })}
+      {lines.length > 0 && <p className="muted">Cocher un article le range dans vos réserves, sauf huile, sel, épices et condiments. Décocher l’en retire.</p>}
       <section className="card shop">
         <h2>Mes ajouts</h2>
         {extras.map((x) => <label className="check" key={x.id}><input type="checkbox" checked={x.done} onChange={() => set({ extras: extras.map((y) => (y.id === x.id ? { ...y, done: !y.done } : y)) })} /><span className="grow">{x.name}</span></label>)}

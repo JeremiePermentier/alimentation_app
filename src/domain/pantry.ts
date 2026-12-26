@@ -56,7 +56,7 @@ const BASICS = new Set([
   '11036', '11037', '11038', '11039', '11042', '11048', '11049', '11050', '11052', '11053', '11056', '11060', '11062', '11063', '11064', '11066', '11075',
   '11077', '11081', '11088', '11089',
 ]);
-const isBasic = (code: string | undefined) => !!code && (BASICS.has(code) || /^17\d{3}$/.test(code));
+export const isBasic = (code: string | undefined) => !!code && (BASICS.has(code) || /^17\d{3}$/.test(code));
 
 /** Produits de base et ingrédients qui reviennent dans les recettes, avec le poids d'un paquet courant (égoutté pour les conserves). */
 const STAPLE_LIST: [code: string, name: string, pack: number][] = [
@@ -102,9 +102,11 @@ export function foodsIn(state: AppState, e: Entry): { foodId: string; name: stri
 
 function used(state: AppState, key: string, day: Day | undefined, sum: Map<string, number>, sign: number) {
   for (const e of dayEntries(day)) for (const f of foodsIn(state, e)) {
+    // Un plat se cuisine pour toute la table, comme dans la liste de courses.
+    const people = e.unit === 'serving' ? state.shopping.people : 1;
     const s = stockFor(state, f.foodId);
     // Un repas noté pour un jour d'avant la réserve avait déjà été mangé.
-    if (s && key >= s.item.since) sum.set(s.item.id, (sum.get(s.item.id) ?? 0) + sign * f.grams * s.factor);
+    if (s && key >= s.item.since) sum.set(s.item.id, (sum.get(s.item.id) ?? 0) + sign * f.grams * s.factor * people);
   }
 }
 

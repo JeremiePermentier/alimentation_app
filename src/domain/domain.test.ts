@@ -400,14 +400,64 @@ describe('menus et courses', () => {
   });
   it('garde les achats cochés et ne redemande que ce qui manque', () => {
     let s = pick(base(), 'r1');
-    s = toggleLine(s, shoppingList(s, today)[0]);
+    s = toggleLine(s, shoppingList(s, today)[0], today);
     expect(shoppingList(s, today)[0]).toMatchObject({ done: true, grams: 150 });
     s = pick(s, 'r2', '2026-12-26');
     expect(shoppingList(s, today)[0]).toMatchObject({ done: false, grams: 50 });
-    s = toggleLine(s, shoppingList(s, today)[0]);
-    expect(toggleLine(s, shoppingList(s, today)[0]).shopping.bought).toEqual([]);
-    // doubler une recette remet ses achats à faire
-    expect(shoppingList(pick(s, 'r1', today, 2), today)[0]).toMatchObject({ done: false, grams: 300 });
+    s = toggleLine(s, shoppingList(s, today)[0], today);
+    expect(toggleLine(s, shoppingList(s, today)[0], today).shopping.bought).toEqual([]);
+    // doubler une recette ne redemande que le complément : 150 g sont déjà à la maison
+    expect(shoppingList(pick(s, 'r1', today, 2), today)[0]).toMatchObject({ done: false, grams: 150 });
+  });
+  it('range les achats cochés en réserve, et les en retire', () => {
+    let s = pick(pick(base(), 'r1'), 'r2', '2026-12-26');
+    s = toggleLine(s, shoppingList(s, today)[0], today);
+    expect(s.pantry).toMatchObject([{ foodId: 'carotte-crue', grams: 200, auto: true, since: today }]);
+    expect(shoppingList(s, today)[0]).toMatchObject({ done: true, grams: 200 });
+    expect(restock(s, today)).toEqual([]);
+    expect(parseState(JSON.parse(JSON.stringify(s)))).toEqual(s);
+    const undone = toggleLine(s, shoppingList(s, today)[0], today);
+    expect(undone.pantry[0].grams).toBe(0);
+    expect(undone.shopping).toEqual({ people: 1, bought: [], extras: [] });
+    expect(shoppingList(undone, today)[0]).toMatchObject({ done: false, grams: 200 });
+    // le repas annulé, ses carottes servent au suivant
+    const other = pick(unplan(s, `r1-${today}`), 'r1', '2026-12-28');
+    expect(shoppingList(other, today)[0].done).toBe(true);
+  });
+  it('vide la réserve en mangeant, même à plusieurs, et redemande ensuite', () => {
+    let s: AppState = pick({ ...base(), shopping: { people: 3, bought: [], extras: [] } } as ReturnType<typeof base>, 'r1');
+    s = toggleLine(s, shoppingList(s, today)[0], today);
+    expect(s.pantry[0].grams).toBe(450);
+    const day = emptyDay();
+    day.meals.dinner = s.plan[0].entries.map((x) => ({ ...x, id: 'journal' }));
+    s = followJournal(s, { ...s, days: { [today]: day } });
+    expect(s.pantry[0].grams).toBe(0);
+    expect(shoppingList(s, today)).toEqual([]);
+    expect(restock(s, today)).toEqual([]);
+    expect(shoppingList(pick(s, 'r1', '2026-12-27'), today)[0]).toMatchObject({ done: false, grams: 450 });
+  });
+  it('ne range pas les épices, et retire juste même pour un achat coché avant la mise à jour', () => {
+    const oil = { ...base(), recipes: [{ ...recipe('r1', 20), ingredients: [{ ...e(900, 20), foodId: 'huile-d-olive', name: 'Huile d’olive' }] }] };
+    let s: AppState = pick(oil, 'r1');
+    s = toggleLine(s, shoppingList(s, today)[0], today);
+    expect(s.pantry).toEqual([]);
+    expect(shoppingList(s, today)[0].done).toBe(true);
+    let old: AppState = pick(base(), 'r1');
+    old = { ...old, shopping: { ...old.shopping, bought: shoppingList(old, today)[0].keys } };
+    expect(toggleLine(old, shoppingList(old, today)[0], today)).toMatchObject({ pantry: [], shopping: { bought: [] } });
+  });
+  it('coche tous les ingrédients de n’importe quelle recette, puis revient à zéro', () => {
+    for (const r of RECIPES) {
+      const start = plan({ ...initialState(), profile: p }, today, 'dinner', { id: r.id, name: r.name, kcal: 0, protein: 0, servings: 1, recipe: r }, r.servings, 'k', today);
+      let s = start;
+      const n = shoppingList(s, today).length;
+      for (let i = 0; i < n; i++) s = toggleLine(s, shoppingList(s, today).find((l) => !l.done) ?? shoppingList(s, today)[0], today);
+      expect(shoppingList(s, today).every((l) => l.done), r.name).toBe(true);
+      expect(stockCheck(s)(r.ingredients).missing, r.name).toEqual([]);
+      for (const l of shoppingList(s, today)) s = toggleLine(s, l, today);
+      expect(s.shopping, r.name).toEqual(start.shopping);
+      expect(s.pantry.every((x) => Math.abs(x.grams) < 0.05), r.name).toBe(true);
+    }
   });
   it('retire de la liste un repas déjà noté', () => {
     const s = pick(base(), 'r1');

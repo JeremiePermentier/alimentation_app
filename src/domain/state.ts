@@ -100,7 +100,7 @@ const extra = (v: unknown) =>
 function stockItem(v: unknown): StockItem | null {
   if (!isObj(v) || typeof v.id !== 'string' || typeof v.foodId !== 'string' || typeof v.name !== 'string' || !v.name.trim() || !isKey(v.since)) return null;
   if (!num(v.grams, -1e6, 1e6) || !num(v.pack, 1, 50000) || !num(v.min, 0, 1e6)) return null;
-  return { id: v.id, foodId: v.foodId, name: v.name, grams: v.grams, pack: v.pack, min: v.min, since: v.since };
+  return { id: v.id, foodId: v.foodId, name: v.name, grams: v.grams, pack: v.pack, min: v.min, since: v.since, ...(v.auto === true && { auto: true }) };
 }
 
 function supplement(v: unknown): Supplement | null {
@@ -163,8 +163,9 @@ export function parseState(v: unknown): AppState | null {
   s.savedMeals = list(v.savedMeals, savedMeal);
   s.plan = list(v.plan, plannedMeal);
   if (isObj(v.shopping)) {
-    const { people, bought, extras } = v.shopping;
+    const { people, bought, extras, put } = v.shopping;
     s.shopping = { people: num(people, 1, 12) && Number.isInteger(people) ? people : 1, bought: list(bought, text), extras: list(extras, extra) };
+    if (isObj(put)) s.shopping.put = Object.fromEntries(Object.entries(put).filter((x): x is [string, number] => num(x[1], 0, 1e6)));
   }
   s.pantry = list(v.pantry, stockItem);
   s.supplements = list(v.supplements, supplement);
