@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { clock, relativeDay, toKey } from '../domain/dates';
 import type { AppState } from '../domain/types';
+import { celebrate } from '../juice';
 import { newId, update, useAppState } from '../store';
 import { Choices, IconButton, useNow } from '../ui';
 
@@ -26,7 +27,7 @@ export function FastingScreen() {
   const elapsed = start ? Math.max(0, now.getTime() - start.getTime()) : 0;
   const end = new Date((start ?? now).getTime() + goal);
 
-  const stop = () => {
+  const stop = (from: Element) => {
     if (!start) return;
     const finished = new Date();
     set((f) => ({
@@ -36,6 +37,7 @@ export function FastingScreen() {
       history: finished.getTime() - start.getTime() < 60_000 ? f.history : [{ id: newId(), start: start.toISOString(), end: finished.toISOString(), hours: f.hours }, ...f.history],
     }));
     setEditing(false);
+    if (finished.getTime() - start.getTime() >= goal) celebrate(from);
   };
 
   return (
@@ -45,7 +47,7 @@ export function FastingScreen() {
       <div className="fast-ring">
         <svg viewBox="0 0 290 290" aria-hidden="true">
           <circle cx="145" cy="145" r="128" stroke="#5a3869" />
-          {start && <circle cx="145" cy="145" r="128" stroke="#ddf25b" strokeLinecap="round" strokeDasharray={`${Math.min(1, elapsed / goal) * C} ${C}`} />}
+          {start && <circle className="fast-progress" cx="145" cy="145" r="128" stroke="#ddf25b" strokeLinecap="round" strokeDasharray={`${Math.min(1, elapsed / goal) * C} ${C}`} />}
         </svg>
         <div className="ring-label">
           <span>{start ? 'Vous jeûnez depuis' : 'Pas de jeûne en cours'}</span>
@@ -68,7 +70,7 @@ export function FastingScreen() {
           }} />
         </label>
       )}
-      <button type="button" className="btn lime" onClick={start ? stop : () => set((f) => ({ ...f, current: new Date().toISOString() }))}>{start ? 'Terminer le jeûne' : 'Commencer le jeûne'}</button>
+      <button type="button" className="btn lime" onClick={start ? (e) => stop(e.currentTarget) : () => set((f) => ({ ...f, current: new Date().toISOString() }))}>{start ? 'Terminer le jeûne' : 'Commencer le jeûne'}</button>
       <p className="note">Déconseillé sans avis médical en cas de grossesse, de diabète ou de trouble alimentaire.</p>
       {fasting.history.length > 0 && (
         <section>

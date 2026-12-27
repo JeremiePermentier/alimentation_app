@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { addDays, daysBetween, relativeDay, shortDate, toKey, weekdayName } from '../domain/dates';
 import { bestStreak, currentTarget, dayEntries, dayTarget, latestWeight, streak, total } from '../domain/nutrition';
 import { sum } from '../domain/sports';
+import { Count } from '../juice';
 import { update, useAppState } from '../store';
 import { navigate } from '../router';
 import { dec, Icon, int, parseNum, useNow } from '../ui';
@@ -24,7 +25,7 @@ function WeightChart({ points, target, today }: { points: [string, number][]; ta
     <svg className="chart" viewBox={`0 0 ${W} 136`} role="img" aria-label={`Poids : de ${dec(points[0][1])} à ${dec(last)} kg depuis le ${shortDate(first)}`}>
       <path d={`M0 ${ty}H${W}`} stroke="var(--field)" strokeWidth="1.5" strokeDasharray="4 5" />
       <text x="0" y={ty < 30 ? ty + 16 : ty - 6}>Objectif {dec(target)} kg</text>
-      <polyline points={points.map(([k, v]) => `${x(k)},${y(v)}`).join(' ')} fill="none" stroke="var(--curve)" strokeWidth="3" strokeLinejoin="round" strokeLinecap="round" />
+      <polyline className="weight-line" pathLength={1} points={points.map(([k, v]) => `${x(k)},${y(v)}`).join(' ')} fill="none" stroke="var(--curve)" strokeWidth="3" strokeLinejoin="round" strokeLinecap="round" />
       <circle cx={x(lastKey)} cy={y(last)} r="7" fill="#ddf25b" stroke="var(--curve)" strokeWidth="3" />
       {points.length > 1 && <><text x="0" y="132">{shortDate(first)}</text><text x={W} y="132" textAnchor="end">Aujourd’hui</text></>}
     </svg>
@@ -66,7 +67,7 @@ export function ProgressScreen() {
       <button type="button" className="btn outline" onClick={() => navigate('/bilan')}><Icon name="progress" />Bilan de la semaine</button>
       <section className="card">
         <h2>Poids</h2>
-        <strong className="big">{weight === null ? 'Non renseigné' : `${dec(weight)} kg`}</strong>
+        <strong className="big">{weight === null ? 'Non renseigné' : <><Count value={weight} format={dec} /> kg</>}</strong>
         {points.length > 0 && <WeightChart points={points} target={state.profile!.targetWeight} today={today} />}
         <form className="inline-form" onSubmit={(e) => { e.preventDefault(); saveWeight(); }}>
           <label className="field-input"><input inputMode="decimal" autoComplete="off" aria-label="Poids du jour en kilos" placeholder="Poids du jour" value={text} onChange={(e) => setText(e.target.value)} /><span className="muted">kg</span></label>
@@ -81,7 +82,7 @@ export function ProgressScreen() {
           <div className="week-target" style={{ bottom: 24 + (target / max) * 120 }} />
           {week.map((d, i) => (
             <button type="button" key={d.key} aria-pressed={i === selected} aria-label={`${d.name}, ${int(d.kcal)} kcal`} onClick={() => setSelected(i)}>
-              <span className="week-bar" style={{ height: Math.max(3, (d.kcal / max) * 120) }} />
+              <span className="week-bar" style={{ height: Math.max(3, (d.kcal / max) * 120), animationDelay: `${120 + i * 40}ms` }} />
               <span>{d.name[0]}</span>
             </button>
           ))}
@@ -94,7 +95,7 @@ export function ProgressScreen() {
           : <p className="muted">Rien de noté. Ajoutez vos activités depuis le journal.</p>}
       </section>
       <section className="card lime streak">
-        <strong>{run}</strong>
+        <strong><Count value={run} format={int} memory="streak" /></strong>
         <div><b>{run > 1 ? 'jours suivis d’affilée' : 'jour suivi'}</b><br />Votre record : {bestStreak(state, today)} {bestStreak(state, today) > 1 ? 'jours' : 'jour'}</div>
       </section>
     </main>

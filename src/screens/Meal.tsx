@@ -5,6 +5,7 @@ import { dayEntries, dayTarget, scale, total } from '../domain/nutrition';
 import { proteinAim } from '../domain/protein';
 import { kcalGoal, tens } from '../domain/shares';
 import { MEALS, type Food, type MealId } from '../domain/types';
+import { Count } from '../juice';
 import { back, navigate } from '../router';
 import { newId, updateMeal, useAppState } from '../store';
 import { FoodRow } from './FoodRow';
@@ -110,7 +111,7 @@ export function AddScreen({ date, meal }: At) {
         {found.length > foods.length && <p className="empty">{int(found.length - foods.length)} autres résultats : précisez votre recherche.</p>}
       </section>
       <button type="button" className="btn outline" onClick={() => navigate(`/creer/${date}/${meal}`)}><Icon name="plus" />Créer un aliment</button>
-      <div className="action"><button type="button" className="btn primary" onClick={() => back(parentOf(date, today))}>{entries.length ? `Terminer (${int(total(entries).kcal)} kcal)` : 'Retour au journal'}</button></div>
+      <div className="action"><button type="button" className="btn primary" onClick={() => back(parentOf(date, today))}>{entries.length ? <span>Terminer (<Count value={total(entries).kcal} format={int} /> kcal)</span> : 'Retour au journal'}</button></div>
     </main>
   );
 }

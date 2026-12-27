@@ -3,6 +3,7 @@ import { findFood, usualGrams } from '../domain/foods';
 import type { Draft } from '../domain/products';
 import { pickExtra, scale } from '../domain/nutrition';
 import { MEALS, type Food, type MealId } from '../domain/types';
+import { Count } from '../juice';
 import { back, navigate, replace } from '../router';
 import { addFood, newId, toggleFavorite, update, updateMeal, useAppState } from '../store';
 import { ExtraRows } from './Extras';
@@ -36,7 +37,7 @@ export function FoodScreen({ date, meal, foodId, entryId }: At & { foodId?: stri
       <PageHeader title={entry?.name ?? food!.name} sub={`${int(source.kcal)} kcal pour 100 g`} parent={parent}>
         {food && <IconButton icon="heart" label="Favori" pressed={favorite} tone={favorite ? 'lime' : 'white'} onClick={() => toggleFavorite(food.id)} />}
       </PageHeader>
-      <section className="card dark food-total"><strong>{int(v.kcal)}</strong><span>kcal</span></section>
+      <section className="card dark food-total"><strong><Count value={v.kcal} format={int} /></strong><span>kcal</span></section>
       <section className="card quantity">
         <IconButton icon="minus" label="Moins 10 grammes" onClick={() => step(-10)} />
         <label><input inputMode="decimal" aria-label="Quantité en grammes" value={text} onFocus={(e) => e.target.select()} onChange={(e) => setText(e.target.value)} aria-invalid={grams === null} />g</label>

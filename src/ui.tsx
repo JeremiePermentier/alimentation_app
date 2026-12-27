@@ -65,9 +65,9 @@ const PATHS = {
   edit: 'M4 20l1-5L16 4l4 4L9 19z',
 };
 
-export function Icon({ name, size = 22 }: { name: keyof typeof PATHS; size?: number }) {
+export function Icon({ name, size = 22, className }: { name: keyof typeof PATHS; size?: number; className?: string }) {
   return (
-    <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <svg className={className} aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
       <path d={PATHS[name]} />
     </svg>
   );
@@ -76,9 +76,12 @@ export function Icon({ name, size = 22 }: { name: keyof typeof PATHS; size?: num
 export function IconButton({ icon, label, onClick, tone = '', disabled, pressed }: {
   icon: keyof typeof PATHS; label: string; onClick: () => void; tone?: string; disabled?: boolean; pressed?: boolean;
 }) {
+  // L'icône rebondit quand le bouton change d'état (ajouté, favori), pas à l'arrivée sur la page.
+  const look = icon + tone;
+  const [first] = useState(look);
   return (
     <button type="button" className={`icon-btn ${tone}`} aria-label={label} aria-pressed={pressed} onClick={onClick} disabled={disabled}>
-      <Icon name={icon} />
+      <Icon key={look} name={icon} className={look === first ? undefined : 'pop'} />
     </button>
   );
 }

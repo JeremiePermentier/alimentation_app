@@ -78,14 +78,14 @@ export function SupplementScreen({ id }: { id?: string }) {
 }
 
 export function SupplementsCard({ taken, items, onToggle, onOpen, onAdd }: {
-  taken: string[]; items: Supplement[]; onToggle: (id: string) => void; onOpen: (id: string) => void; onAdd: () => void;
+  taken: string[]; items: Supplement[]; onToggle: (id: string, from: Element) => void; onOpen: (id: string) => void; onAdd: () => void;
 }) {
   return (
     <section className="card list" aria-label="Compléments">
       <div className="row"><div className="row-main"><span className="grow"><b>Compléments</b>{!items.length && <small>Créatine, vitamines…</small>}</span></div><IconButton icon="plus" label="Ajouter un complément" onClick={onAdd} /></div>
       {items.map((s) => (
         <div className="row" key={s.id}>
-          <label className="check"><input type="checkbox" aria-label={`Pris : ${s.name}`} checked={taken.includes(s.id)} onChange={() => onToggle(s.id)} /></label>
+          <label className="check"><input type="checkbox" aria-label={`Pris : ${s.name}`} checked={taken.includes(s.id)} onChange={(e) => onToggle(s.id, e.currentTarget)} /></label>
           <button type="button" className="row-main" aria-label={`Modifier : ${s.name}`} onClick={() => onOpen(s.id)}>
             <span className="grow"><b>{s.name}</b><small>{[s.dose, WITH_MEAL[s.meal]].filter(Boolean).join(', ')}</small></span>
           </button>

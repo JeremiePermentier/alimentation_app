@@ -1,10 +1,11 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { longDate, relativeDay, shortDate, toKey } from '../domain/dates';
 import { normalize } from '../domain/foods';
 import { total } from '../domain/nutrition';
 import { AISLES, amount, byStock, choices, eatenIds, plan, planDates, planMissing, plannedFor, restock, shoppingList, shoppingText, toggleLine, unplan, type Choice } from '../domain/plan';
 import { MEALS, type MealId, type PlannedMeal } from '../domain/types';
 import { suggestions, weekTurn } from '../domain/variety';
+import { celebrate } from '../juice';
 import { back, navigate } from '../router';
 import { getState, newId, update, updateMeal, useAppState } from '../store';
 import { RestockCard } from './Pantry';
@@ -148,6 +149,13 @@ export function ShoppingScreen() {
   const [turn, setTurn] = useState(() => weekTurn(today));
   const ideas = suggestions(state, today, turn);
   const left = restock(state, today).length + lines.filter((l) => !l.done).length + extras.filter((x) => !x.done).length;
+  const done = lines.filter((l) => l.done).length + extras.filter((x) => x.done).length;
+  // Dernier article coché : la liste est finie. Retirer un article ne compte pas.
+  const last = useRef({ left, done });
+  useEffect(() => {
+    if (last.current.left > 0 && left === 0 && done > last.current.done) celebrate();
+    last.current = { left, done };
+  }, [left, done]);
   const add = () => {
     const name = text.trim().slice(0, 60);
     if (name) set({ extras: [...extras, { id: newId(), name, done: false }] });
