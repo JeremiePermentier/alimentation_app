@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { askCamera } from '../camera';
 import { addDays, relativeDay, toKey } from '../domain/dates';
 import { findFood, FOODS, frequentFoods, searchFoods } from '../domain/foods';
 import { dayEntries, dayTarget, scale, total } from '../domain/nutrition';
@@ -86,7 +87,7 @@ export function AddScreen({ date, meal }: At) {
       <PageHeader title={mealName(meal)} sub={`${relativeDay(date, today)}, ${left >= 0 ? `reste ${int(left)} kcal` : `${int(-left)} kcal en plus`}`} parent={parentOf(date, today)} />
       <div className="search-row">
         <label className="search"><Icon name="search" size={20} /><input type="search" enterKeyHint="search" autoComplete="off" aria-label="Chercher un aliment" placeholder="Chercher un aliment" value={query} onChange={(e) => setQuery(e.target.value)} /></label>
-        <button type="button" className="scan-btn" aria-label="Scanner un code-barres" onClick={() => navigate(`/scanner/${date}/${meal}`)}><Icon name="scan" size={24} /></button>
+        <button type="button" className="scan-btn" aria-label="Scanner un code-barres" onClick={() => { askCamera(); navigate(`/scanner/${date}/${meal}`); }}><Icon name="scan" size={24} /></button>
       </div>
       {(goal >= 50 || aim !== null) && (
         <p className="note">Ce repas : {goal >= 50 && <><b>{int(total(entries).kcal)} kcal</b> sur environ {int(goal)}</>}{goal >= 50 && aim !== null && ', '}{aim !== null && <><b>{int(total(entries).protein)} g</b> de protéines sur environ {aim}</>}.</p>

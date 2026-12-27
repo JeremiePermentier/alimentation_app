@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { askCamera } from '../camera';
 import { toKey } from '../domain/dates';
 import { findFood, FOODS, searchFoods } from '../domain/foods';
 import { addPacks, defaultMin, inStock, recipesWith, scannedMin, STAPLES, storable } from '../domain/pantry';
@@ -33,7 +34,7 @@ export function PantryScreen() {
       ) : (
         <section className="card"><p className="muted">Notez ce que vous avez au placard : riz, pâtes, boîtes de thon… Les quantités baissent quand vous notez un repas, et ce qui manque arrive dans la liste de courses.</p></section>
       )}
-      <button type="button" className="btn primary" onClick={() => navigate('/scanner-reserve')}><Icon name="scan" />Scanner un produit</button>
+      <button type="button" className="btn primary" onClick={() => { askCamera(); navigate('/scanner-reserve'); }}><Icon name="scan" />Scanner un produit</button>
       <button type="button" className="btn outline" onClick={() => navigate('/reserve')}><Icon name="plus" />Ajouter sans scanner</button>
       <button type="button" className="btn outline" onClick={() => navigate('/courses')}>Liste de courses</button>
       {items.length > 0 && <p className="muted">Le bouton + ajoute un paquet. Touchez une ligne pour corriger la quantité. {state.shopping.people > 1 ? `Un plat noté est retiré pour ${state.shopping.people} personnes, comme dans la liste de courses.` : 'Seule votre part est retirée ; pour cuisiner à plusieurs, réglez le nombre de personnes dans la liste de courses.'}</p>}
@@ -74,7 +75,7 @@ export function StockScreen({ id, product }: { id?: string; product?: string }) 
         <PageHeader title="Ajouter une réserve" parent="/reserves" />
         <div className="search-row">
           <label className="search"><Icon name="search" size={20} /><input type="search" autoComplete="off" aria-label="Chercher un aliment" placeholder="Chercher un aliment" value={query} onChange={(e) => setQuery(e.target.value)} /></label>
-          <button type="button" className="scan-btn" aria-label="Scanner un code-barres" onClick={() => navigate('/scanner-reserve')}><Icon name="scan" size={24} /></button>
+          <button type="button" className="scan-btn" aria-label="Scanner un code-barres" onClick={() => { askCamera(); navigate('/scanner-reserve'); }}><Icon name="scan" size={24} /></button>
         </div>
         {query.trim() && <section className="card list" aria-label="Aliments">
           {query.trim() && found.map((food) => ({ food, name: food.name, pack: food.portion })).map(({ food, name, pack }) => (
@@ -113,8 +114,10 @@ export function StockScreen({ id, product }: { id?: string; product?: string }) 
     // Quantité inchangée : on garde le compte exact et son point de départ.
     const item: StockItem = { id: old?.id ?? newId(), foodId, name: f.name.trim(), pack, min, grams: same ? old.grams : Math.round(count * pack * 100) / 100, since: same ? old.since : today, ...(old?.auto && !min && { auto: true }), ...(custom && as && { as }) };
     update((s) => ({ ...s, pantry: old ? s.pantry.map((x) => (x.id === old.id ? item : x)) : [...s.pantry, item], customFoods: custom ? s.customFoods.map((x): Food => (x.id === foodId ? { ...x, pack, like: as } : x)) : s.customFoods }));
-    if (next) replace('/scanner-reserve');
-    else back('/reserves');
+    if (next) {
+      askCamera();
+      replace('/scanner-reserve');
+    } else back('/reserves');
   };
   return (
     <main className="screen with-action">

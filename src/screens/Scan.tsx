@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { askCamera, takeCamera } from '../camera';
 import { cleanBarcode, lookupProduct, type Draft } from '../domain/products';
 import type { MealId } from '../domain/types';
 import { replace } from '../router';
@@ -36,8 +37,7 @@ function Camera({ onCode }: { onCode: (code: string) => void }) {
     const release = () => stream?.getTracks().forEach((t) => t.stop());
 
     const start = async () => {
-      if (!navigator.mediaDevices?.getUserMedia) throw new Error('indisponible');
-      stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 } } });
+      stream = await takeCamera();
       if (stopped) return release();
       const el = video.current!;
       el.srcObject = stream;
@@ -146,7 +146,7 @@ export function ScanScreen({ at }: { at?: At }) {
     if (code) void search(code);
   };
   const common = !at && <button type="button" className="btn outline" onClick={() => replace('/reserve')}>Choisir un aliment courant</button>;
-  const again = <button type="button" className="btn soft" onClick={() => setStatus({ kind: 'scanning' })}>Scanner un autre produit</button>;
+  const again = <button type="button" className="btn soft" onClick={() => { askCamera(); setStatus({ kind: 'scanning' }); }}>Scanner un autre produit</button>;
 
   return (
     <main className="screen">
