@@ -5,6 +5,7 @@ import { total } from '../domain/nutrition';
 import { AISLES, amount, byStock, choices, eatenIds, plan, planDates, planMissing, plannedFor, restock, shoppingList, shoppingText, toggleLine, unplan, type Choice } from '../domain/plan';
 import { MEALS, type MealId, type PlannedMeal } from '../domain/types';
 import { frozenOn } from '../domain/pantry';
+import { CUISINES, cuisineOf, type Cuisine } from '../domain/cuisine';
 import { avoidedIn } from '../domain/avoid';
 import { offSeason } from '../domain/season';
 import { periodOf, stockUp } from '../domain/stockUp';
@@ -12,6 +13,7 @@ import { suggestions, weekTurn } from '../domain/variety';
 import { celebrate } from '../juice';
 import { back, navigate } from '../router';
 import { getState, newId, update, updateMeal, useAppState } from '../store';
+import { LunchBox } from './LunchBox';
 import { RestockCard, StockUpCard } from './Pantry';
 import { Choices, Icon, IconButton, int, PageHeader, portions, useHistoryState, useNow } from '../ui';
 
@@ -62,15 +64,17 @@ export function PlanScreen({ date, meal: first }: { date: string; meal: MealId }
   const [query, setQuery] = useHistoryState('query', '');
   const [all, setAll] = useHistoryState('all', false);
   // Calculé une fois par repas : la liste ne bouge pas sous le doigt.
-  const list = useMemo(() => choices(getState(), date, meal, new Date()), [date, meal]);
+  const list = useMemo(() => choices(getState(), date, meal, new Date()), [date, meal, state.lunchbox]);
+  const [style, setStyle] = useHistoryState<Cuisine | 'all'>('style', 'all');
   const words = normalize(query).split(/\s+/).filter(Boolean);
   const found = list.filter((c) => {
+    if (style !== 'all' && (!c.recipe || cuisineOf(c.recipe) !== style)) return false;
     const text = normalize([c.name, ...(c.recipe?.ingredients ?? c.saved?.entries ?? []).map((i) => i.name)].join(' '));
     return words.every((w) => text.includes(w));
   });
   // Figé à l'ouverture, comme la liste.
   const placed = useMemo(() => new Set(plannedFor(getState(), date, meal).map((p) => p.source)), [date, meal]);
-  const stock = all || query ? null : byStock(list);
+  const stock = all || query ? null : byStock(style === 'all' ? list : found);
   const fresh = (l: Choice[]) => l.filter((c) => !placed.has(c.id));
   const groups = stock
     ? [
@@ -88,6 +92,10 @@ export function PlanScreen({ date, meal: first }: { date: string; meal: MealId }
       <PageHeader title="Prévoir un repas" sub={longDate(date)} parent="/menus" />
       <Choices label="Repas" value={meal} onChange={setMeal} options={MEALS.map((m) => ({ value: m.id, name: SHORT[m.id] }))} />
       <label className="search"><Icon name="search" size={20} /><input type="search" autoComplete="off" aria-label="Chercher un plat ou un ingrédient" placeholder="Plat ou ingrédient" value={query} onChange={(e) => setQuery(e.target.value)} /></label>
+      <LunchBox date={date} meal={meal} />
+      <div className="chips" role="group" aria-label="Style de cuisine">
+        {[{ id: 'all' as const, name: 'Tous les styles' }, ...CUISINES].map((c) => <button type="button" key={c.id} aria-pressed={c.id === style} onClick={() => setStyle(c.id)}>{c.name}</button>)}
+      </div>
       {stock && <p className="muted">Ce que vos autres repas prévus utiliseront est déjà mis de côté.</p>}
       {groups.map(({ title, items }) => <section className="card list" key={title} aria-label={title || 'Plats'}>
         {title && <h2 className="list-title">{title}</h2>}

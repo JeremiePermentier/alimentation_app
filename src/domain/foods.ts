@@ -27,6 +27,7 @@ const groupPortion = CIQUAL_GROUPS.map((g) => PORTIONS.find(([re]) => re.test(g)
 /** Absent de Ciqual 2025 : valeurs moyennes d'étiquettes. */
 const EXTRA: Food[] = [
   { id: 'skyr-nature', name: 'Skyr nature', kcal: 60, protein: 10.5, carbs: 4, fat: 0.2, sugars: 4, fiber: 0, salt: 0.1, portion: 150, portionLabel: '1 pot' },
+  { id: 'feuille-de-riz', name: 'Galette de riz à rouler', alias: 'feuille de riz, nems, rouleaux de printemps', kcal: 340, protein: 3, carbs: 80, fat: 0.5, sugars: 0.5, fiber: 1, salt: 1, portion: 8, portionLabel: '1 feuille' },
 ];
 
 function buildFoods(): Food[] {

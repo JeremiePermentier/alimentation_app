@@ -20,6 +20,7 @@ import { kcalGoal, sharesTotal } from './shares';
 import { DEFAULT_SHARES, type AppState, type Entry, type Profile, type StockItem } from './types';
 import { addPacks, followJournal, inStock, recipesWith, SHELVES, STAPLES, staples, stockCheck, storable } from './pantry';
 import { buy, openMeals, stockUp } from './stockUp';
+import { alternate, BOX_IDS, boxedLunch, boxOf, CUISINE_IDS, CUISINES, cuisineOf } from './cuisine';
 import { avoidable, avoids, setAvoid } from './avoid';
 import { inSeason, offSeason } from './season';
 import { suggestions, SWAPS } from './variety';
@@ -358,8 +359,8 @@ describe('fibres, sucres et sel', () => {
   });
   it('connaît les fibres, les sucres et le sel de tout le catalogue de recettes', () => {
     const missing = RECIPES.flatMap((r) => Object.values(extrasOf(s, r.ingredients)).flatMap((x) => x.unknown));
-    // Ciqual ne donne pas tout pour le quinoa cru : la recette affiche « au moins ».
-    expect([...new Set(missing)]).toEqual(['Quinoa cru']);
+    // Ciqual ne donne pas tout pour le quinoa cru ni la feuille de brick : la recette affiche « au moins ».
+    expect([...new Set(missing.map((n) => n.replace(/ \(\d+\)$/, '')))].sort()).toEqual(['Feuilles de brick', 'Quinoa cru']);
   });
   it('lit les produits scannés et les sauvegardes', () => {
     const nutriments = { 'energy-kcal_100g': 400, proteins_100g: 8, carbohydrates_100g: 60, fat_100g: 12, sugars_100g: 20.04, salt_100g: 0.456 };
@@ -919,6 +920,53 @@ describe('aliments écartés', () => {
   });
 });
 
+describe('styles de cuisine et gamelles', () => {
+  const monday = '2026-12-28';
+  const s: AppState = { ...initialState(), profile: p, weights: { [monday]: 75 } };
+  const at = (date: string) => { const [y, m, d] = date.split('-').map(Number); return new Date(y, m - 1, d, 8); };
+  const lunch = (x: AppState, date = monday) => ideas(x, date, 'lunch', at(date)).map((i) => i.recipe!);
+
+  it('ne classe que des recettes qui existent, une seule fois', () => {
+    for (const list of [CUISINE_IDS, BOX_IDS]) {
+      const ids = list.map(([id]) => id);
+      expect(ids.filter((id) => !RECIPES.some((r) => r.id === `recette-${id}`))).toEqual([]);
+      expect(ids.filter((id, i) => ids.indexOf(id) !== i)).toEqual([]);
+    }
+  });
+  it('a de quoi choisir dans chaque style, à table et en gamelle', () => {
+    for (const { id } of CUISINES) {
+      const list = RECIPES.filter((r) => matchesFilter(r, id) && matchesFilter(r, 'main'));
+      expect(list.length, id).toBeGreaterThanOrEqual(10);
+      expect(list.filter((r) => matchesFilter(r, 'box')).length, id).toBeGreaterThanOrEqual(7);
+    }
+  });
+  it('varie les styles dans les premières idées', () => {
+    for (const date of [monday, '2026-12-29', '2027-01-02']) {
+      expect(new Set(lunch(s, date).slice(0, 5).map(cuisineOf)).size, date).toBeGreaterThanOrEqual(3);
+    }
+    const items = [['a', 0, 'french'], ['b', 0.05, 'french'], ['c', 0.1, 'italian'], ['d', 5, 'japanese']].map(([item, score, cuisine]) => ({ item, score, cuisine }) as { item: string; score: number; cuisine: 'french' });
+    expect(alternate(items)).toEqual(['a', 'c', 'b', 'd']);
+  });
+  it('ne propose le midi en semaine que ce qui s’emporte, sauf choix contraire', () => {
+    expect(lunch(s).length).toBeGreaterThan(20);
+    expect(lunch(s).every((r) => boxOf(r))).toBe(true);
+    expect(lunch({ ...s, lunchbox: false }).every((r) => boxOf(r))).toBe(false);
+    expect([boxedLunch(s, '2027-01-02', 'lunch'), boxedLunch(s, monday, 'dinner')]).toEqual([false, false]);
+    expect(parseState(JSON.parse(JSON.stringify({ ...s, lunchbox: false })))!.lunchbox).toBe(false);
+  });
+  it('trouve de quoi manger sur le pouce', () => {
+    const names = RECIPES.filter((r) => matchesFilter(r, 'hand')).map((r) => r.name);
+    expect(names).toEqual(expect.arrayContaining(['Nems au poulet, cuits au four', 'Onigiris au thon', 'Wraps au poulet façon César', 'Galettes de lentilles corail et sauce au yaourt', 'Empanadas au bœuf, au four']));
+    expect(names).not.toContain('Galettes de sarrasin au poulet et aux champignons');
+    expect(ideas(s, monday, 'lunch', at(monday), 'hand').length).toBeGreaterThan(10);
+  });
+  it('filtre les idées par style', () => {
+    const list = ideas(s, monday, 'dinner', at(monday), 'japanese');
+    expect(list.length).toBeGreaterThan(5);
+    expect(list.every((i) => cuisineOf(i.recipe!) === 'japanese')).toBe(true);
+  });
+});
+
 describe('produits scannés en réserve', () => {
   const key = '2026-12-25';
   const off = (tags: string[], more: object = {}) => ({ status: 1, product: { product_name: 'Produit', categories_tags: tags.map((x) => `en:${x}`), nutriments: { 'energy-kcal_100g': 350, proteins_100g: 12, carbohydrates_100g: 70, fat_100g: 1 }, ...more } });
@@ -991,7 +1039,8 @@ describe('repas selon les réserves', () => {
     const { ready, others } = pantryIdeas(base(stock('ciqual-9810', 500)), key, 'lunch', now);
     expect(ready.length).toBeLessThan(ENOUGH);
     expect(others.length).toBeGreaterThan(20);
-    expect(others[0].recipe!.ingredients.some((i) => i.foodId === 'ciqual-9810')).toBe(true);
+    // Blanches ou complètes : le paquet en réserve sert pour les deux.
+    expect(others[0].recipe!.ingredients.some((i) => /pâtes/i.test(i.name) && !others[0].missing!.includes(i.name))).toBe(true);
     expect(others.every((i) => i.missing!.length)).toBe(true);
   });
   it('ne propose que des plats réalisables dès que la réserve suffit', () => {
@@ -1265,7 +1314,7 @@ describe('recettes', () => {
     expect([...names('main'), ...names('starter')]).toEqual(expect.arrayContaining([...names('lunch'), ...names('soup'), ...names('salad')]));
     expect(names('salad')).toContain('Salade César légère');
     for (const f of ['starter', 'snack', 'dessert', 'breakfast'] as const) expect(names(f).length, f).toBeGreaterThan(25);
-    const sea = /saumon|thon|cabillaud|lieu|merlu|truite|sardine|maquereau|dorade|crevette|moules|calamar|saint-jacques|crabe|hareng|lotte/i;
+    const sea = /saumon|thon|cabillaud|lieu|merlu|truite|sardine|maquereau|dorade|crevette|moules|calamar|saint-jacques|crabe|hareng|lotte|surimi/i;
     expect(names('fish')).toEqual(RECIPES.filter((r) => r.ingredients.some((i) => sea.test(i.name))).map((r) => r.name));
     const land = /poulet|dinde|bœuf|rumsteck|porc|jambon|lardon|saucisse|veau|agneau|lapin|canard|chorizo|rosbif|magret/i;
     expect(names('meat')).toEqual(RECIPES.filter((r) => r.ingredients.some((i) => land.test(i.name))).map((r) => r.name));

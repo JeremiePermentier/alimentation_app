@@ -3,6 +3,7 @@ import { toKey } from '../domain/dates';
 import { findFood, FOODS, normalize, searchFoods } from '../domain/foods';
 import { scale, total } from '../domain/nutrition';
 import { allRecipes, findRecipe, matchesFilter, perServing, recipeEntry, toIngredient, type RecipeFilter } from '../domain/recipes';
+import { boxOf, CUISINES, cuisineOf } from '../domain/cuisine';
 import { avoidedIn } from '../domain/avoid';
 import { offSeason } from '../domain/season';
 import { MEALS, type Entry, type MealId, type Recipe } from '../domain/types';
@@ -37,7 +38,7 @@ export function Plate({ recipe, size }: { recipe: Recipe; size: number }) {
 }
 
 const FILTERS: { value: RecipeFilter | 'season'; name: string }[] = [
-  { value: 'all', name: 'Toutes' }, { value: 'season', name: 'De saison' }, { value: 'mine', name: 'Mes recettes' }, { value: 'breakfast', name: 'Petit-déjeuner' }, { value: 'lunch', name: 'Midi' }, { value: 'main', name: 'Midi et soir' }, { value: 'starter', name: 'Entrées' }, { value: 'soup', name: 'Soupes' }, { value: 'salad', name: 'Salades' }, { value: 'pasta', name: 'Pâtes' }, { value: 'rice', name: 'Riz' }, { value: 'pizza', name: 'Pizzas' }, { value: 'sandwich', name: 'Sandwichs' }, { value: 'meat', name: 'Viande' }, { value: 'fish', name: 'Poisson' }, { value: 'snack', name: 'Collations' }, { value: 'dessert', name: 'Desserts' },
+  { value: 'all', name: 'Toutes' }, { value: 'season', name: 'De saison' }, { value: 'box', name: 'Gamelle' }, { value: 'hand', name: 'Sur le pouce' }, ...CUISINES.map((c) => ({ value: c.id, name: c.name })), { value: 'mine', name: 'Mes recettes' }, { value: 'breakfast', name: 'Petit-déjeuner' }, { value: 'lunch', name: 'Midi' }, { value: 'main', name: 'Midi et soir' }, { value: 'starter', name: 'Entrées' }, { value: 'soup', name: 'Soupes' }, { value: 'salad', name: 'Salades' }, { value: 'pasta', name: 'Pâtes' }, { value: 'rice', name: 'Riz' }, { value: 'pizza', name: 'Pizzas' }, { value: 'sandwich', name: 'Sandwichs' }, { value: 'meat', name: 'Viande' }, { value: 'fish', name: 'Poisson' }, { value: 'snack', name: 'Collations' }, { value: 'dessert', name: 'Desserts' },
   { value: 'vegetarian', name: 'Végétariennes' }, { value: 'protein', name: 'Protéinées' }, { value: 'quick', name: '20 min ou moins' },
 ];
 
@@ -99,6 +100,8 @@ export function RecipeScreen({ id, at, servings }: { id: string; at?: At; servin
   const one = perServing(recipe);
   const off = offSeason(state, recipe, at?.date ?? toKey(new Date()));
   const avoided = avoidedIn(state)(recipe);
+  const style = CUISINES.find((c) => c.id === cuisineOf(recipe))?.name;
+  const box = boxOf(recipe);
   const add = () => {
     const date = at?.date ?? toKey(new Date());
     updateMeal(date, meal, (l) => [...l, recipeEntry(recipe, eaten, newId())]);
@@ -114,6 +117,7 @@ export function RecipeScreen({ id, at, servings }: { id: string; at?: At; servin
   return (
     <main className="screen">
       <PageHeader title={recipe.name} sub={[recipe.minutes > 0 && `${recipe.minutes} min`, `${int(one.kcal)} kcal par part`].filter(Boolean).join(', ')} parent={parent} />
+      {(style || box) && <p className="muted">{[style && `Style ${style.toLowerCase()}.`, box && `En gamelle : ${box === 'cold' ? 'se mange froid' : 'à réchauffer'}, à garder au frais jusqu’au repas.`].filter(Boolean).join(' ')}</p>}
       {off.length > 0 && <p className="note">{off[0] === 'plat froid' ? 'Plutôt un plat d’été.' : `Hors saison en ce moment : ${off.join(', ').toLowerCase()}.`}</p>}
       {avoided.length > 0 && <p className="note">Contient un aliment que vous avez écarté : {avoided.join(', ').toLowerCase()}.</p>}
       <div className="recipe-hero"><Plate recipe={recipe} size={150} /></div>

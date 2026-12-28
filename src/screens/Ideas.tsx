@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { CUISINES } from '../domain/cuisine';
 import { ENOUGH, mealAim, pantryIdeas, proteinFoods, type Idea, type IdeaFilter } from '../domain/ideas';
 import { usualGrams } from '../domain/foods';
 import { stockCheck } from '../domain/pantry';
@@ -9,13 +10,15 @@ import { back, navigate } from '../router';
 import { getState, newId, updateMeal, useAppState } from '../store';
 import { Icon, IconButton, int, PageHeader, portions, useHistoryState } from '../ui';
 import { FoodRow } from './FoodRow';
+import { LunchBox } from './LunchBox';
 import { Plate } from './Recipes';
 
 const TITLE: Record<MealId, string> = {
   breakfast: 'Que manger ce matin ?', lunch: 'Que manger ce midi ?', dinner: 'Que manger ce soir ?', snacks: 'Quelle collation ?',
 };
 const FILTERS: { value: IdeaFilter; name: string }[] = [
-  { value: 'all', name: 'Toutes' }, { value: 'quick', name: '20 min ou moins' }, { value: 'vegetarian', name: 'Végétariennes' },
+  { value: 'all', name: 'Toutes' }, { value: 'hand', name: 'Sur le pouce' }, { value: 'quick', name: '20 min ou moins' }, { value: 'vegetarian', name: 'Végétariennes' },
+  ...CUISINES.map((c) => ({ value: c.id, name: c.name })),
 ];
 const STEP = 5;
 
@@ -43,7 +46,7 @@ export function IdeasScreen({ date, meal }: { date: string; meal: MealId }) {
     return { state: s, now, aim, foods: only ? foods.filter((f) => !check([{ foodId: f.id, name: f.name, grams: usualGrams(s, f, meal) }]).missing.length) : foods };
   });
   const { aim, foods } = start;
-  const { ready, others } = pantryIdeas(start.state, date, meal, start.now, filter);
+  const { ready, others } = pantryIdeas({ ...start.state, lunchbox: state.lunchbox }, date, meal, start.now, filter);
   const list = [...ready, ...others];
   const stocked = start.state.pantry.length > 0;
   const entries = state.days[date]?.meals[meal] ?? [];
@@ -58,6 +61,7 @@ export function IdeasScreen({ date, meal }: { date: string; meal: MealId }) {
       {aim.kcal >= 150
         ? <p>Il vous reste environ <b>{int(Math.round(aim.kcal / 10) * 10)} kcal</b>{aim.protein >= 5 && <> et <b>{int(aim.protein)} g de protéines</b></>} pour ce repas.</p>
         : <p>{start.state.days[date]?.meals[meal].length ? 'Ce repas est déjà bien rempli.' : 'Votre objectif est presque atteint.'} Mangez à votre faim : voici des idées légères.</p>}
+      <LunchBox date={date} meal={meal} />
       <div className="chips" role="group" aria-label="Filtre">
         {FILTERS.map((f) => <button type="button" key={f.value} aria-pressed={f.value === filter} onClick={() => pick(f.value)}>{f.name}</button>)}
       </div>

@@ -210,6 +210,8 @@ export interface AppState {
   favorites: string[];
   /** Aliments que l'utilisateur n'aime pas. */
   avoid: string[];
+  /** Midi en gamelle du lundi au vendredi ; oui si absent. */
+  lunchbox?: boolean;
   recipes: Recipe[];
   savedMeals: SavedMeal[];
   plan: PlannedMeal[];

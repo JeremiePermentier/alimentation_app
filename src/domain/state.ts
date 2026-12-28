@@ -163,6 +163,7 @@ export function parseState(v: unknown): AppState | null {
   s.customFoods = list(v.customFoods, food);
   s.favorites = list(v.favorites, text);
   s.avoid = list(v.avoid, text);
+  if (typeof v.lunchbox === 'boolean') s.lunchbox = v.lunchbox;
   s.recipes = list(v.recipes, recipe);
   s.savedMeals = list(v.savedMeals, savedMeal);
   s.plan = list(v.plan, plannedMeal);

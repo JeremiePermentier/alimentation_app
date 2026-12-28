@@ -2009,4 +2009,315 @@ pizza-saumon|Pizza au saumon fumé et à la crème|25|2|rTrWG|fz
 Étalez la pâte, puis ajoutez la crème et l’oignon émincé.
 Enfournez 12 minutes à 230 °C.
 Ajoutez le saumon, la roquette et l’aneth à la sortie du four.
+
+onigiri-thon|Onigiris au thon|35|2|lWTKG|lfr
+9100:170:Riz rond cru;thon-en-conserve-au-naturel:140:Thon au naturel, égoutté;12069:40:Fromage frais à tartiner allégé;11104:10:Sauce soja;11090:15:Vinaigre de cidre;20987:4:Algue nori;15010:6:Graines de sésame
+Rincez le riz, faites-le cuire à couvert 12 minutes, puis laissez reposer 10 minutes. Ajoutez le vinaigre et laissez tiédir.
+Mélangez le thon, le fromage frais et la sauce soja.
+Les mains mouillées, formez 6 boules de riz avec une cuillère de thon au centre, puis aplatissez-les en triangles.
+Roulez-les dans le sésame et entourez-les d’une bande d’algue. Gardez au frais jusqu’au repas.
+
+teriyaki-poulet|Poulet teriyaki, riz et brocoli|25|2|oWTGK|lbr
+9119:140:Riz basmati cru;36017:260:Filets de poulet crus;20057:300:Brocoli;11104:30:Sauce soja;miel:20:Miel;11006:1:Gingembre en poudre;15010:6:Graines de sésame;huile-de-colza:8:Huile de colza
+Faites cuire le riz, et le brocoli 5 minutes à l’eau bouillante.
+Dorez le poulet en morceaux 8 minutes dans l’huile, à cœur.
+Ajoutez la sauce soja, le miel et le gingembre, et laissez réduire 2 minutes.
+Servez sur le riz avec le brocoli et le sésame.
+
+oyakodon|Poulet et œuf sur riz, façon oyakodon|25|2|yWYTG|lbr
+9119:140:Riz basmati cru;36017:200:Filets de poulet crus;22000:165:Œufs (3);oignon:150:Oignon;11104:25:Sauce soja;31016:6:Sucre;11003:6:Ciboulette fraîche
+Faites cuire le riz.
+Laissez mijoter l’oignon émincé 5 minutes avec 15 cl d’eau, la sauce soja et le sucre. Ajoutez le poulet en petits morceaux et poursuivez 7 minutes.
+Versez les œufs battus, couvrez et laissez prendre 2 minutes, plus longtemps si le plat est à emporter.
+Déposez sur le riz et parsemez de ciboulette.
+
+gyudon|Bœuf et oignons fondants sur riz, façon gyudon|25|2|oWTRG|lbr
+9119:140:Riz basmati cru;6206:240:Rumsteck cru;oignon:250:Oignons;11104:30:Sauce soja;31016:8:Sucre;11006:1:Gingembre en poudre;huile-de-colza:8:Huile de colza
+Faites cuire le riz.
+Faites fondre les oignons émincés 10 minutes dans l’huile avec un peu d’eau.
+Ajoutez la sauce soja, le sucre, le gingembre et le bœuf en tranches très fines, puis laissez cuire 3 minutes.
+Servez sur le riz avec le jus.
+
+yakisoba|Nouilles sautées au porc et au chou, façon yakisoba|25|2|oTGOB|lbt
+9863:140:Nouilles aux œufs sèches;28204:200:Filet mignon de porc cru;20069:200:Chou vert;carotte-crue:120:Carotte;oignon:80:Oignon;11104:30:Sauce soja;20068:15:Concentré de tomate;miel:10:Miel;huile-de-colza:10:Huile de colza
+Faites cuire les nouilles et égouttez-les. Mélangez la sauce soja, le concentré de tomate et le miel.
+Saisissez le porc en fines lamelles 5 minutes dans l’huile.
+Ajoutez l’oignon, la carotte et le chou émincés, et faites sauter 7 minutes.
+Ajoutez les nouilles et la sauce, et mélangez 2 minutes sur le feu.
+
+poulet-katsu|Poulet pané au four, riz et chou, façon katsu|35|2|yWTGO|lbr
+9119:130:Riz basmati cru;36017:260:Filets de poulet crus;22000:55:Œuf (1);7500:50:Chapelure;20116:200:Chou blanc;sauce-tomate:60:Coulis de tomate;11104:15:Sauce soja;miel:8:Miel;huile-de-colza:12:Huile de colza
+Aplatissez le poulet, trempez-le dans l’œuf battu puis dans la chapelure.
+Arrosez d’huile et enfournez 20 minutes à 210 °C, en retournant à mi-cuisson.
+Faites cuire le riz et émincez très finement le chou.
+Réchauffez le coulis avec la sauce soja et le miel, puis servez avec le poulet en tranches.
+
+okonomiyaki|Galette japonaise au chou et aux crevettes, façon okonomiyaki|30|2|oYGrW|lf
+20069:300:Chou vert;9435:100:Farine de blé;22000:110:Œufs (2);crevettes-cuites:150:Crevettes cuites décortiquées;11104:15:Sauce soja;miel:8:Miel;skyr-nature:40:Skyr nature;huile-de-colza:12:Huile de colza
+Mélangez la farine, les œufs et 10 cl d’eau, puis ajoutez le chou très finement émincé et les crevettes.
+Formez deux galettes épaisses dans une poêle huilée et faites-les cuire 6 minutes de chaque côté à feu moyen.
+Nappez de sauce soja mélangée au miel et d’un peu de skyr. Se mange chaud ou froid.
+
+sandwich-japonais|Sandwich japonais aux œufs|15|1|yWYWG|vlw
+pain-de-mie-complet:80:Pain de mie complet (2 tranches);22000:110:Œufs (2);skyr-nature:40:Skyr nature;11013:5:Moutarde;11003:4:Ciboulette fraîche
+Faites cuire les œufs 10 minutes à l’eau bouillante, puis refroidissez-les et écalez-les.
+Écrasez-les à la fourchette avec le skyr, la moutarde et la ciboulette.
+Garnissez le pain, pressez légèrement et coupez en deux.
+
+chirashi-saumon|Riz vinaigré au saumon fumé et à l’avocat, façon chirashi|25|2|rWOGK|lfr
+9100:150:Riz rond cru;26037:140:Saumon fumé;avocat:120:Avocat;carotte-crue:120:Carotte;11090:20:Vinaigre de cidre;31016:5:Sucre;11104:15:Sauce soja;20987:2:Algue nori;15010:6:Graines de sésame
+Faites cuire le riz, puis ajoutez le vinaigre et le sucre. Laissez refroidir.
+Râpez la carotte et coupez l’avocat et le saumon en lamelles.
+Disposez sur le riz avec l’algue émiettée et le sésame. Ajoutez la sauce soja au moment de manger.
+
+bol-maki|Bol façon maki au surimi et à l’avocat|25|2|rWrGK|lfr
+9100:150:Riz rond cru;surimi:160:Surimi;avocat:120:Avocat;carotte-crue:120:Carotte;11090:20:Vinaigre de cidre;11104:15:Sauce soja;20987:3:Algue nori;15010:8:Graines de sésame
+Faites cuire le riz, ajoutez le vinaigre et laissez refroidir.
+Coupez le surimi et l’avocat en dés, et râpez la carotte.
+Répartissez sur le riz, puis terminez par l’algue en lanières, le sésame et la sauce soja.
+
+omurice|Omelette fourrée au riz et au poulet, façon omurice|30|2|yYWRG|br
+9119:110:Riz basmati cru;22000:220:Œufs (4);36017:150:Filets de poulet crus;oignon:80:Oignon;20084:80:Petits pois surgelés;sauce-tomate:120:Coulis de tomate;huile-de-colza:10:Huile de colza
+Faites cuire le riz. Dorez l’oignon et le poulet en petits dés 8 minutes dans la moitié de l’huile.
+Ajoutez les petits pois, le riz et les deux tiers du coulis, puis laissez cuire 5 minutes.
+Faites deux omelettes fines dans le reste d’huile, garnissez-les de riz et repliez-les. Nappez du reste de coulis.
+
+nouilles-froides-sesame|Nouilles froides au sésame, carotte et œuf|20|2|oTOYG|vlt
+9863:140:Nouilles aux œufs sèches;22000:110:Œufs (2);carotte-crue:200:Carottes;20183:120:Pousses de haricot mungo;15202:25:Beurre de cacahuète;11104:25:Sauce soja;2007:15:Jus de citron;15010:8:Graines de sésame
+Faites cuire les nouilles, puis rincez-les à l’eau froide. Faites cuire les œufs 10 minutes à l’eau bouillante. Ébouillantez les pousses 1 minute.
+Délayez le beurre de cacahuète avec la sauce soja, le citron et 3 cuillères d’eau chaude.
+Mélangez avec les nouilles, la carotte râpée et les pousses. Ajoutez les œufs et le sésame.
+
+nems-poulet|Nems au poulet, cuits au four|50|3|lTBGO|lb
+feuille-de-riz:100:Galettes de riz à rouler (12);36017:300:Filets de poulet crus;9900:50:Vermicelles de riz secs;carotte-crue:120:Carotte;champignons-de-paris:100:Champignons;oignon:60:Oignon;22000:55:Œuf (1);11104:20:Sauce soja;huile-de-colza:18:Huile de colza;salade-verte:100:Salade;11027:6:Menthe fraîche
+Trempez les vermicelles 4 minutes dans l’eau bouillante, puis coupez-les. Hachez finement le poulet, l’oignon et les champignons.
+Mélangez avec la carotte râpée, l’œuf et la sauce soja.
+Humidifiez chaque galette, garnissez-la, rabattez les côtés et roulez serré.
+Badigeonnez d’huile et enfournez 25 minutes à 210 °C, en les retournant à mi-cuisson. Servez avec la salade et la menthe.
+
+bol-nems|Bol de vermicelles aux nems tout prêts|20|2|lWTGO|lb
+nems:240:Nems au poulet surgelés;9900:110:Vermicelles de riz secs;carotte-crue:200:Carottes;salade-verte:80:Salade;11104:20:Sauce soja;2007:20:Jus de citron;11027:6:Menthe fraîche
+Faites chauffer les nems au four comme indiqué sur le paquet.
+Trempez les vermicelles 4 minutes dans l’eau bouillante et rincez-les.
+Répartissez les vermicelles, la carotte râpée, la salade et la menthe, puis les nems coupés en morceaux.
+Arrosez de sauce soja et de citron. En gamelle, gardez la sauce à part.
+
+rouleaux-crevettes|Rouleaux de printemps aux crevettes|30|2|lWrGO|lf
+feuille-de-riz:65:Galettes de riz à rouler (8);crevettes-cuites:180:Crevettes cuites décortiquées;9900:70:Vermicelles de riz secs;carotte-crue:120:Carotte;salade-verte:60:Salade;11027:8:Menthe fraîche;11104:20:Sauce soja;15202:20:Beurre de cacahuète;2007:10:Jus de citron
+Trempez les vermicelles 4 minutes dans l’eau bouillante, puis rincez-les. Râpez la carotte.
+Humidifiez une galette, déposez salade, vermicelles, carotte, menthe et crevettes, rabattez les côtés et roulez.
+Mélangez la sauce soja, le beurre de cacahuète, le citron et un peu d’eau chaude pour tremper.
+En gamelle, séparez les rouleaux par une feuille de salade pour qu’ils ne collent pas.
+
+rouleaux-tofu|Rouleaux de printemps au tofu et à la mangue|30|2|lWOGY|vl
+feuille-de-riz:65:Galettes de riz à rouler (8);tofu-nature:200:Tofu ferme;mangue:150:Mangue;carotte-crue:120:Carotte;9900:60:Vermicelles de riz secs;11027:8:Menthe fraîche;11104:25:Sauce soja;15202:20:Beurre de cacahuète;huile-de-colza:6:Huile de colza
+Coupez le tofu en bâtonnets et dorez-les 6 minutes dans l’huile avec la moitié de la sauce soja.
+Trempez les vermicelles 4 minutes dans l’eau bouillante, puis rincez-les. Coupez la mangue et la carotte en bâtonnets fins.
+Humidifiez les galettes, garnissez-les et roulez-les serré.
+Servez avec le reste de sauce soja mélangé au beurre de cacahuète et à un peu d’eau chaude.
+
+banh-mi|Sandwich vietnamien au poulet, façon bánh mì|20|2|oTWOG|lbw
+7001:220:Baguette;36017:220:Filets de poulet crus;carotte-crue:150:Carottes;20116:80:Chou blanc;11090:15:Vinaigre de cidre;31016:4:Sucre;11104:15:Sauce soja;skyr-nature:40:Skyr nature;11094:8:Coriandre fraîche;huile-de-colza:8:Huile de colza
+Râpez les carottes et le chou, et laissez-les mariner avec le vinaigre et le sucre.
+Faites cuire le poulet en lanières 8 minutes dans l’huile, à cœur, et terminez par la sauce soja.
+Tartinez la baguette de skyr, puis ajoutez le poulet, les légumes égouttés et la coriandre.
+
+poulet-cajou|Poulet aux noix de cajou et riz|25|2|oWTYG|lbr
+9119:130:Riz basmati cru;36017:240:Filets de poulet crus;noix-de-cajou:35:Noix de cajou;20041:200:Poivron;oignon:100:Oignon;11104:25:Sauce soja;miel:10:Miel;huile-de-colza:8:Huile de colza
+Faites cuire le riz.
+Dorez le poulet en dés 6 minutes dans l’huile, puis ajoutez l’oignon et le poivron. Laissez cuire 7 minutes.
+Ajoutez la sauce soja, le miel et les noix de cajou, mélangez 1 minute et servez avec le riz.
+
+nouilles-boeuf|Nouilles sautées au bœuf et au brocoli|20|2|oTBGO|lbt
+9863:140:Nouilles aux œufs sèches;6206:220:Rumsteck cru;20057:250:Brocoli;carotte-crue:100:Carotte;11104:30:Sauce soja;miel:10:Miel;11000:4:Ail;huile-de-colza:10:Huile de colza
+Faites cuire les nouilles avec le brocoli en petits bouquets, puis égouttez.
+Saisissez le bœuf en lanières et la carotte en fines rondelles 4 minutes dans l’huile, avec l’ail.
+Ajoutez les nouilles, le brocoli, la sauce soja et le miel, et faites sauter 2 minutes.
+
+wrap-coreen|Wraps au bœuf à la coréenne|25|2|rTBGO|lbw
+tortilla-de-ble:130:Tortillas de blé (2);6250:220:Bœuf haché 5 % cru;20069:120:Chou vert;carotte-crue:100:Carotte;11104:25:Sauce soja;miel:12:Miel;11000:4:Ail;11088:1:Piment de Cayenne;11090:10:Vinaigre de cidre;15010:6:Graines de sésame
+Faites revenir le bœuf avec l’ail 8 minutes, puis ajoutez la sauce soja, le miel et le piment.
+Émincez le chou et râpez la carotte, puis mélangez avec le vinaigre.
+Garnissez les tortillas, parsemez de sésame et roulez serré.
+
+piadina|Galette italienne au jambon cru et à la mozzarella, façon piadina|10|2|rTRWG|lb
+tortilla-de-ble:130:Tortillas de blé (2);28800:80:Jambon cru;19590:125:Mozzarella;20217:40:Roquette;12069:30:Fromage frais à tartiner allégé
+Tartinez les tortillas de fromage frais, puis ajoutez la mozzarella bien égouttée en tranches et le jambon.
+Repliez et faites dorer 2 minutes de chaque côté dans une poêle sèche.
+Glissez la roquette à l’intérieur. Se mange chaud ou froid.
+
+sandwich-italien|Sandwich italien dinde, pesto et mozzarella|10|1|lTGWR|lbw
+7170:90:Pain panini;blanc-de-dinde-en-tranches:70:Blanc de dinde;19590:50:Mozzarella;pesto:12:Pesto;20217:15:Roquette
+Tartinez le pain de pesto.
+Ajoutez la dinde, la mozzarella égouttée et la roquette, puis refermez. Pour le midi, emballez-le bien serré.
+
+pates-froides-pesto|Pâtes froides au poulet, pesto et petits pois|20|2|lYGWG|lbt
+9810:140:Pâtes sèches;poulet-blanc-cuit:180:Blanc de poulet cuit;20084:150:Petits pois surgelés;pesto:30:Pesto;2007:10:Jus de citron
+Faites cuire les pâtes, en ajoutant les petits pois 4 minutes avant la fin.
+Égouttez et rincez à l’eau froide.
+Mélangez avec le poulet en dés, le pesto et le citron. Gardez au frais jusqu’au repas.
+
+calzone|Calzone au jambon et aux champignons|35|2|rTRWB|lb
+23402:260:Pâte à pizza;28900:90:Jambon cuit supérieur;champignons-de-paris:200:Champignons;19590:100:Mozzarella;sauce-tomate:100:Coulis de tomate;11035:2:Origan séché
+Faites dorer les champignons émincés jusqu’à ce qu’ils n’aient plus d’eau.
+Partagez la pâte en deux disques, puis garnissez-en la moitié de coulis, jambon, champignons, mozzarella et origan.
+Repliez, soudez les bords et enfournez 18 minutes à 220 °C. Se mange chaud ou froid.
+
+frittata-pates|Frittata aux pâtes et aux petits pois|25|3|yYYGW|vlt
+9810:120:Pâtes sèches;22000:275:Œufs (5);20084:200:Petits pois surgelés;19585:120:Ricotta;oignon:80:Oignon;huile-d-olive:10:Huile d’olive
+Faites cuire les pâtes et les petits pois, puis égouttez-les.
+Faites revenir l’oignon dans l’huile, dans une poêle qui va au four.
+Ajoutez les pâtes, les petits pois et les œufs battus avec la ricotta.
+Laissez prendre 5 minutes à feu doux, puis 10 minutes au four à 180 °C. Coupez en parts, à manger chaudes ou froides.
+
+arancini|Boulettes de riz à la mozzarella au four, façon arancini|50|3|oYWRG|vlr
+9100:200:Riz rond cru;19590:100:Mozzarella;22000:110:Œufs (2);7500:60:Chapelure;sauce-tomate:200:Coulis de tomate;20217:60:Roquette;huile-d-olive:15:Huile d’olive
+Faites cuire le riz 18 minutes, égouttez-le et laissez-le refroidir. Mélangez-le avec un œuf.
+Formez 9 boulettes avec un dé de mozzarella au centre.
+Passez-les dans l’autre œuf battu, puis dans la chapelure. Arrosez d’huile.
+Enfournez 25 minutes à 210 °C. Servez avec le coulis chaud et la roquette.
+
+boulettes-dinde-polenta|Boulettes de dinde à l’italienne et polenta|35|3|rYTRG|lb
+36304:360:Escalopes de dinde crues;19585:80:Ricotta;7500:30:Chapelure;20169:400:Tomates concassées en boîte;oignon:80:Oignon;9614:150:Polenta précuite;11035:3:Origan séché;huile-d-olive:12:Huile d’olive
+Hachez finement la dinde, puis mélangez avec la ricotta, la chapelure et l’origan. Formez 15 petites boulettes.
+Dorez-les 5 minutes dans l’huile, ajoutez l’oignon haché, puis les tomates, et laissez mijoter 15 minutes.
+Faites cuire la polenta dans l’eau comme indiqué sur le paquet et servez avec les boulettes.
+
+gnocchis-four|Gnocchis au four, tomate et mozzarella|25|2|rYRWG|vlt
+26264:300:Gnocchis à poêler;20169:300:Tomates concassées en boîte;19590:125:Mozzarella;20083:150:Épinards surgelés;11000:4:Ail;11035:2:Origan séché
+Faites chauffer les épinards et l’ail à la poêle jusqu’à ce que l’eau s’évapore.
+Mélangez dans un plat avec les gnocchis, les tomates et l’origan.
+Couvrez de mozzarella et enfournez 18 minutes à 210 °C.
+
+cake-jambon-olives|Cake salé au jambon et aux olives|60|6|yYRGW|lb
+9435:180:Farine de blé;22000:165:Œufs (3);lait-demi-ecreme:120:Lait demi-écrémé;28900:180:Jambon cuit supérieur;olives-vertes:80:Olives vertes, égouttées;gruyere-rape:80:Emmental râpé;11046:10:Levure chimique;huile-d-olive:40:Huile d’olive
+Mélangez la farine et la levure, puis ajoutez les œufs, le lait et l’huile.
+Ajoutez le jambon en dés, les olives et le fromage.
+Versez dans un moule à cake et enfournez 45 minutes à 180 °C.
+Une part suffit avec une salade ou une soupe. Les tranches se congèlent bien.
+
+muffins-epinards|Muffins salés aux épinards et au chèvre|35|3|lGWYG|vl
+20083:250:Épinards surgelés;9435:140:Farine de blé;22000:110:Œufs (2);fromage-de-chevre-frais:100:Fromage de chèvre frais;yaourt-nature:125:Yaourt nature;11046:7:Levure chimique;huile-d-olive:20:Huile d’olive
+Faites chauffer les épinards et pressez-les bien.
+Mélangez les œufs, le yaourt et l’huile, puis la farine et la levure.
+Ajoutez les épinards et le chèvre émietté, puis répartissez dans 9 moules.
+Enfournez 22 minutes à 180 °C.
+
+galette-roulee-saumon|Galettes de sarrasin roulées au saumon fumé|10|2|rBOWG|lf
+galette-de-sarrasin:180:Galettes de sarrasin (2);26037:120:Saumon fumé;12069:80:Fromage frais à tartiner allégé;20099:40:Mâche;2007:5:Jus de citron;11093:3:Aneth frais
+Mélangez le fromage frais, le citron et l’aneth, puis tartinez-en les galettes.
+Ajoutez le saumon et la mâche, et roulez serré.
+Coupez en deux ou en bouchées, à manger froides.
+
+galette-poulet-champignons|Galettes de sarrasin au poulet et aux champignons|25|2|oBYrB|lb
+galette-de-sarrasin:180:Galettes de sarrasin (2);36017:200:Filets de poulet crus;champignons-de-paris:200:Champignons;creme-legere-15:60:Crème légère 15 %;gruyere-rape:40:Emmental râpé;11013:8:Moutarde
+Dorez le poulet en dés et les champignons émincés 10 minutes à la poêle.
+Ajoutez la crème et la moutarde, et laissez réduire 2 minutes.
+Garnissez les galettes, ajoutez le fromage, repliez et réchauffez 2 minutes de chaque côté.
+
+galettes-pommes-de-terre|Galettes de pommes de terre au jambon|30|2|yYTRG|lb
+4008:450:Pommes de terre épluchées;22000:110:Œufs (2);28900:90:Jambon cuit supérieur;9435:30:Farine de blé;oignon:60:Oignon;gruyere-rape:30:Emmental râpé;huile-de-colza:14:Huile de colza
+Râpez les pommes de terre et l’oignon, puis pressez-les dans un torchon.
+Mélangez avec les œufs, la farine, le jambon en petits dés et le fromage.
+Faites dorer 6 petites galettes dans l’huile, 5 minutes de chaque côté. Se mangent chaudes ou froides.
+
+chaussons-saumon|Chaussons au saumon et aux poireaux|45|3|rYOGW|lf
+23414:230:Pâte brisée pur beurre;26036:220:Pavés de saumon crus;20039:300:Poireaux;creme-legere-15:50:Crème légère 15 %;11013:8:Moutarde
+Faites fondre les poireaux émincés 12 minutes avec un peu d’eau, puis ajoutez la crème et la moutarde.
+Coupez la pâte en trois, garnissez de poireaux et de saumon en dés.
+Repliez, soudez les bords et enfournez 25 minutes à 190 °C. Se mange chaud ou froid.
+
+sandwich-chevre-pomme|Sandwich au chèvre, pomme et noix|10|1|yTWGB|vlw
+pain-de-campagne:100:Pain de campagne;fromage-de-chevre-frais:50:Fromage de chèvre frais;pomme:80:Pomme;15005:10:Noix;miel:5:Miel;20099:15:Mâche
+Tartinez le pain de chèvre et ajoutez le miel.
+Ajoutez la pomme en fines tranches, les noix et la mâche, puis refermez.
+
+burrito-poulet|Burritos au poulet et aux haricots rouges|30|2|rTWRY|lbr
+tortilla-de-ble:130:Tortillas de blé (2);36017:180:Filets de poulet crus;20524:125:Haricots rouges en boîte, égouttés;9119:60:Riz basmati cru;mais-en-conserve:80:Maïs en boîte, égoutté;sauce-tomate:80:Coulis de tomate;11049:3:Paprika;11042:2:Cumin;huile-de-colza:6:Huile de colza
+Faites cuire le riz.
+Dorez le poulet en dés 8 minutes dans l’huile avec les épices, puis ajoutez les haricots, le maïs et le coulis. Laissez réduire 4 minutes.
+Garnissez les tortillas de riz et de poulet, rabattez les côtés et roulez.
+Faites dorer 2 minutes à la poêle pour qu’ils tiennent bien.
+
+burrito-boeuf|Tortillas gratinées au bœuf, façon enchiladas|35|2|rTBRY|lb
+tortilla-de-ble:130:Tortillas de blé (2);6250:200:Bœuf haché 5 % cru;oignon:80:Oignon;20524:100:Haricots rouges en boîte, égouttés;sauce-tomate:150:Coulis de tomate;gruyere-rape:40:Emmental râpé;11042:3:Cumin;11049:3:Paprika
+Faites revenir l’oignon et le bœuf 8 minutes avec les épices, puis ajoutez les haricots et la moitié du coulis.
+Roulez les tortillas garnies dans un plat, puis nappez du reste de coulis et de fromage.
+Enfournez 15 minutes à 200 °C.
+
+wrap-oeufs-avocat|Wraps aux œufs, avocat et maïs|15|2|yTYGR|vlw
+tortilla-de-ble:130:Tortillas de blé (2);22000:220:Œufs (4);avocat:100:Avocat;mais-en-conserve:80:Maïs en boîte, égoutté;2007:10:Jus de citron;11049:2:Paprika;huile-de-colza:5:Huile de colza
+Faites deux omelettes fines dans l’huile, avec le paprika.
+Écrasez l’avocat avec le citron et étalez-le sur les tortillas.
+Ajoutez une omelette et du maïs sur chacune, puis roulez serré.
+
+empanadas|Empanadas au bœuf, au four|45|4|oYBRG|lb
+23414:230:Pâte brisée pur beurre;6250:280:Bœuf haché 5 % cru;oignon:120:Oignon;20041:120:Poivron;olives-vertes:40:Olives vertes, égouttées;20068:25:Concentré de tomate;11042:3:Cumin;11049:3:Paprika
+Faites revenir l’oignon, le poivron en petits dés et le bœuf 10 minutes, avec les épices et le concentré de tomate. Ajoutez les olives.
+Découpez 8 disques de pâte, garnissez-les, repliez et soudez les bords à la fourchette.
+Enfournez 22 minutes à 200 °C. Se mangent chaudes ou froides.
+
+samoussas-boeuf|Samoussas au bœuf et aux petits pois, au four|40|3|oYBGO|lb
+23430:110:Feuilles de brick (8);6250:280:Bœuf haché 5 % cru;20084:150:Petits pois surgelés;oignon:100:Oignon;11005:5:Curry en poudre;11006:1:Gingembre en poudre;yaourt-nature:125:Yaourt nature;huile-de-colza:12:Huile de colza;11094:5:Coriandre fraîche
+Faites revenir l’oignon et le bœuf 8 minutes avec les épices, puis ajoutez les petits pois 5 minutes.
+Coupez les feuilles de brick en deux, déposez une cuillère de farce au bout et pliez en triangles.
+Badigeonnez d’huile et enfournez 12 minutes à 200 °C.
+Servez avec le yaourt à la coriandre.
+
+wrap-tandoori|Wraps au poulet épicé et au yaourt, façon tandoori|25|2|oTOWG|lbw
+tortilla-de-ble:130:Tortillas de blé (2);36017:220:Filets de poulet crus;yaourt-nature:125:Yaourt nature;carotte-crue:120:Carotte;11005:4:Curry en poudre;11049:3:Paprika;2007:10:Jus de citron;11027:4:Menthe fraîche;huile-de-colza:6:Huile de colza
+Mélangez le poulet en lanières avec un tiers du yaourt, le curry, le paprika et le citron.
+Faites-le cuire 9 minutes dans l’huile, à cœur.
+Mélangez le reste du yaourt avec la menthe et tartinez-en les tortillas.
+Ajoutez la carotte râpée et le poulet, puis roulez.
+
+butter-chicken|Poulet au beurre allégé et riz, façon butter chicken|35|3|oWORG|lbr
+9119:200:Riz basmati cru;36017:360:Filets de poulet crus;sauce-tomate:300:Coulis de tomate;yaourt-nature:125:Yaourt nature;creme-legere-15:60:Crème légère 15 %;oignon:120:Oignon;beurre:15:Beurre;11005:6:Curry en poudre;11006:1:Gingembre en poudre;11000:5:Ail
+Mélangez le poulet en dés avec le yaourt et la moitié du curry.
+Faites fondre l’oignon et l’ail dans le beurre, puis ajoutez le gingembre et le reste du curry.
+Ajoutez le poulet, laissez cuire 6 minutes, versez le coulis et laissez mijoter 12 minutes.
+Terminez par la crème et servez avec le riz.
+
+pita-chawarma|Pitas au poulet épicé, façon chawarma|25|2|oTOWG|lbw
+7180:140:Pains pita (2);36019:240:Hauts de cuisse de poulet crus, sans peau ni os;20014:120:Chou rouge;yaourt-nature:100:Yaourt nature;2007:15:Jus de citron;11042:3:Cumin;11049:3:Paprika;11025:1:Cannelle;11000:4:Ail;huile-d-olive:6:Huile d’olive
+Mélangez le poulet en lanières avec les épices, la moitié du citron et l’huile.
+Faites-le cuire 10 minutes à la poêle bien chaude.
+Émincez finement le chou et mélangez-le avec le reste du citron. Mélangez le yaourt et l’ail.
+Garnissez les pitas de chou, de poulet et de sauce.
+
+bricks-thon|Bricks au thon et aux pommes de terre, au four|40|2|yYTGW|lf
+23430:80:Feuilles de brick (6);thon-en-conserve-au-naturel:140:Thon au naturel, égoutté;4008:250:Pommes de terre épluchées;22000:55:Œuf (1);11014:8:Persil frais;11042:2:Cumin;huile-d-olive:12:Huile d’olive
+Faites cuire les pommes de terre à l’eau, puis écrasez-les avec le thon, l’œuf, le persil et le cumin.
+Déposez la farce sur les feuilles et pliez-les en rouleaux.
+Badigeonnez d’huile et enfournez 15 minutes à 200 °C. Se mangent chaudes ou froides.
+
+borek-feta|Feuilletés croustillants aux épinards et à la feta, façon börek|35|3|lYGWG|vl
+23430:120:Feuilles de brick (9);20083:450:Épinards surgelés;feta:150:Feta;22000:55:Œuf (1);oignon:80:Oignon;huile-d-olive:15:Huile d’olive;15010:5:Graines de sésame
+Faites chauffer les épinards avec l’oignon haché et pressez-les bien.
+Ajoutez la feta émiettée et l’œuf.
+Garnissez les feuilles, roulez-les en cigares, badigeonnez d’huile et parsemez de sésame.
+Enfournez 18 minutes à 200 °C.
+
+galettes-lentilles|Galettes de lentilles corail et sauce au yaourt|35|2|oOYWG|vl
+20535:140:Lentilles corail sèches;carotte-crue:120:Carotte;22000:55:Œuf (1);flocons-d-avoine:40:Flocons d’avoine;yaourt-nature:125:Yaourt nature;11042:3:Cumin;11094:6:Coriandre fraîche;2007:10:Jus de citron;huile-d-olive:12:Huile d’olive
+Faites cuire les lentilles 10 minutes, égouttez-les bien et laissez-les tiédir.
+Mélangez avec la carotte râpée, l’œuf, les flocons et le cumin, puis laissez reposer 10 minutes.
+Faites dorer 8 petites galettes dans l’huile, 4 minutes de chaque côté.
+Servez avec le yaourt mélangé au citron et à la coriandre.
+
+wrap-cesar|Wraps au poulet façon César|15|2|yTWGY|lbw
+tortilla-de-ble:130:Tortillas de blé (2);poulet-blanc-cuit:180:Blanc de poulet cuit;salade-verte:60:Salade;parmesan:20:Parmesan;skyr-nature:70:Skyr nature;11013:6:Moutarde;2007:8:Jus de citron
+Mélangez le skyr, la moutarde, le citron et le parmesan.
+Tartinez-en les tortillas, puis ajoutez le poulet en lanières et la salade.
+Roulez serré et coupez en deux.
+
+sandwich-dinde-coleslaw|Sandwich à la dinde, cheddar et chou croquant|15|1|oTWOY|lbw
+pain-complet:100:Pain complet;blanc-de-dinde-en-tranches:80:Blanc de dinde;12726:20:Cheddar;20116:50:Chou blanc;carotte-crue:40:Carotte;skyr-nature:30:Skyr nature;11013:5:Moutarde
+Émincez finement le chou, râpez la carotte et mélangez avec le skyr et la moutarde.
+Garnissez le pain de dinde, de cheddar et de chou, puis refermez.
+
+bagel-thon|Bagel au thon et au fromage frais|10|1|rTWGR|lfw
+7258:85:Bagel;thon-en-conserve-au-naturel:80:Thon au naturel, égoutté;12069:35:Fromage frais à tartiner allégé;11004:20:Cornichons;20099:15:Mâche;2007:5:Jus de citron
+Mélangez le thon, le fromage frais, le citron et les cornichons hachés.
+Faites griller le bagel, garnissez-le de thon et de mâche, puis refermez.
 `;

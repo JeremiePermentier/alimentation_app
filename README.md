@@ -30,6 +30,8 @@ icône de l’écran d’accueil a son propre stockage : les deux applications n
 
 `src/domain/ideas.ts` classe les recettes et les repas enregistrés selon les calories et les protéines qui reviennent au repas,
 en écartant ce qui a été mangé ces trois derniers jours, puis propose des aliments simples riches en protéines.
+`src/domain/cuisine.ts` range les recettes par style et dit lesquelles vont en gamelle, froides ou à réchauffer. Les idées alternent les styles ; le midi
+en semaine, elles se limitent à ce qui s'emporte, sauf si on décoche « Midi en gamelle ».
 
 ## Bilan de la semaine
 

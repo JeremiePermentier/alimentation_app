@@ -23,7 +23,7 @@ export function AvoidScreen({ recipeId }: { recipeId?: string }) {
     return (
       <div className="row" key={a.foodId}>
         <div className="row-main"><span className="grow"><b>{a.name}</b><small>{off ? 'Écarté, ' : ''}{a.recipes} {a.recipes > 1 ? 'recettes' : 'recette'}</small></span></div>
-        <IconButton icon={off ? 'back' : 'close'} label={`${off ? 'Remettre' : 'Écarter'} : ${a.name}`} onClick={() => update((s) => setAvoid(s, a.foodId, !off))} />
+        <IconButton icon={off ? 'plus' : 'close'} label={`${off ? 'Remettre' : 'Écarter'} : ${a.name}`} onClick={() => update((s) => setAvoid(s, a.foodId, !off))} />
       </div>
     );
   };

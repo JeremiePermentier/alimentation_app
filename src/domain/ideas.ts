@@ -1,4 +1,5 @@
 import { avoidedIn, avoids } from './avoid';
+import { alternate, boxedLunch, boxOf, cuisineOf, type Cuisine } from './cuisine';
 import { addDays } from './dates';
 import { findFood } from './foods';
 import { dayEntries, dayTarget, scale, total } from './nutrition';
@@ -9,7 +10,7 @@ import { offSeason } from './season';
 import { kcalLeft } from './shares';
 import type { AppState, Entry, Food, MealId, Recipe } from './types';
 
-export type IdeaFilter = 'all' | 'quick' | 'vegetarian';
+export type IdeaFilter = 'all' | 'quick' | 'vegetarian' | 'hand' | Cuisine;
 export interface Idea {
   id: string;
   name: string;
@@ -72,8 +73,9 @@ export function ideas(state: AppState, key: string, meal: MealId, now: Date, fil
   const fits = (kcal: number) => (light ? kcal <= 350 : kcal <= aim.kcal * OVER);
 
   const avoided = avoidedIn(state);
+  const boxed = boxedLunch(state, key, meal);
   for (const recipe of allRecipes(state)) {
-    if (!recipe.custom && avoided(recipe).length) continue;
+    if (!recipe.custom && (avoided(recipe).length || (boxed && !boxOf(recipe)))) continue;
     if (!recipeSuits(recipe, meal) || !matchesFilter(recipe, filter)) continue;
     const one = perServing(recipe);
     let best: { idea: Idea; score: number } | null = null;
@@ -99,7 +101,8 @@ export function ideas(state: AppState, key: string, meal: MealId, now: Date, fil
       scored.push({ score: score(t.kcal, t.protein) - 0.1 + shop(stock), idea: { id: m.id, name: m.name, kcal: t.kcal, protein: t.protein, entries: m.entries, missing: stock?.missing } });
     }
   }
-  return scored.sort((a, b) => a.score - b.score).map((x) => x.idea);
+  // D'un style à l'autre, sauf si on en a choisi un.
+  return alternate(scored.map(({ idea, score }) => ({ item: idea, score, cuisine: idea.recipe && cuisineOf(idea.recipe) })));
 }
 
 /** À partir de ce nombre de plats réalisables, inutile de proposer des achats. */

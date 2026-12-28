@@ -1,3 +1,4 @@
+import { boxOf, CUISINES, cuisineOf, isCuisine, type Cuisine } from './cuisine';
 import { FOODS } from './foods';
 import { pickExtra, total } from './nutrition';
 import { RECIPE_BOOK } from './recipeBook';
@@ -40,10 +41,16 @@ export const recipeEntry = (recipe: Recipe, servings: number, id: string): Entry
   id, foodId: recipe.id, name: recipe.name, grams: servings * 100, per100: perServing(recipe), unit: 'serving',
 });
 
-export const RECIPE_FILTERS = ['all', 'mine', 'breakfast', 'lunch', 'main', 'starter', 'soup', 'salad', 'pasta', 'rice', 'pizza', 'sandwich', 'meat', 'fish', 'snack', 'dessert', 'vegetarian', 'protein', 'quick'] as const;
-export type RecipeFilter = (typeof RECIPE_FILTERS)[number];
+export const RECIPE_FILTERS = [...CUISINES.map((c) => c.id), 'box', 'hand', 'all', 'mine', 'breakfast', 'lunch', 'main', 'starter', 'soup', 'salad', 'pasta', 'rice', 'pizza', 'sandwich', 'meat', 'fish', 'snack', 'dessert', 'vegetarian', 'protein', 'quick'] as const;
+export type RecipeFilter = Cuisine | (typeof RECIPE_FILTERS)[number];
+
+/** Se mange avec les doigts : sandwichs, galettes roulées, nems, chaussons… */
+const HAND = /^nems|rouleaux|roulées|^galettes de (pommes|lentilles|légumes)|galette (italienne|japonaise)|burrito|onigiri|samoussa|brick|empanada|chausson|calzone|quesadilla|fajita|tacos|feuilletés|cake salé|muffins salés/i;
 
 export function matchesFilter(r: Recipe, filter: RecipeFilter): boolean {
+  if (isCuisine(filter)) return cuisineOf(r) === filter;
+  if (filter === 'hand') return !!r.sandwich || HAND.test(r.name);
+  if (filter === 'box') return !!boxOf(r);
   if (filter === 'mine') return !!r.custom;
   if (filter === 'breakfast') return !!r.breakfast;
   if (filter === 'lunch') return !!r.lunch;
