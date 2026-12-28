@@ -782,6 +782,19 @@ describe('achats pour compléter les réserves', () => {
     expect(grams(30, 1)).toBeGreaterThan(grams(14, 1) * 1.5);
     expect(grams(30, 4)).toBeGreaterThan(grams(30, 1) * 2.5);
   });
+  it('suit le nombre de repas à la maison par semaine', () => {
+    const s = having('Riz', 'Pâtes', 'Œufs');
+    const week = (mains: number, mornings: number): AppState => ({ ...s, shopping: { ...s.shopping, mains, mornings } });
+    const count = (x: AppState) => [openMeals(x, key, ['lunch', 'dinner']), openMeals(x, key, ['breakfast'])];
+    const grams = (x: AppState) => stockUp(x, key).reduce((n, i) => n + i.packs * i.pack, 0);
+    expect(count(s)).toEqual([60, 30]);
+    expect(count(week(9, 5))).toEqual([39, 21]);
+    expect(count({ ...week(1, 0), days: withDays(key).days, shopping: { ...week(1, 0).shopping, days: 7 } })).toEqual([0, 0]);
+    expect(grams(week(7, 7))).toBeLessThan(grams(s) * 0.8);
+    expect(stockUp(week(0, 0), key)).toEqual([]);
+    expect(stockUp(week(0, 7), key).every((i) => i.dishes.every((d) => RECIPES.find((r) => r.name === d)!.breakfast))).toBe(true);
+    expect(parseState(JSON.parse(JSON.stringify(week(9, 0))))!.shopping).toMatchObject({ mains: 9, mornings: 0 });
+  });
   it('ne redemande rien une fois tout acheté pour le mois', () => {
     const s = having('Riz', 'Pâtes', 'Œufs');
     expect(stockUp(stockUp(s, key).reduce((x, i) => buy(x, i, key), s), key)).toEqual([]);

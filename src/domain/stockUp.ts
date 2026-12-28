@@ -41,9 +41,18 @@ type Product = Pick<StockUp, 'foodId' | 'name' | 'pack'> & { cost: number };
 interface Dish { recipe: Recipe; lacks: Map<string, number> }
 
 
-/** Repas de la période qui ne sont ni prévus ni déjà notés. */
-export const openMeals = (state: AppState, today: string, meals: MealId[]) => Array.from({ length: periodOf(state) }, (_, i) => addDays(today, i))
-  .reduce((n, date) => n + meals.filter((m) => !plannedFor(state, date, m).length && !state.days[date]?.meals[m].length).length, 0);
+/** Repas pris à la maison chaque semaine. */
+export const mainsOf = (state: AppState) => state.shopping.mains ?? 14;
+export const morningsOf = (state: AppState) => state.shopping.mornings ?? 7;
+
+/** Repas à la maison, sur la période, qui ne sont ni prévus ni déjà notés. */
+export function openMeals(state: AppState, today: string, meals: MealId[]): number {
+  const days = periodOf(state);
+  const taken = Array.from({ length: days }, (_, i) => addDays(today, i))
+    .reduce((n, date) => n + meals.filter((m) => plannedFor(state, date, m).length || state.days[date]?.meals[m].length).length, 0);
+  const week = meals.includes('breakfast') ? morningsOf(state) : mainsOf(state);
+  return Math.max(0, Math.round((week * days) / 7) - taken);
+}
 
 /**
  * Ce qu'il faut acheter pour cuisiner toute la période : d'abord quels produits, pour ouvrir assez de plats complets,

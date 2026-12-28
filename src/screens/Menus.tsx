@@ -159,7 +159,7 @@ export function ShoppingScreen() {
     const all = stockUp(s, today);
     // Un produit déjà à racheter garde une seule ligne, avec la quantité totale.
     return [all.filter((x) => !low.has(x.foodId)), all.filter((x) => low.has(x.foodId))];
-  }, [today, people, days, frozen]);
+  }, [today, people, days, frozen, state.shopping.mains, state.shopping.mornings]);
   const [stocked, setStocked] = useState<string[]>([]);
   useEffect(() => setStocked([]), [more]);
   const toStock = more.filter((s) => !stocked.includes(s.foodId));

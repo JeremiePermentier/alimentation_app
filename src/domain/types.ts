@@ -105,6 +105,9 @@ export interface Shopping {
   people: number;
   /** Durée à couvrir par les grandes courses, en jours ; un mois si absent. */
   days?: number;
+  /** Repas pris à la maison chaque semaine : déjeuners et dîners (14 si absent), petits-déjeuners (7 si absent). */
+  mains?: number;
+  mornings?: number;
   /** Légumes, fruits rouges et poisson achetés surgelés ; oui si absent. */
   frozen?: boolean;
   /** « repas prévu|aliment » déjà achetés : prévoir un repas de plus ne décoche que ce qui manque. */

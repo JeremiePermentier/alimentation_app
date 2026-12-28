@@ -165,8 +165,10 @@ export function parseState(v: unknown): AppState | null {
   s.savedMeals = list(v.savedMeals, savedMeal);
   s.plan = list(v.plan, plannedMeal);
   if (isObj(v.shopping)) {
-    const { people, bought, extras, put, days, frozen } = v.shopping;
+    const { people, bought, extras, put, days, frozen, mains, mornings } = v.shopping;
     s.shopping = { people: num(people, 1, 12) && Number.isInteger(people) ? people : 1, bought: list(bought, text), extras: list(extras, extra) };
+    if (num(mains, 0, 14) && Number.isInteger(mains)) s.shopping.mains = mains;
+    if (num(mornings, 0, 7) && Number.isInteger(mornings)) s.shopping.mornings = mornings;
     if (typeof frozen === 'boolean') s.shopping.frozen = frozen;
     if (days === 7 || days === 14 || days === 30) s.shopping.days = days;
     if (isObj(put)) s.shopping.put = Object.fromEntries(Object.entries(put).filter((x): x is [string, number] => num(x[1], 0, 1e6)));
