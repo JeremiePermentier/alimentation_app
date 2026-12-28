@@ -1,12 +1,12 @@
 import { avoidedIn, avoids } from './avoid';
 import { alternate, boxedLunch, boxOf, cuisineOf, type Cuisine } from './cuisine';
 import { addDays } from './dates';
-import { findFood } from './foods';
+import { findFood, usualGrams } from './foods';
 import { dayEntries, dayTarget, scale, total } from './nutrition';
 import { foodsIn, stockCheck } from './pantry';
 import { mealShare } from './protein';
 import { allRecipes, matchesFilter, perServing, recipeEntry } from './recipes';
-import { offSeason } from './season';
+import { inSeason, monthOf, offSeason } from './season';
 import { kcalLeft } from './shares';
 import type { AppState, Entry, Food, MealId, Recipe } from './types';
 
@@ -136,4 +136,34 @@ export function proteinFoods(state: AppState, aim: Aim, meal: MealId, max = 4): 
     .filter(rich)
     .map((food, i) => ({ food, rank: i - 100 * (eaten.get(food.id) ?? 0) }))
     .sort((a, b) => a.rank - b.rank).slice(0, max).map((x) => x.food);
+}
+
+/** De quoi compléter un repas sans rien cuisiner, et qui s'emporte : on propose le meilleur de chaque groupe. */
+const EXTRAS = [
+  ['skyr-nature', 'yaourt-nature', 'fromage-blanc-0', 'petit-suisse', 'yaourt-au-soja-nature'],
+  ['banane', 'pomme', 'poire', 'orange', 'clementine', 'kiwi', 'raisin', 'peche', 'abricot', 'fraises', 'compote-sans-sucre-ajoute'],
+  ['oeuf-dur', 'pain-complet', 'houmous', 'comte'],
+  ['amandes', 'noix', 'noix-de-cajou', 'pistaches'],
+];
+/** Reste trop faible pour valoir un complément. */
+const SMALL = 80;
+
+/** Pour un repas déjà commencé : ce qui comble le mieux les calories et les protéines qui restent, d'abord ce qu'on a chez soi. */
+export function complements(state: AppState, key: string, meal: MealId, now: Date): Food[] {
+  const here = state.days[key]?.meals[meal] ?? [];
+  const aim = mealAim(state, key, meal, now);
+  if (!here.length || aim.kcal < SMALL) return [];
+  const no = avoids(state);
+  const taken = new Set(here.map((e) => e.foodId));
+  const check = state.pantry.length ? stockCheck(state) : null;
+  const score = (f: Food) => {
+    const grams = usualGrams(state, f, meal);
+    const n = scale(f, grams);
+    const home = check && !check([{ foodId: f.id, name: f.name, grams }]).missing.length;
+    return Math.abs(aim.kcal - n.kcal) / aim.kcal + (aim.protein >= 5 ? Math.max(0, aim.protein - n.protein) / aim.protein : 0) - (home ? 0.5 : 0);
+  };
+  return EXTRAS.flatMap((ids) => ids.map((id) => findFood(state, id))
+    .filter((f): f is Food => !!f && !taken.has(f.id) && !no(f.id) && inSeason(f.code ?? '', monthOf(key)) && scale(f, usualGrams(state, f, meal)).kcal <= aim.kcal * OVER)
+    .map((food) => ({ food, score: score(food) })).sort((a, b) => a.score - b.score).slice(0, 1))
+    .sort((a, b) => a.score - b.score).map((x) => x.food);
 }

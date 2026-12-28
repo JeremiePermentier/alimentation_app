@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { CUISINES } from '../domain/cuisine';
+import { relativeDay, toKey } from '../domain/dates';
 import { ENOUGH, mealAim, pantryIdeas, proteinFoods, type Idea, type IdeaFilter } from '../domain/ideas';
 import { usualGrams } from '../domain/foods';
 import { stockCheck } from '../domain/pantry';
@@ -57,7 +58,7 @@ export function IdeasScreen({ date, meal }: { date: string; meal: MealId }) {
 
   return (
     <main className="screen with-action">
-      <PageHeader title={TITLE[meal]} sub={MEALS.find((m) => m.id === meal)!.name} parent={`/ajouter/${date}/${meal}`} />
+      <PageHeader title={date === toKey(start.now) ? TITLE[meal] : 'Que manger ?'} sub={`${MEALS.find((m) => m.id === meal)!.name}${date === toKey(start.now) ? '' : `, ${relativeDay(date, toKey(start.now)).toLowerCase()}`}`} parent={`/ajouter/${date}/${meal}`} />
       {aim.kcal >= 150
         ? <p>Il vous reste environ <b>{int(Math.round(aim.kcal / 10) * 10)} kcal</b>{aim.protein >= 5 && <> et <b>{int(aim.protein)} g de protéines</b></>} pour ce repas.</p>
         : <p>{start.state.days[date]?.meals[meal].length ? 'Ce repas est déjà bien rempli.' : 'Votre objectif est presque atteint.'} Mangez à votre faim : voici des idées légères.</p>}

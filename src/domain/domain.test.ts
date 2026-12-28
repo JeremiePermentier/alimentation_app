@@ -8,7 +8,7 @@ import { burned, lastExercise, SPORTS, weightOn } from './sports';
 import { calendarFile, firstDate, googleLink, REMINDERS } from './reminders';
 import { adjustment, shouldNotify } from './adjust';
 import { fromMuscu, importMuscu, readPaste } from './muscu';
-import { ENOUGH, ideas, mealAim, pantryIdeas, proteinFoods } from './ideas';
+import { complements, ENOUGH, ideas, mealAim, pantryIdeas, proteinFoods } from './ideas';
 import { aisleOf, amount, byStock, choices, plan, planMissing, type Choice, plannedFor, restock, shoppingList, shoppingText, toggleLine, unplan } from './plan';
 import { extrasOf } from './extras';
 import { mondayOf, reviewToAnnounce, weekAdvice, weekReview } from './review';
@@ -919,6 +919,43 @@ describe('aliments écartés', () => {
   it('liste chaque ingrédient une seule fois', () => {
     const all = avoidable(base);
     expect(new Set(all.map((a) => a.name)).size).toBe(all.length);
+  });
+});
+
+describe('gamelle du lendemain', () => {
+  const tonight = new Date(2026, 11, 28, 20);
+  const tomorrow = '2026-12-29';
+  const s: AppState = { ...initialState(), profile: p, weights: { '2026-12-28': 75 } };
+  const noted = (x: AppState, ...items: Entry[]): AppState => ({ ...x, days: { ...x.days, [tomorrow]: { ...emptyDay(), meals: { ...emptyDay().meals, lunch: items } } } });
+  const light = noted(s, recipeEntry(RECIPES.find((r) => r.id === 'recette-wrap-cesar')!, 1, 'w'));
+  const kcal = (f: { kcal: number; portion: number }) => (f.kcal * f.portion) / 100;
+
+  it('propose la veille au soir des gamelles proches des calories du déjeuner', () => {
+    const aim = mealAim(s, tomorrow, 'lunch', tonight).kcal;
+    expect(aim).toBeCloseTo((dayTarget(s, tomorrow, 2026).kcal * s.mealShares.lunch) / 100);
+    const list = pantryIdeas(s, tomorrow, 'lunch', tonight).others.slice(0, 3);
+    expect(list).toHaveLength(3);
+    for (const i of list) { expect(boxOf(i.recipe!)).toBeTruthy(); expect(Math.abs(i.kcal - aim) / aim).toBeLessThan(0.25); }
+  });
+  it('complète un déjeuner trop léger, sans dépasser ni répéter', () => {
+    expect(complements(s, tomorrow, 'lunch', tonight)).toEqual([]);
+    let x = light;
+    for (let n = 0; n < 6; n++) {
+      const [f] = complements(x, tomorrow, 'lunch', tonight);
+      if (!f) break;
+      expect(kcal(f)).toBeLessThanOrEqual(mealAim(x, tomorrow, 'lunch', tonight).kcal * 1.15);
+      const { lunch } = x.days[tomorrow].meals;
+      expect(lunch.some((e) => e.foodId === f.id)).toBe(false);
+      x = noted(x, ...lunch, { id: f.id, foodId: f.id, name: f.name, grams: f.portion, per100: { kcal: f.kcal, protein: f.protein, carbs: f.carbs, fat: f.fat } });
+    }
+    expect(x.days[tomorrow].meals.lunch.length).toBeGreaterThan(1);
+    expect(mealAim(x, tomorrow, 'lunch', tonight).kcal).toBeLessThan(mealAim(light, tomorrow, 'lunch', tonight).kcal / 2);
+  });
+  it('respecte la saison et les aliments écartés', () => {
+    const ids = (y: AppState) => complements(y, tomorrow, 'lunch', tonight).map((f) => f.id);
+    expect(ids(light).length).toBeGreaterThanOrEqual(3);
+    for (const id of ids(light)) expect(ids(setAvoid(light, id, true))).not.toContain(id);
+    expect(ids(light).filter((id) => ['fraises', 'peche', 'abricot'].includes(id))).toEqual([]);
   });
 });
 

@@ -11,6 +11,7 @@ import { back, navigate } from '../router';
 import { newId, updateMeal, useAppState } from '../store';
 import { FoodRow } from './FoodRow';
 import { PlannedCard } from './Menus';
+import { Complements } from './NextLunch';
 import { MealExtras } from './Extras';
 import { SavedMealsCard, SaveMealButton } from './SavedMeals';
 import { Choices, dec, Icon, IconButton, int, PageHeader, quantity, useHistoryState, useNow } from '../ui';
@@ -31,7 +32,8 @@ function CopyButton({ date, meal }: At) {
 
 export function MealScreen({ date, meal }: At) {
   const state = useAppState();
-  const today = toKey(useNow());
+  const now = useNow();
+  const today = toKey(now);
   const entries = state.days[date]?.meals[meal] ?? [];
   const sum = total(entries);
   return (
@@ -54,6 +56,7 @@ export function MealScreen({ date, meal }: At) {
         ))}
         {!entries.length && <p className="empty">Ce repas est vide.</p>}
       </section>
+      <Complements date={date} meal={meal} now={now} />
       {entries.length > 0 && <dl className="card table" aria-label="Fibres, sucres et sel du repas"><MealExtras entries={entries} /></dl>}
       <SaveMealButton key={`${date}/${meal}`} meal={meal} entries={entries} />
       <CopyButton date={date} meal={meal} />

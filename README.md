@@ -32,6 +32,7 @@ icône de l’écran d’accueil a son propre stockage : les deux applications n
 en écartant ce qui a été mangé ces trois derniers jours, puis propose des aliments simples riches en protéines.
 `src/domain/cuisine.ts` range les recettes par style et dit lesquelles vont en gamelle, froides ou à réchauffer. Les idées alternent les styles ; le midi
 en semaine, elles se limitent à ce qui s'emporte, sauf si on décoche « Midi en gamelle ».
+Le journal d'un jour à venir propose trois déjeuners, puis de quoi compléter les calories une fois le repas noté.
 
 ## Bilan de la semaine
 
