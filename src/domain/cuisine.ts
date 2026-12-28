@@ -25,23 +25,23 @@ export const CUISINES = [
 export type Cuisine = (typeof CUISINES)[number]['id'];
 export const isCuisine = (x: string): x is Cuisine => CUISINES.some((c) => c.id === x);
 
-/** Se glisse dans une gamelle : `cold` se mange froid, `warm` se réchauffe bien. */
+/** Se glisse dans une gamelle, sans rien de liquide qui coulerait : `cold` se mange froid, `warm` se réchauffe bien. */
 const BOX = {
   cold: `coleslaw carottes-orange poireaux-vinaigrette oeufs-mimosa melon-jambon concombre-yaourt betterave-chevre avocat-crevettes tartare-saumon-fume carpaccio-courgettes coeurs-artichaut asperges-oeufs
-    salade-vermicelles rillettes-thon radis-petits-pois endives-roquefort pasteque-feta poivrons-marines taboule-choufleur gaspacho
+    salade-vermicelles rillettes-thon radis-petits-pois endives-roquefort pasteque-feta poivrons-marines taboule-choufleur
     salade-pois-chiches taboule wrap-dinde salade-thon pates-thon bol-poulet-quinoa riz-nicoise sandwich-poulet wrap-thon lentilles-saumon boulgour-betterave salade-cesar salade-grecque salade-endives tomates-mozzarella
     salade-poulet-orange salade-maquereau salade-mexicaine salade-crevettes salade-boeuf pates-grecque salade-riz-thon sandwich-jambon pan-bagnat club-poulet bagel-saumon sandwich-houmous sandwich-oeuf sandwich-rosbif
     pita-falafels wrap-falafels bo-bun poke-thon salade-piemontaise quiche-sans-pate omelette-espagnole frittata onigiri-thon sandwich-japonais chirashi-saumon bol-maki okonomiyaki nouilles-froides-sesame bol-nems nems-poulet
     rouleaux-crevettes rouleaux-tofu banh-mi piadina sandwich-italien pates-froides-pesto calzone frittata-pates cake-jambon-olives muffins-epinards galette-roulee-saumon galettes-pommes-de-terre chaussons-saumon
     sandwich-chevre-pomme wrap-coreen wrap-oeufs-avocat empanadas samoussas-boeuf wrap-tandoori pita-chawarma bricks-thon borek-feta galettes-lentilles wrap-cesar sandwich-dinde-coleslaw bagel-thon`,
-  warm: `soupe-miso veloute-courgettes veloute-choufleur
-    dahl curry-poulet pates-bolognaise chili chili-vegetarien wok-crevettes tofu-saute soupe-lentilles soupe-potiron pates-epinards filet-mignon hache-patate-douce dinde-champignons merlu-tomate fajitas-poulet
-    aubergines-farcies curry-pois-chiches lentilles-butternut minestrone semoule-pois-chiches riz-saute veloute-poireaux soupe-tomate-lentilles veloute-carottes soupe-pois-casses veloute-brocoli veloute-champignons
-    soupe-patate-douce soupe-petits-pois soupe-chou-haricots lasagnes-epinards boulettes-lentilles nouilles-tofu-fume parmentier-lentilles poivrons-farcis tofu-cacahuete saumon-laque curry-poisson parmentier-poisson
+  warm: `
+    dahl curry-poulet pates-bolognaise chili chili-vegetarien wok-crevettes tofu-saute pates-epinards filet-mignon hache-patate-douce dinde-champignons merlu-tomate fajitas-poulet
+    aubergines-farcies curry-pois-chiches lentilles-butternut semoule-pois-chiches riz-saute
+    lasagnes-epinards boulettes-lentilles nouilles-tofu-fume parmentier-lentilles poivrons-farcis tofu-cacahuete saumon-laque curry-poisson parmentier-poisson
     boeuf-carottes blanquette-veau tajine-agneau boeuf-brocoli poulet-basquaise poulet-choufleur porc-ananas boulettes-boeuf lapin-moutarde hachis-parmentier penne-arrabbiata pates-poulet bolognaise-lentilles
     pates-dinde-brocoli gratin-pates pates-aubergine paella nasi-goreng dal-riz tomates-farcies biryani-poulet bibimbap bol-mexicain gratin-riz riz-lentilles poulet-citron-olives poulet-tikka poulet-yassa poulet-miel
     couscous-poulet couscous-legumes goulash boeuf-stroganoff porc-caramel porc-pommes saucisses-lentilles endives-jambon lasagnes-bolognaise macaronis-fromage pad-thai quiche-lorraine quiche-poireaux gratin-choufleur
-    saumon-lentilles brandade lotte-curry crevettes-mangue tempeh-legumes curry-legumes tian-legumes harira potage-legumes pot-au-feu ratatouille-oeufs poulet-legumes teriyaki-poulet oyakodon gyudon yakisoba poulet-katsu
+    saumon-lentilles brandade lotte-curry crevettes-mangue tempeh-legumes curry-legumes tian-legumes ratatouille-oeufs poulet-legumes teriyaki-poulet oyakodon gyudon yakisoba poulet-katsu
     poulet-cajou nouilles-boeuf arancini boulettes-dinde-polenta gnocchis-four galette-poulet-champignons burrito-poulet burrito-boeuf butter-chicken`,
 };
 const byId = (list: string, value: string) => list.trim().split(/\s+/).map((id) => [id, value] as const);

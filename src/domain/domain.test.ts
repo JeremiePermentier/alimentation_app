@@ -1018,6 +1018,14 @@ describe('styles de cuisine et gamelles', () => {
     const items = [['a', 0, 'french'], ['b', 0.05, 'french'], ['c', 0.1, 'italian'], ['d', 5, 'japanese']].map(([item, score, cuisine]) => ({ item, score, cuisine }) as { item: string; score: number; cuisine: 'french' });
     expect(alternate(items)).toEqual(['a', 'c', 'b', 'd']);
   });
+  it('ne met ni soupe ni velouté dans une gamelle', () => {
+    expect(RECIPES.filter((r) => boxOf(r) && (r.soup || /velouté|soupe|potage|gaspacho|pot-au-feu/i.test(r.name))).map((r) => r.name)).toEqual([]);
+    const now = new Date(2026, 11, 28, 20);
+    const { starter, main } = coursesFor(s, '2026-12-29', 'lunch', now);
+    expect([...starter, ...main].filter((c) => c.recipe?.soup)).toEqual([]);
+    // Le week-end, à la maison, on peut.
+    expect(coursesFor(s, '2027-01-02', 'lunch', now).starter.some((c) => c.recipe?.soup)).toBe(true);
+  });
   it('ne propose le midi en semaine que ce qui s’emporte, sauf choix contraire', () => {
     expect(lunch(s).length).toBeGreaterThan(20);
     expect(lunch(s).every((r) => boxOf(r))).toBe(true);
