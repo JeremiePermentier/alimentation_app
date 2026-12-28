@@ -4,7 +4,7 @@ import { findFood, normalize } from '../domain/foods';
 import { total } from '../domain/nutrition';
 import { AISLES, amount, byStock, choices, eatenIds, plan, planDates, planMissing, plannedFor, restock, shoppingList, shoppingText, toggleLine, unplan, type Choice } from '../domain/plan';
 import { MEALS, type MealId, type PlannedMeal } from '../domain/types';
-import { stockUp } from '../domain/stockUp';
+import { periodOf, stockUp } from '../domain/stockUp';
 import { suggestions, weekTurn } from '../domain/variety';
 import { celebrate } from '../juice';
 import { back, navigate } from '../router';
@@ -149,7 +149,14 @@ export function ShoppingScreen() {
   const set = (change: Partial<typeof state.shopping>) => update((s) => ({ ...s, shopping: { ...s.shopping, ...change } }));
   const [turn, setTurn] = useState(() => weekTurn(today));
   // Figé à l'ouverture : cocher un achat ne fait pas changer les autres.
-  const more = useMemo(() => stockUp(getState(), today), [today, people]);
+  const days = periodOf(state);
+  const [more, extra] = useMemo(() => {
+    const s = getState();
+    const low = new Set(restock(s, today).map((r) => r.item.foodId));
+    const all = stockUp(s, today);
+    // Un produit déjà à racheter garde une seule ligne, avec la quantité totale.
+    return [all.filter((x) => !low.has(x.foodId)), all.filter((x) => low.has(x.foodId))];
+  }, [today, people, days]);
   const [stocked, setStocked] = useState<string[]>([]);
   useEffect(() => setStocked([]), [more]);
   const toStock = more.filter((s) => !stocked.includes(s.foodId));
@@ -168,7 +175,7 @@ export function ShoppingScreen() {
     setText('');
   };
   const share = async () => {
-    const list = shoppingText(state, today, toStock);
+    const list = shoppingText(state, today, [...toStock, ...extra.filter((x) => restock(state, today).some((r) => r.item.foodId === x.foodId))]);
     try {
       if (matchMedia('(pointer: coarse)').matches && navigator.share) await navigator.share({ text: list });
       else {
@@ -182,8 +189,8 @@ export function ShoppingScreen() {
   return (
     <main className="screen">
       <PageHeader title="Liste de courses" sub={left ? `${left} ${left > 1 ? 'articles' : 'article'} à acheter, jusqu’au ${relativeDay(planDates(today).at(-1)!, today)}` : 'Rien à acheter'} parent="/menus" />
-      {lines.length > 0 && <section className="card between"><span className="grow"><b>Nombre de personnes</b><small className="block muted">Multiplie toutes les quantités</small></span><div className="stepper"><IconButton icon="minus" label="Une personne de moins" disabled={people <= 1} onClick={() => set({ people: people - 1 })} /><b>{people}</b><IconButton icon="plus" label="Une personne de plus" disabled={people >= 12} onClick={() => set({ people: people + 1 })} /></div></section>}
-      <RestockCard today={today} />
+      {(lines.length > 0 || state.pantry.length > 0) && <section className="card between"><span className="grow"><b>Nombre de personnes</b><small className="block muted">Multiplie toutes les quantités</small></span><div className="stepper"><IconButton icon="minus" label="Une personne de moins" disabled={people <= 1} onClick={() => set({ people: people - 1 })} /><b>{people}</b><IconButton icon="plus" label="Une personne de plus" disabled={people >= 12} onClick={() => set({ people: people + 1 })} /></div></section>}
+      <RestockCard today={today} extra={extra} />
       {!lines.length && <section className="card"><p className="muted">Prévoyez des repas dans vos menus : leurs ingrédients arrivent ici, regroupés par rayon.</p><button type="button" className="link" onClick={() => navigate('/menus')}>Ouvrir les menus</button><button type="button" className="link" onClick={() => navigate('/reserves')}>Suivre mes réserves</button></section>}
       {AISLES.map((aisle) => {
         const items = lines.filter((l) => l.aisle === aisle);

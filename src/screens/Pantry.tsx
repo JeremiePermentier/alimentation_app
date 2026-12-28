@@ -4,11 +4,11 @@ import { toKey } from '../domain/dates';
 import { findFood, FOODS, searchFoods } from '../domain/foods';
 import { addPacks, defaultMin, inStock, recipesWith, scannedMin, STAPLES, storable } from '../domain/pantry';
 import { restock, weight } from '../domain/plan';
-import { buy, type StockUp } from '../domain/stockUp';
+import { buy, openMeals, periodOf, PERIODS, type StockUp } from '../domain/stockUp';
 import type { Food, StockItem } from '../domain/types';
 import { back, navigate, replace } from '../router';
 import { newId, update, useAppState } from '../store';
-import { dec, Field, Icon, IconButton, PageHeader, parseNum, useNow } from '../ui';
+import { Choices, dec, Field, Icon, IconButton, PageHeader, parseNum, useNow } from '../ui';
 
 const packs = (s: StockItem) => `${dec(inStock(s) / s.pack)} × ${weight(s.pack)}`;
 
@@ -172,8 +172,8 @@ function LikeCard({ value, onChange }: { value?: string; onChange: (id: string |
   );
 }
 
-/** Dans la liste de courses. Une ligne cochée reste visible, pour pouvoir se reprendre. */
-export function RestockCard({ today }: { today: string }) {
+/** Dans la liste de courses ; `extra` : ce qu'il faut en plus pour tenir la période. Une ligne cochée reste visible, pour pouvoir se reprendre. */
+export function RestockCard({ today, extra }: { today: string; extra: StockUp[] }) {
   const state = useAppState();
   const [done, setDone] = useState<Record<string, number>>({});
   const list = restock(state, today);
@@ -189,11 +189,11 @@ export function RestockCard({ today }: { today: string }) {
       <h2>Réserves à racheter</h2>
       {rows.map((s) => {
         const r = list.find((x) => x.item.id === s.id);
-        const n = done[s.id] || r!.packs;
+        const n = done[s.id] || r!.packs + (extra.find((x) => x.foodId === s.foodId)?.packs ?? 0);
         return (
           <label className="check" key={s.id}>
             <input type="checkbox" checked={!!done[s.id]} onChange={() => toggle(s.id, n)} />
-            <span className="grow">{s.name}<small className="block muted">{done[s.id] ? `Rangé : ${weight(inStock(s))} en réserve` : `Reste ${weight(inStock(s))}${r!.need > 0 ? `, ${weight(r!.need)} au menu` : ''}`}</small></span>
+            <span className="grow">{s.name}<small className="block muted">{done[s.id] ? `Rangé : ${weight(inStock(s))} en réserve` : `Reste ${weight(inStock(s))}${r!.need > 0 ? `, ${weight(r!.need)} au menu` : ''}${extra.some((x) => x.foodId === s.foodId) ? ', et de quoi tenir la période' : ''}`}</small></span>
             <b>{n} × {weight(s.pack)}</b>
           </label>
         );
@@ -203,26 +203,43 @@ export function RestockCard({ today }: { today: string }) {
   );
 }
 
-/** Dans la liste de courses : de quoi pouvoir cuisiner plus de plats. Tant que l'écran est ouvert, la liste ne bouge pas. */
+const PERIOD_NAMES: Record<number, string> = { 7: '1 semaine', 14: '2 semaines', 30: '1 mois' };
+const some = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : one}`;
+
+/** Dans la liste de courses : de quoi cuisiner toute la période. Tant que l'écran est ouvert, la liste ne bouge pas. */
 export function StockUpCard({ today, items, done, onDone }: { today: string; items: StockUp[]; done: string[]; onDone: (ids: string[]) => void }) {
-  if (!items.length) return null;
+  const state = useAppState();
+  const days = periodOf(state);
+  if (!state.pantry.length) return null;
   const toggle = (s: StockUp) => {
     const bought = done.includes(s.foodId);
     update((x) => buy(x, s, today, bought));
     onDone(bought ? done.filter((id) => id !== s.foodId) : [...done, s.foodId]);
   };
+  const mains = openMeals(state, today, ['lunch', 'dinner']);
+  const mornings = openMeals(state, today, ['breakfast']);
   return (
-    <section className="card shop">
-      <h2>Pour compléter vos réserves</h2>
-      <p className="muted">Vos réserves permettent peu de plats complets. Avec ces achats, en plus de ceux des menus, vous aurez plus de choix.</p>
-      {items.map((s) => (
-        <label className="check" key={s.foodId}>
-          <input type="checkbox" checked={done.includes(s.foodId)} onChange={() => toggle(s)} />
-          <span className="grow">{s.name}<small className="block muted">{s.dishes[0]}{s.dishes.length > 1 && ` et ${s.dishes.length - 1} ${s.dishes.length > 2 ? 'autres plats' : 'autre plat'}`}</small></span>
-          <b>{s.packs} × {weight(s.pack)}</b>
-        </label>
-      ))}
-      <p className="muted">Facultatif. Cocher range l’achat dans vos réserves.</p>
+    <section className="card shop stock-up">
+      <h2>Courses pour tenir</h2>
+      <Choices label="Durée des courses" value={days} onChange={(d: number) => update((s) => ({ ...s, shopping: { ...s.shopping, days: d } }))} options={PERIODS.map((d) => ({ value: d as number, name: PERIOD_NAMES[d] }))} />
+      <p className="muted">{items.length ? 'De quoi préparer' : 'Avec les achats ci-dessus, vos réserves suffisent à peu près pour'} {some(mains, 'déjeuner ou dîner', 'déjeuners et dîners')} et {some(mornings, 'petit-déjeuner', 'petits-déjeuners')}, en plus de vos menus prévus, pour {some(state.shopping.people, 'personne', 'personnes')}.</p>
+      {[false, true].map((fresh) => {
+        const group = items.filter((s) => s.fresh === fresh);
+        return group.length > 0 && (
+          <div key={String(fresh)}>
+            <h3>{fresh ? 'Frais' : 'À stocker'}</h3>
+            {fresh && days > 7 && <p className="muted">Quantités pour toute la période : à prendre au fil des semaines, ou à congeler.</p>}
+            {group.map((s) => (
+              <label className="check" key={s.foodId}>
+                <input type="checkbox" checked={done.includes(s.foodId)} onChange={() => toggle(s)} />
+                <span className="grow">{s.name}<small className="block muted">{s.dishes[0]}{s.dishes.length > 1 && ` et ${some(s.dishes.length - 1, 'autre plat', 'autres plats')}`}</small></span>
+                <b>{s.packs} × {weight(s.pack)}</b>
+              </label>
+            ))}
+          </div>
+        );
+      })}
+      {items.length > 0 && <p className="muted">Facultatif. Cocher range l’achat dans vos réserves.</p>}
     </section>
   );
 }

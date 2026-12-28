@@ -270,17 +270,22 @@ export function toggleLine(state: AppState, line: Line, today: string): AppState
   return withBought({ ...state, pantry: store(grams) }, [...rest, ...line.keys], put);
 }
 
-/** Ce qu'il reste à acheter, en texte, pour l'envoyer ; `more` : les achats conseillés pour compléter les réserves. */
+/** Ce qu'il reste à acheter, en texte, pour l'envoyer ; `more` : les achats conseillés pour tenir la période. */
 export function shoppingText(state: AppState, today: string, more: StockUp[] = []): string {
   const lines = shoppingList(state, today).filter((l) => !l.done);
   const groups = AISLES.flatMap((a) => {
     const items = lines.filter((l) => l.aisle === a).map((l) => `- ${l.name} : ${amount(l)}`);
     return items.length ? [`${a}\n${items.join('\n')}`] : [];
   });
-  const low = restock(state, today).map((r) => `- ${r.item.name} : ${r.packs} × ${weight(r.item.pack)}`);
+  const again = restock(state, today);
+  const low = again.map((r) => `- ${r.item.name} : ${r.packs + (more.find((s) => s.foodId === r.item.foodId)?.packs ?? 0)} × ${weight(r.item.pack)}`);
+  const rest = more.filter((s) => !again.some((r) => r.item.foodId === s.foodId));
   if (low.length) groups.unshift(`Réserves à racheter\n${low.join('\n')}`);
   const extras = state.shopping.extras.filter((x) => !x.done).map((x) => `- ${x.name}`);
   if (extras.length) groups.push(`Mes ajouts\n${extras.join('\n')}`);
-  if (more.length) groups.push(`Suggestions pour vos réserves\n${more.map((s) => `- ${s.name} : ${s.packs} × ${weight(s.pack)}`).join('\n')}`);
+  for (const fresh of [false, true]) {
+    const items = rest.filter((s) => s.fresh === fresh);
+    if (items.length) groups.push(`${fresh ? 'Frais' : 'À stocker'}\n${items.map((s) => `- ${s.name} : ${s.packs} × ${weight(s.pack)}`).join('\n')}`);
+  }
   return groups.join('\n\n');
 }

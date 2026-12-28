@@ -47,8 +47,9 @@ Recettes, puis Réserves : ce qu’on a à la maison. Chaque changement du journ
 `src/domain/pantry.ts`, appelé par `update`) ; le cuit est converti en sec par les calories. Les réserves basses arrivent dans la liste de
 courses, avec des idées pour varier selon les 28 derniers jours (`src/domain/variety.ts`).
 
-Quand les réserves permettent moins de 8 plats (ou 3 petits-déjeuners), `src/domain/stockUp.ts` propose dans la liste de courses les achats
-qui en ouvrent le plus, de préférence au placard. Chacun sert à au moins un plat complet.
+« Courses pour tenir » (une semaine, deux semaines ou un mois) : `src/domain/stockUp.ts` choisit des produits qui ouvrent assez de plats complets,
+de préférence au placard, puis déroule tous les déjeuners, dîners et petits-déjeuners ni prévus ni notés, à une part par personne, pour en
+déduire les quantités.
 
 ## Fibres, sucres et sel
 

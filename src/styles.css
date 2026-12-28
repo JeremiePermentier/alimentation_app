@@ -279,6 +279,10 @@ button.row { width: 100%; padding-right: 8px; }
 .three .btn { padding: 0 6px; }
 .kcal .low { color: var(--error); font-weight: 600; }
 .shop .check small { font-size: 13px; }
+.stock-up .choices { margin: 8px 0 10px; }
+.stock-up .choices button { background: var(--soft); }
+.stock-up .choices button[aria-pressed='true'] { background: var(--primary); }
+.stock-up h3 { margin: 16px 0 4px; font-size: 15px; }
 
 /* Mouvement : réponse au doigt, arrivée des pages, réussites. */
 :root { --spring: cubic-bezier(.3, 1.8, .5, 1); }
