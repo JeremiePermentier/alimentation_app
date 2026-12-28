@@ -50,7 +50,7 @@ Recettes, puis Réserves : ce qu’on a à la maison. Chaque changement du journ
 courses, avec des idées pour varier selon les 28 derniers jours (`src/domain/variety.ts`).
 
 « Courses pour tenir » (une semaine, deux semaines ou un mois) : `src/domain/stockUp.ts` choisit des produits qui ouvrent assez de plats complets,
-de préférence au placard, puis déroule les déjeuners, dîners et petits-déjeuners pris à la maison (nombre par semaine réglable) ni prévus ni notés, à une part par personne, pour en
+de préférence au placard, puis déroule les déjeuners, dîners et petits-déjeuners préparés à la maison, gamelles comprises (jours par semaine réglables) ni prévus ni notés, à une part par personne, pour en
 déduire les quantités.
 
 Les légumes, les fruits rouges et le poisson sont comptés surgelés (`FROZEN` dans `src/domain/pantry.ts`), sauf si on décoche « Acheter en surgelé ».

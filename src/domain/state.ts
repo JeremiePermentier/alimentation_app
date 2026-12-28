@@ -168,10 +168,15 @@ export function parseState(v: unknown): AppState | null {
   s.savedMeals = list(v.savedMeals, savedMeal);
   s.plan = list(v.plan, plannedMeal);
   if (isObj(v.shopping)) {
-    const { people, bought, extras, put, days, frozen, mains, mornings } = v.shopping;
+    const { people, bought, extras, put, days, frozen, week, mains, mornings } = v.shopping;
     s.shopping = { people: num(people, 1, 12) && Number.isInteger(people) ? people : 1, bought: list(bought, text), extras: list(extras, extra) };
-    if (num(mains, 0, 14) && Number.isInteger(mains)) s.shopping.mains = mains;
-    if (num(mornings, 0, 7) && Number.isInteger(mornings)) s.shopping.mornings = mornings;
+    const daily = (x: unknown): x is number => num(x, 0, 7) && Number.isInteger(x);
+    if (isObj(week) && daily(week.breakfast) && daily(week.lunch) && daily(week.dinner)) s.shopping.week = { breakfast: week.breakfast, lunch: week.lunch, dinner: week.dinner };
+    else if (num(mains, 0, 14) || daily(mornings)) {
+      // Ancien réglage : déjeuners et dîners ensemble.
+      const both = num(mains, 0, 14) ? Math.round(mains) : 14;
+      s.shopping.week = { breakfast: daily(mornings) ? mornings : 7, lunch: Math.floor(both / 2), dinner: Math.ceil(both / 2) };
+    }
     if (typeof frozen === 'boolean') s.shopping.frozen = frozen;
     if (days === 7 || days === 14 || days === 30) s.shopping.days = days;
     if (isObj(put)) s.shopping.put = Object.fromEntries(Object.entries(put).filter((x): x is [string, number] => num(x[1], 0, 1e6)));

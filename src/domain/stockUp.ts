@@ -6,7 +6,7 @@ import { afterPlan, plannedFor } from './plan';
 import { avoidedIn } from './avoid';
 import { allRecipes } from './recipes';
 import { offSeason } from './season';
-import type { AppState, MealId, Recipe, StockItem } from './types';
+import type { AppState, MealId, Recipe, StockItem, Week } from './types';
 
 /** Durées proposées pour les courses, en jours. */
 export const PERIODS = [7, 14, 30] as const;
@@ -42,17 +42,18 @@ type Product = Pick<StockUp, 'foodId' | 'name' | 'pack'> & { cost: number };
 interface Dish { recipe: Recipe; lacks: Map<string, number> }
 
 
-/** Repas pris à la maison chaque semaine. */
-export const mainsOf = (state: AppState) => state.shopping.mains ?? 14;
-export const morningsOf = (state: AppState) => state.shopping.mornings ?? 7;
+/** Repas préparés à la maison sur 7 jours, gamelles comprises. */
+export const weekOf = (state: AppState): Week => state.shopping.week ?? { breakfast: 7, lunch: 7, dinner: 7 };
+/** Ce que ces repas font sur la période. */
+export const overPeriod = (state: AppState, perWeek: number) => Math.round((perWeek * periodOf(state)) / 7);
 
 /** Repas à la maison, sur la période, qui ne sont ni prévus ni déjà notés. */
 export function openMeals(state: AppState, today: string, meals: MealId[]): number {
   const days = periodOf(state);
   const taken = Array.from({ length: days }, (_, i) => addDays(today, i))
     .reduce((n, date) => n + meals.filter((m) => plannedFor(state, date, m).length || state.days[date]?.meals[m].length).length, 0);
-  const week = meals.includes('breakfast') ? morningsOf(state) : mainsOf(state);
-  return Math.max(0, Math.round((week * days) / 7) - taken);
+  const week = weekOf(state);
+  return Math.max(0, overPeriod(state, meals.reduce((n, m) => n + (m === 'snacks' ? 0 : week[m]), 0)) - taken);
 }
 
 /**

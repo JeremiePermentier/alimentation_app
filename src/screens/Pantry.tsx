@@ -5,7 +5,7 @@ import { toKey } from '../domain/dates';
 import { findFood, FOODS, searchFoods } from '../domain/foods';
 import { addPacks, defaultMin, inStock, recipesWith, frozenOn, scannedMin, SHELVES, staples, storable } from '../domain/pantry';
 import { restock, weight } from '../domain/plan';
-import { buy, mainsOf, morningsOf, openMeals, periodOf, PERIODS, type StockUp } from '../domain/stockUp';
+import { buy, openMeals, overPeriod, periodOf, PERIODS, weekOf, type StockUp } from '../domain/stockUp';
 import type { Food, StockItem } from '../domain/types';
 import { back, navigate, replace } from '../router';
 import { newId, update, useAppState } from '../store';
@@ -219,6 +219,7 @@ export function StockUpCard({ today, items, done, onDone }: { today: string; ite
     onDone(bought ? done.filter((id) => id !== s.foodId) : [...done, s.foodId]);
   };
   const avoid = (s: StockUp, on: boolean) => { update((x) => setAvoid(x, s.foodId, on)); setRemoved(on ? s : null); };
+  const week = weekOf(state);
   const mains = openMeals(state, today, ['lunch', 'dinner']);
   const mornings = openMeals(state, today, ['breakfast']);
   const meals = [mains && some(mains, 'déjeuner ou dîner', 'déjeuners et dîners'), mornings && some(mornings, 'petit-déjeuner', 'petits-déjeuners')].filter(Boolean).join(' et ');
@@ -226,17 +227,19 @@ export function StockUpCard({ today, items, done, onDone }: { today: string; ite
     <section className="card shop stock-up">
       <h2>Courses pour tenir</h2>
       <Choices label="Durée des courses" value={days} onChange={(d: number) => update((s) => ({ ...s, shopping: { ...s.shopping, days: d } }))} options={PERIODS.map((d) => ({ value: d as number, name: PERIOD_NAMES[d] }))} />
-      <h3>Repas à la maison, par semaine</h3>
-      {([['mains', 'Déjeuners et dîners', mainsOf(state), 14], ['mornings', 'Petits-déjeuners', morningsOf(state), 7]] as const).map(([key, name, n, max]) => {
-        const set = (value: number) => update((s) => ({ ...s, shopping: { ...s.shopping, [key]: value } }));
+      <h3>Repas à préparer, par personne</h3>
+      <p className="muted">Nombre de jours par semaine, gamelles du midi comprises.</p>
+      {([['breakfast', 'Petits-déjeuners'], ['lunch', 'Déjeuners et gamelles'], ['dinner', 'Dîners']] as const).map(([key, name]) => {
+        const n = week[key];
+        const set = (value: number) => update((s) => ({ ...s, shopping: { ...s.shopping, week: { ...weekOf(s), [key]: value } } }));
         return (
           <div className="between" key={key}>
-            <span className="grow">{name}</span>
-            <div className="stepper"><IconButton icon="minus" label={`Un de moins : ${name}`} disabled={n <= 0} onClick={() => set(n - 1)} /><b>{n}</b><IconButton icon="plus" label={`Un de plus : ${name}`} disabled={n >= max} onClick={() => set(n + 1)} /></div>
+            <span className="grow">{name}<small className="block muted">{overPeriod(state, n)} repas sur {PERIOD_NAMES[days]}</small></span>
+            <div className="stepper"><IconButton icon="minus" label={`Un jour de moins : ${name}`} disabled={n <= 0} onClick={() => set(n - 1)} /><b>{n}/7</b><IconButton icon="plus" label={`Un jour de plus : ${name}`} disabled={n >= 7} onClick={() => set(n + 1)} /></div>
           </div>
         );
       })}
-      <p className="muted">{meals ? <>{items.length ? 'De quoi préparer' : 'Avec les achats ci-dessus, vos réserves suffisent à peu près pour'} {meals}, en plus de vos menus prévus, pour {some(state.shopping.people, 'personne', 'personnes')}.</> : 'Aucun autre repas à préparer sur cette période.'}</p>
+      <p className="muted">{meals ? <>{items.length ? 'De quoi préparer' : 'Avec les achats ci-dessus, vos réserves suffisent à peu près pour'} {meals}, en plus de ceux déjà prévus ou notés, pour {some(state.shopping.people, 'personne', 'personnes')}.</> : 'Aucun autre repas à préparer sur cette période.'}</p>
       <label className="check setting"><input type="checkbox" checked={frozenOn(state)} onChange={(e) => { const frozen = e.target.checked; update((s) => ({ ...s, shopping: { ...s.shopping, frozen } })); }} /><span className="grow">Acheter en surgelé<small className="block muted">Oignons, légumes, framboises, poisson</small></span></label>
       {removed && <p role="status" className="status">{removed.name} : écarté, la liste est refaite. <button type="button" className="link" onClick={() => avoid(removed, false)}>Annuler</button></p>}
       {SHELVES.map((shelf) => {

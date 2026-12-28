@@ -101,13 +101,14 @@ export interface PlannedMeal {
   entries: Entry[];
 }
 
+export type Week = Record<'breakfast' | 'lunch' | 'dinner', number>;
+
 export interface Shopping {
   people: number;
   /** Durée à couvrir par les grandes courses, en jours ; un mois si absent. */
   days?: number;
-  /** Repas pris à la maison chaque semaine : déjeuners et dîners (14 si absent), petits-déjeuners (7 si absent). */
-  mains?: number;
-  mornings?: number;
+  /** Repas préparés à la maison, gamelles comprises, sur 7 jours ; tous si absent. */
+  week?: Week;
   /** Légumes, fruits rouges et poisson achetés surgelés ; oui si absent. */
   frozen?: boolean;
   /** « repas prévu|aliment » déjà achetés : prévoir un repas de plus ne décoche que ce qui manque. */
