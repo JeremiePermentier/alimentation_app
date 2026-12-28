@@ -59,6 +59,11 @@ Les légumes, les fruits rouges et le poisson sont comptés surgelés (`FROZEN` 
 les menus et le catalogue, sauf si tout est déjà en réserve, et les courses n'en tiennent pas compte. Un plat cuit reste possible toute l'année
 quand son légume s'achète surgelé.
 
+## Aliments écartés
+
+La croix d'une ligne de « Courses pour tenir », le bouton d'une recette ou celui des objectifs écartent un aliment (`src/domain/avoid.ts`), sous toutes
+ses fiches. Les recettes du catalogue qui en contiennent quittent les idées et passent en fin de liste ailleurs ; les recettes personnelles restent.
+
 ## Fibres, sucres et sel
 
 Repères pour un adulte : 30 g de fibres (Anses), 100 g de sucres hors lactose (Anses), 5 g de sel (OMS). Une valeur inconnue est signalée,

@@ -161,6 +161,7 @@ export function GoalsScreen() {
       </dl>
       <button type="button" className="btn outline" onClick={() => show('profile')}>Modifier mon profil</button>
       <button type="button" className="btn outline" onClick={() => navigate('/rappels')}>Régler les rappels</button>
+      <button type="button" className="btn outline" onClick={() => navigate('/ecartes')}>Aliments que je n’aime pas</button>
       <section className="card form">
         <h2>Apparence</h2>
         <Choices label="Apparence" value={theme} onChange={setTheme} options={[{ value: 'auto', name: 'Automatique' }, { value: 'light', name: 'Clair' }, { value: 'dark', name: 'Sombre' }]} />

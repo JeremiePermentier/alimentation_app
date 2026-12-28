@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { setAvoid } from '../domain/avoid';
 import { askCamera } from '../camera';
 import { toKey } from '../domain/dates';
 import { findFood, FOODS, searchFoods } from '../domain/foods';
@@ -210,12 +211,14 @@ const some = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : on
 export function StockUpCard({ today, items, done, onDone }: { today: string; items: StockUp[]; done: string[]; onDone: (ids: string[]) => void }) {
   const state = useAppState();
   const days = periodOf(state);
+  const [removed, setRemoved] = useState<StockUp | null>(null);
   if (!state.pantry.length) return null;
   const toggle = (s: StockUp) => {
     const bought = done.includes(s.foodId);
     update((x) => buy(x, s, today, bought));
     onDone(bought ? done.filter((id) => id !== s.foodId) : [...done, s.foodId]);
   };
+  const avoid = (s: StockUp, on: boolean) => { update((x) => setAvoid(x, s.foodId, on)); setRemoved(on ? s : null); };
   const mains = openMeals(state, today, ['lunch', 'dinner']);
   const mornings = openMeals(state, today, ['breakfast']);
   const meals = [mains && some(mains, 'déjeuner ou dîner', 'déjeuners et dîners'), mornings && some(mornings, 'petit-déjeuner', 'petits-déjeuners')].filter(Boolean).join(' et ');
@@ -235,6 +238,7 @@ export function StockUpCard({ today, items, done, onDone }: { today: string; ite
       })}
       <p className="muted">{meals ? <>{items.length ? 'De quoi préparer' : 'Avec les achats ci-dessus, vos réserves suffisent à peu près pour'} {meals}, en plus de vos menus prévus, pour {some(state.shopping.people, 'personne', 'personnes')}.</> : 'Aucun autre repas à préparer sur cette période.'}</p>
       <label className="check setting"><input type="checkbox" checked={frozenOn(state)} onChange={(e) => { const frozen = e.target.checked; update((s) => ({ ...s, shopping: { ...s.shopping, frozen } })); }} /><span className="grow">Acheter en surgelé<small className="block muted">Oignons, légumes, framboises, poisson</small></span></label>
+      {removed && <p role="status" className="status">{removed.name} : écarté, la liste est refaite. <button type="button" className="link" onClick={() => avoid(removed, false)}>Annuler</button></p>}
       {SHELVES.map((shelf) => {
         const group = items.filter((s) => s.shelf === shelf.id);
         return group.length > 0 && (
@@ -242,16 +246,20 @@ export function StockUpCard({ today, items, done, onDone }: { today: string; ite
             <h3>{shelf.name}</h3>
             {shelf.id === 'fresh' && days > 7 && <p className="muted">Quantités pour toute la période : à prendre au fil des semaines, ou à congeler.</p>}
             {group.map((s) => (
-              <label className="check" key={s.foodId}>
+              <div className="stock-line" key={s.foodId}>
+              <label className="check">
                 <input type="checkbox" checked={done.includes(s.foodId)} onChange={() => toggle(s)} />
                 <span className="grow">{s.name}<small className="block muted">{s.dishes[0]}{s.dishes.length > 1 && ` et ${some(s.dishes.length - 1, 'autre plat', 'autres plats')}`}</small></span>
                 <b>{s.packs} × {weight(s.pack)}</b>
               </label>
+              {!done.includes(s.foodId) && <IconButton icon="close" label={`Je n’aime pas : ${s.name}`} onClick={() => avoid(s, true)} />}
+              </div>
             ))}
           </div>
         );
       })}
-      {items.length > 0 && <p className="muted">Facultatif. Cocher range l’achat dans vos réserves.</p>}
+      {items.length > 0 && <p className="muted">Facultatif. Cocher range l’achat dans vos réserves, la croix écarte un aliment que vous n’aimez pas.</p>}
+      <button type="button" className="link" onClick={() => navigate('/ecartes')}>Voir les aliments écartés{state.avoid.length > 0 && ` (${state.avoid.length})`}</button>
     </section>
   );
 }

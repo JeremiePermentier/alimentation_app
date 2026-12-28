@@ -20,6 +20,7 @@ import { kcalGoal, sharesTotal } from './shares';
 import { DEFAULT_SHARES, type AppState, type Entry, type Profile, type StockItem } from './types';
 import { addPacks, followJournal, inStock, recipesWith, SHELVES, STAPLES, staples, stockCheck, storable } from './pantry';
 import { buy, openMeals, stockUp } from './stockUp';
+import { avoidable, avoids, setAvoid } from './avoid';
 import { inSeason, offSeason } from './season';
 import { suggestions, SWAPS } from './variety';
 
@@ -873,6 +874,48 @@ describe('surgelés et saisons', () => {
     const list = stockUp({ ...x, pantry: [{ id: 'r', foodId: riz.food.id, name: 'Riz', pack: 1000, min: 0, grams: 4000, since: winter }] }, winter);
     expect(list.length).toBeGreaterThan(10);
     expect(list.map((i) => i.name).filter((n) => ['Tomates', 'Concombre', 'Salade'].includes(n))).toEqual([]);
+  });
+});
+
+describe('aliments écartés', () => {
+  const day = '2026-12-28';
+  const morning = new Date(2026, 11, 28, 8);
+  const base: AppState = { ...initialState(), profile: p, weights: { [day]: 75 }, pantry: STAPLES.filter((s) => ['Riz', 'Pâtes', 'Œufs'].includes(s.name)).map((s) => ({ id: s.food.id, foodId: s.food.id, name: s.name, pack: s.pack, min: 0, grams: s.pack * 4, since: day })) };
+  const id = (name: string) => STAPLES.find((s) => s.name === name)!.food.id;
+  const no = setAvoid(base, id('Champignons'), true);
+  const has = (r: { recipe?: { ingredients: Entry[] } }) => !!r.recipe?.ingredients.some((i) => /champignon/i.test(i.name));
+
+  it('ne propose plus ses recettes, ni dans les idées ni dans les courses', () => {
+    expect(ideas(base, day, 'dinner', morning).some(has)).toBe(true);
+    expect(ideas(no, day, 'dinner', morning).some(has)).toBe(false);
+    expect(stockUp(base, day).map((s) => s.name)).toContain('Champignons');
+    const list = stockUp(no, day);
+    expect(list.length).toBeGreaterThan(10);
+    expect(list.map((s) => s.name)).not.toContain('Champignons');
+    expect(list.flatMap((s) => s.dishes).filter((d) => has({ recipe: RECIPES.find((r) => r.name === d) }))).toEqual([]);
+  });
+  it('les laisse en fin de liste dans les menus', () => {
+    const all = choices(no, '2026-12-29', 'dinner', morning);
+    const first = all.findIndex(has);
+    expect(first).toBeGreaterThan(0);
+    expect(all.slice(first).every(has)).toBe(true);
+  });
+  it('reconnaît toutes les fiches d’un aliment, sans confondre pommes et pommes de terre', () => {
+    const x = avoids(setAvoid(base, id('Œufs'), true));
+    expect([x('oeuf-dur'), x(id('Riz'))]).toEqual([true, false]);
+    expect(avoids(setAvoid(base, id('Pommes'), true))(id('Pommes de terre'))).toBe(false);
+  });
+  it('garde ses propres recettes, se remet et se relit', () => {
+    const mine = { ...RECIPES.find((r) => has({ recipe: r }) && !r.breakfast && !r.snack && !r.starter)!, id: 'moi', custom: true as const };
+    expect(ideas({ ...no, recipes: [mine] }, day, 'dinner', morning).some((i) => i.id === 'moi')).toBe(true);
+    expect(setAvoid(no, id('Champignons'), false).avoid).toEqual([]);
+    expect(parseState(JSON.parse(JSON.stringify(no)))!.avoid).toEqual(no.avoid);
+    const { avoid: _, ...old } = no;
+    expect(parseState(JSON.parse(JSON.stringify(old)))!.avoid).toEqual([]);
+  });
+  it('liste chaque ingrédient une seule fois', () => {
+    const all = avoidable(base);
+    expect(new Set(all.map((a) => a.name)).size).toBe(all.length);
   });
 });
 

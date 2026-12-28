@@ -1,3 +1,4 @@
+import { avoidedIn, avoids } from './avoid';
 import { addDays } from './dates';
 import { findFood } from './foods';
 import { dayEntries, dayTarget, scale, total } from './nutrition';
@@ -70,7 +71,9 @@ export function ideas(state: AppState, key: string, meal: MealId, now: Date, fil
     light ? kcal / 100 : Math.abs(kcal - aim.kcal) / aim.kcal + (aim.protein ? Math.max(0, aim.protein - protein) / aim.protein : 0);
   const fits = (kcal: number) => (light ? kcal <= 350 : kcal <= aim.kcal * OVER);
 
+  const avoided = avoidedIn(state);
   for (const recipe of allRecipes(state)) {
+    if (!recipe.custom && avoided(recipe).length) continue;
     if (!recipeSuits(recipe, meal) || !matchesFilter(recipe, filter)) continue;
     const one = perServing(recipe);
     let best: { idea: Idea; score: number } | null = null;
@@ -120,7 +123,9 @@ export function proteinFoods(state: AppState, aim: Aim, meal: MealId, max = 4): 
   const list = meal === 'lunch' || meal === 'dinner' ? MAIN : EASY;
   const eaten = new Map<string, number>();
   for (const day of Object.values(state.days)) for (const e of dayEntries(day)) eaten.set(e.foodId, (eaten.get(e.foodId) ?? 0) + 1);
+  const no = avoids(state);
   const rich = (f: Food) => {
+    if (no(f.id)) return false;
     const n = scale(f, f.portion);
     return n.protein >= 5 && 4 * n.protein >= n.kcal * 0.3 && n.kcal <= Math.max(LIGHT, aim.kcal);
   };

@@ -3,6 +3,7 @@ import { toKey } from '../domain/dates';
 import { findFood, FOODS, normalize, searchFoods } from '../domain/foods';
 import { scale, total } from '../domain/nutrition';
 import { allRecipes, findRecipe, matchesFilter, perServing, recipeEntry, toIngredient, type RecipeFilter } from '../domain/recipes';
+import { avoidedIn } from '../domain/avoid';
 import { offSeason } from '../domain/season';
 import { MEALS, type Entry, type MealId, type Recipe } from '../domain/types';
 import { back, backTwice, navigate, replace } from '../router';
@@ -52,8 +53,11 @@ export function RecipesScreen({ at }: { at?: At }) {
     const text = normalize([r.name, ...r.ingredients.map((i) => i.name)].join(' '));
     return words.every((w) => text.includes(w));
   });
-  // Ce qui est de saison d'abord.
-  const recipes = [...found.filter((r) => !off.has(r.id)), ...found.filter((r) => off.has(r.id))];
+  // Ce qui est de saison d'abord, ce qui contient un aliment écarté à la fin.
+  const avoided = avoidedIn(state);
+  const out = new Map(found.map((r) => [r.id, avoided(r)] as const).filter(([, names]) => names.length));
+  const rank = (r: Recipe) => (out.has(r.id) && !r.custom ? 2 : off.has(r.id) ? 1 : 0);
+  const recipes = [...found].sort((a, b) => rank(a) - rank(b));
   const create = () => navigate('/recette-creer');
   return (
     <main className="screen">
@@ -67,7 +71,7 @@ export function RecipesScreen({ at }: { at?: At }) {
         {recipes.map((r) => (
           <button type="button" className="recipe-card" key={r.id} onClick={() => navigate(`/recette/${encodeURIComponent(r.id)}${suffix(at)}`)}>
             <Plate recipe={r} size={104} />
-            <span className="recipe-text"><b>{r.name}</b><small>{r.minutes > 0 && `${r.minutes} min, `}{int(perServing(r).kcal)} kcal</small>{off.has(r.id) && <small>Hors saison</small>}</span>
+            <span className="recipe-text"><b>{r.name}</b><small>{r.minutes > 0 && `${r.minutes} min, `}{int(perServing(r).kcal)} kcal</small>{out.has(r.id) ? <small>Avec {out.get(r.id)!.join(', ').toLowerCase()}</small> : off.has(r.id) && <small>Hors saison</small>}</span>
           </button>
         ))}
       </div>
@@ -94,6 +98,7 @@ export function RecipeScreen({ id, at, servings }: { id: string; at?: At; servin
 
   const one = perServing(recipe);
   const off = offSeason(state, recipe, at?.date ?? toKey(new Date()));
+  const avoided = avoidedIn(state)(recipe);
   const add = () => {
     const date = at?.date ?? toKey(new Date());
     updateMeal(date, meal, (l) => [...l, recipeEntry(recipe, eaten, newId())]);
@@ -110,6 +115,7 @@ export function RecipeScreen({ id, at, servings }: { id: string; at?: At; servin
     <main className="screen">
       <PageHeader title={recipe.name} sub={[recipe.minutes > 0 && `${recipe.minutes} min`, `${int(one.kcal)} kcal par part`].filter(Boolean).join(', ')} parent={parent} />
       {off.length > 0 && <p className="note">{off[0] === 'plat froid' ? 'Plutôt un plat d’été.' : `Hors saison en ce moment : ${off.join(', ').toLowerCase()}.`}</p>}
+      {avoided.length > 0 && <p className="note">Contient un aliment que vous avez écarté : {avoided.join(', ').toLowerCase()}.</p>}
       <div className="recipe-hero"><Plate recipe={recipe} size={150} /></div>
       <section className="card dark macros" aria-label="Valeurs par part">
         <div><span>Glucides</span><b>{dec(one.carbs)} g</b></div>
@@ -139,6 +145,7 @@ export function RecipeScreen({ id, at, servings }: { id: string; at?: At; servin
       {recipe.steps.length > 0 && <section className="card"><h2>Préparation</h2><ol className="steps">{recipe.steps.map((s, i) => <li key={i}>{s}</li>)}</ol></section>}
 
       <button type="button" className="btn outline" onClick={() => navigate(`/recette-creer/${encodeURIComponent(recipe.id)}`)}>{recipe.custom ? 'Modifier la recette' : 'Adapter cette recette'}</button>
+      {recipe.ingredients.length > 0 && <button type="button" className="btn outline" onClick={() => navigate(`/ecartes/${encodeURIComponent(recipe.id)}`)}>Écarter un ingrédient</button>}
       {recipe.custom && <button type="button" className="btn soft" onClick={remove}>Supprimer la recette</button>}
     </main>
   );

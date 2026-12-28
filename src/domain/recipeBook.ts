@@ -351,7 +351,7 @@ Faites revenir la carotte en petits dés et les petits pois 6 minutes dans l’h
 Ajoutez les œufs battus et remuez, puis le riz, le jambon en dés et la sauce soja.
 
 salade-cesar|Salade César légère|20|2|yGBWG|lab
-36017:280:Filets de poulet crus;20270:150:Salade;pain-complet:100:Pain complet;parmesan:30:Parmesan;skyr-nature:100:Skyr nature;11013:10:Moutarde;2007:10:Jus de citron;huile-d-olive:20:Huile d’olive
+36017:280:Filets de poulet crus;20270:150:Jeunes pousses d’épinards;pain-complet:100:Pain complet;parmesan:30:Parmesan;skyr-nature:100:Skyr nature;11013:10:Moutarde;2007:10:Jus de citron;huile-d-olive:20:Huile d’olive
 Coupez le pain en dés et dorez-le avec la moitié de l’huile.
 Faites cuire le poulet à cœur dans le reste d’huile, 5 à 6 minutes de chaque côté, puis tranchez-le.
 Mélangez le skyr, la moutarde, le citron et la moitié du parmesan.

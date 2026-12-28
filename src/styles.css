@@ -283,6 +283,10 @@ button.row { width: 100%; padding-right: 8px; }
 .stock-up .choices button { background: var(--soft); }
 .stock-up .choices button[aria-pressed='true'] { background: var(--primary); }
 .shop .check.setting:has(:checked) { color: inherit; text-decoration: none; }
+/* La croix de chaque ligne, sans alourdir la liste. */
+.stock-line { display: flex; align-items: center; gap: 4px; }
+.stock-line .check { flex: 1; min-width: 0; }
+.stock-line .icon-btn { background: none; color: var(--muted); margin-right: -10px; }
 .stock-up .between { min-height: 52px; }
 .stock-up .between + .muted { margin-top: 8px; }
 .stock-up h3 { margin: 16px 0 4px; font-size: 15px; }

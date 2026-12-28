@@ -55,6 +55,7 @@ const PATHS = {
   target: 'M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM4 21c1-5 4-7 8-7s7 2 8 7',
   plus: 'M12 5v14M5 12h14',
   minus: 'M5 12h14',
+  close: 'M6 6l12 12M18 6L6 18',
   check: 'M5 12l5 5 9-10',
   back: 'M15 5l-7 7 7 7',
   next: 'M9 5l7 7-7 7',

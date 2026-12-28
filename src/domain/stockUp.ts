@@ -3,6 +3,7 @@ import { addDays } from './dates';
 import { recipeSuits } from './ideas';
 import { available, CLOSE, isBasic, staples, stockLeft, stocksFor, take, type Shelf, type Stock } from './pantry';
 import { afterPlan, plannedFor } from './plan';
+import { avoidedIn } from './avoid';
 import { allRecipes } from './recipes';
 import { offSeason } from './season';
 import type { AppState, MealId, Recipe, StockItem } from './types';
@@ -95,12 +96,15 @@ export function stockUp(state: AppState, today: string): StockUp[] {
     return result;
   };
 
+  // On ne fait jamais acheter un aliment écarté, même pour ses propres recettes.
+  const avoided = avoidedIn(state);
+  const recipes = allRecipes(state).filter((r) => !avoided(r).length);
   const bought = new Set<string>();
   // Hors saison, un plat ne sert que s'il se fait sans rien acheter.
-  const off = new Set(allRecipes(state).filter((r) => offSeason(state, r, today, 1).length));
+  const off = new Set(recipes.filter((r) => offSeason(state, r, today, 1).length));
   const menus: { slots: number; goal: number; dishes: Recipe[] }[] = [];
   for (const { meals, dishes, max } of goals(periodOf(state))) {
-    const all = allRecipes(state).filter((r) => r.ingredients.length && meals.some((m) => recipeSuits(r, m)))
+    const all = recipes.filter((r) => r.ingredients.length && meals.some((m) => recipeSuits(r, m)))
       .flatMap((recipe): Dish[] => { const l = lacks(recipe); return l && !(l.size && off.has(recipe)) ? [{ recipe, lacks: l }] : []; });
     const possible = (d: Dish) => [...d.lacks.keys()].every((id) => bought.has(id));
     /** 1 pour un plat complet, un peu moins à chaque ingrédient qui manque encore : un produit utile partout passe devant. */

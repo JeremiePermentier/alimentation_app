@@ -208,6 +208,8 @@ export interface AppState {
   days: Record<string, Day>;
   customFoods: Food[];
   favorites: string[];
+  /** Aliments que l'utilisateur n'aime pas. */
+  avoid: string[];
   recipes: Recipe[];
   savedMeals: SavedMeal[];
   plan: PlannedMeal[];

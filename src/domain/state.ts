@@ -18,6 +18,7 @@ export const initialState = (): AppState => ({
   days: {},
   customFoods: [],
   favorites: [],
+  avoid: [],
   recipes: [],
   savedMeals: [],
   plan: [],
@@ -161,6 +162,7 @@ export function parseState(v: unknown): AppState | null {
   }
   s.customFoods = list(v.customFoods, food);
   s.favorites = list(v.favorites, text);
+  s.avoid = list(v.avoid, text);
   s.recipes = list(v.recipes, recipe);
   s.savedMeals = list(v.savedMeals, savedMeal);
   s.plan = list(v.plan, plannedMeal);

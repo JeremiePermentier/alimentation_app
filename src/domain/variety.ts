@@ -1,5 +1,6 @@
+import { avoids } from './avoid';
 import { addDays } from './dates';
-import { findFood, normalize } from './foods';
+import { findFood, FOODS, normalize } from './foods';
 import { dayEntries } from './nutrition';
 import { familyOf, foodsIn } from './pantry';
 import { inSeason, monthOf } from './season';
@@ -17,6 +18,7 @@ export const SWAPS: { of: RegExp; instead: string; always?: boolean; to: [code: 
   { of: /^20\d\d\d$/, instead: 'de vos légumes', always: true, to: [['20028', 'Fenouil'], ['20138', 'Butternut'], ['20016', 'Chou-fleur'], ['20039', 'Poireaux'], ['20003', 'Betterave cuite'], ['20057', 'Brocoli'], ['20181', 'Panais']] },
 ];
 const RECENT = 28;
+const ID = new Map(FOODS.map((f) => [f.code, f.id]));
 
 export interface Suggestion { id: string; name: string; instead: string }
 
@@ -32,6 +34,7 @@ export function suggestions(state: AppState, today: string, turn: number, max = 
   const families = new Set([...known].map(familyOf).filter(Boolean));
   const listed = new Set(state.shopping.extras.map((x) => normalize(x.name)));
   const taken = new Set<string>();
+  const no = avoids(state);
   return SWAPS
     .map((s) => ({ ...s, times: [...count].reduce((n, [code, c]) => n + (s.of.test(code) ? c : 0), 0) }))
     .filter((s) => s.times >= 3 || s.always)
@@ -39,7 +42,7 @@ export function suggestions(state: AppState, today: string, turn: number, max = 
     .flatMap((s) => {
       const free = s.to.filter(([code, name]) => {
         const family = familyOf(code);
-        return inSeason(code, monthOf(today)) && !known.has(code) && !(family && families.has(family)) && !listed.has(normalize(name)) && !taken.has(code);
+        return inSeason(code, monthOf(today)) && !no(ID.get(code) ?? code) && !known.has(code) && !(family && families.has(family)) && !listed.has(normalize(name)) && !taken.has(code);
       });
       if (!free.length) return [];
       const [id, name] = free[turn % free.length];

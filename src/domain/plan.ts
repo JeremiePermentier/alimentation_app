@@ -3,6 +3,7 @@ import { findFood, FOODS } from './foods';
 import { ENOUGH, ideas } from './ideas';
 import { available, inStock, isBasic, isFrozen, foodsIn, frozenOn, SHELVES, staples, stockCheck, stockLeft, stocksFor, take } from './pantry';
 import { perServing, allRecipes, findRecipe, recipeEntry } from './recipes';
+import { avoidedIn } from './avoid';
 import { offSeason } from './season';
 import { matching } from './savedMeals';
 import { total } from './nutrition';
@@ -87,7 +88,10 @@ export function choices(state: AppState, date: string, meal: MealId, now: Date):
     ...allRecipes(state).map((r) => ({ id: r.id, name: r.name, kcal: perServing(r).kcal, protein: perServing(r).protein, servings: 1, recipe: r })),
   ].filter((c) => !seen.has(c.id)).map(withStock);
   const off = new Set(rest.filter((c) => c.recipe && offSeason(state, c.recipe, date).length));
-  return [...best, ...rest.filter((c) => !off.has(c)), ...off];
+  // Écartés : tout en bas, pour qui cuisine aussi pour d'autres.
+  const avoided = avoidedIn(state);
+  const out = new Set(rest.filter((c) => c.recipe && !c.recipe.custom && avoided(c.recipe).length));
+  return [...best, ...rest.filter((c) => !off.has(c) && !out.has(c)), ...[...off].filter((c) => !out.has(c)), ...out];
 }
 
 /** Ajoute, change la quantité (0 enlève) ; les achats déjà cochés pour ce repas sont à revoir. */

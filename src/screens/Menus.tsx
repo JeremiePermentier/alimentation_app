@@ -5,6 +5,7 @@ import { total } from '../domain/nutrition';
 import { AISLES, amount, byStock, choices, eatenIds, plan, planDates, planMissing, plannedFor, restock, shoppingList, shoppingText, toggleLine, unplan, type Choice } from '../domain/plan';
 import { MEALS, type MealId, type PlannedMeal } from '../domain/types';
 import { frozenOn } from '../domain/pantry';
+import { avoidedIn } from '../domain/avoid';
 import { offSeason } from '../domain/season';
 import { periodOf, stockUp } from '../domain/stockUp';
 import { suggestions, weekTurn } from '../domain/variety';
@@ -79,6 +80,7 @@ export function PlanScreen({ date, meal: first }: { date: string; meal: MealId }
       ].filter((g) => g.items.length)
     : [{ title: '', items: all || query ? found : found.slice(0, SHOWN) }];
   const shown = groups.reduce((n, g) => n + g.items.length, 0);
+  const avoided = avoidedIn(state);
   const set = (c: Choice, servings: number) => update((s) => plan(s, date, meal, c, servings, newId(), today));
   const week = planDates(today);
   return (
@@ -97,7 +99,7 @@ export function PlanScreen({ date, meal: first }: { date: string; meal: MealId }
           return (
             <div className="row idea" key={c.id}>
               <button type="button" className="row-main" onClick={() => navigate(c.recipe ? `/recette/${encodeURIComponent(c.id)}` : `/repas-enregistre/${c.id}`)}>
-                <span className="grow"><b>{c.name}</b><small>{[c.recipe && portions(n), `${int(one * n)} kcal`, !!c.recipe?.minutes && `${c.recipe.minutes} min`, other && `déjà prévu ${other.date === date ? 'ce jour' : `le ${shortDate(other.date)}`}`].filter(Boolean).join(', ')}</small>{!!c.missing?.length && <small className="low">{stockNote(c.missing)}</small>}{c.recipe && offSeason(state, c.recipe, date).length > 0 && <small>Hors saison</small>}</span>
+                <span className="grow"><b>{c.name}</b><small>{[c.recipe && portions(n), `${int(one * n)} kcal`, !!c.recipe?.minutes && `${c.recipe.minutes} min`, other && `déjà prévu ${other.date === date ? 'ce jour' : `le ${shortDate(other.date)}`}`].filter(Boolean).join(', ')}</small>{!!c.missing?.length && <small className="low">{stockNote(c.missing)}</small>}{c.recipe && offSeason(state, c.recipe, date).length > 0 && <small>Hors saison</small>}{c.recipe && avoided(c.recipe).length > 0 && <small>Avec {avoided(c.recipe).join(', ').toLowerCase()}</small>}</span>
               </button>
               {!here && <IconButton icon="plus" label={`Prévoir ${c.name}`} onClick={() => set(c, c.servings)} />}
               {here && !c.recipe && <IconButton icon="check" tone="lime" label={`Enlever ${c.name}`} onClick={() => set(c, 0)} />}
@@ -159,7 +161,7 @@ export function ShoppingScreen() {
     const all = stockUp(s, today);
     // Un produit déjà à racheter garde une seule ligne, avec la quantité totale.
     return [all.filter((x) => !low.has(x.foodId)), all.filter((x) => low.has(x.foodId))];
-  }, [today, people, days, frozen, state.shopping.mains, state.shopping.mornings]);
+  }, [today, people, days, frozen, state.shopping.mains, state.shopping.mornings, state.avoid]);
   const [stocked, setStocked] = useState<string[]>([]);
   useEffect(() => setStocked([]), [more]);
   const toStock = more.filter((s) => !stocked.includes(s.foodId));

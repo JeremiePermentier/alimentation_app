@@ -1,6 +1,7 @@
 import { isKey } from './domain/dates';
 import { MEALS, type MealId } from './domain/types';
 import { usePath } from './router';
+import { AvoidScreen } from './screens/Avoid';
 import { ExerciseScreen } from './screens/Exercise';
 import { FastingScreen } from './screens/Fasting';
 import { CustomFoodScreen, FoodScreen } from './screens/Food';
@@ -47,6 +48,7 @@ function Screen({ path }: { path: string }) {
   if (page === 'reserve-produit') return <StockScreen key={path} product={parts[1]} />;
   if (page === 'scanner-reserve') return <ScanScreen key={path} />;
   if (page === 'creer-reserve') return <CustomFoodScreen key={path} />;
+  if (page === 'ecartes') return <AvoidScreen key={path} recipeId={parts[1]} />;
   if (page === 'rappels') return <RemindersScreen />;
   if (page === 'objectifs') return <><GoalsScreen /><Tabs active="/objectifs" /></>;
   if (page === 'activite' && isKey(date)) return <ExerciseScreen key={path} date={date} id={parts[2]} />;
