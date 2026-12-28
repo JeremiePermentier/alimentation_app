@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { toKey } from '../domain/dates';
 import { findFood, FOODS, normalize, searchFoods } from '../domain/foods';
 import { scale, total } from '../domain/nutrition';
 import { allRecipes, findRecipe, matchesFilter, perServing, recipeEntry, toIngredient, type RecipeFilter } from '../domain/recipes';
+import { offSeason } from '../domain/season';
 import { MEALS, type Entry, type MealId, type Recipe } from '../domain/types';
 import { back, backTwice, navigate, replace } from '../router';
 import { newId, update, updateMeal, useAppState } from '../store';
@@ -34,21 +35,25 @@ export function Plate({ recipe, size }: { recipe: Recipe; size: number }) {
   );
 }
 
-const FILTERS: { value: RecipeFilter; name: string }[] = [
-  { value: 'all', name: 'Toutes' }, { value: 'mine', name: 'Mes recettes' }, { value: 'breakfast', name: 'Petit-déjeuner' }, { value: 'lunch', name: 'Midi' }, { value: 'main', name: 'Midi et soir' }, { value: 'starter', name: 'Entrées' }, { value: 'soup', name: 'Soupes' }, { value: 'salad', name: 'Salades' }, { value: 'pasta', name: 'Pâtes' }, { value: 'rice', name: 'Riz' }, { value: 'pizza', name: 'Pizzas' }, { value: 'sandwich', name: 'Sandwichs' }, { value: 'meat', name: 'Viande' }, { value: 'fish', name: 'Poisson' }, { value: 'snack', name: 'Collations' }, { value: 'dessert', name: 'Desserts' },
+const FILTERS: { value: RecipeFilter | 'season'; name: string }[] = [
+  { value: 'all', name: 'Toutes' }, { value: 'season', name: 'De saison' }, { value: 'mine', name: 'Mes recettes' }, { value: 'breakfast', name: 'Petit-déjeuner' }, { value: 'lunch', name: 'Midi' }, { value: 'main', name: 'Midi et soir' }, { value: 'starter', name: 'Entrées' }, { value: 'soup', name: 'Soupes' }, { value: 'salad', name: 'Salades' }, { value: 'pasta', name: 'Pâtes' }, { value: 'rice', name: 'Riz' }, { value: 'pizza', name: 'Pizzas' }, { value: 'sandwich', name: 'Sandwichs' }, { value: 'meat', name: 'Viande' }, { value: 'fish', name: 'Poisson' }, { value: 'snack', name: 'Collations' }, { value: 'dessert', name: 'Desserts' },
   { value: 'vegetarian', name: 'Végétariennes' }, { value: 'protein', name: 'Protéinées' }, { value: 'quick', name: '20 min ou moins' },
 ];
 
 export function RecipesScreen({ at }: { at?: At }) {
   const state = useAppState();
   const [query, setQuery] = useHistoryState('query', '');
-  const [filter, setFilter] = useHistoryState<RecipeFilter>('filter', 'all');
+  const [filter, setFilter] = useHistoryState<RecipeFilter | 'season'>('filter', 'all');
   const words = normalize(query).split(/\s+/).filter(Boolean);
-  const recipes = allRecipes(state).filter((r) => {
-    if (!matchesFilter(r, filter)) return false;
+  const day = at?.date ?? toKey(new Date());
+  const off = useMemo(() => new Set(allRecipes(state).filter((r) => offSeason(state, r, day).length).map((r) => r.id)), [state, day]);
+  const found = allRecipes(state).filter((r) => {
+    if (filter === 'season' ? off.has(r.id) : !matchesFilter(r, filter)) return false;
     const text = normalize([r.name, ...r.ingredients.map((i) => i.name)].join(' '));
     return words.every((w) => text.includes(w));
   });
+  // Ce qui est de saison d'abord.
+  const recipes = [...found.filter((r) => !off.has(r.id)), ...found.filter((r) => off.has(r.id))];
   const create = () => navigate('/recette-creer');
   return (
     <main className="screen">
@@ -62,7 +67,7 @@ export function RecipesScreen({ at }: { at?: At }) {
         {recipes.map((r) => (
           <button type="button" className="recipe-card" key={r.id} onClick={() => navigate(`/recette/${encodeURIComponent(r.id)}${suffix(at)}`)}>
             <Plate recipe={r} size={104} />
-            <span className="recipe-text"><b>{r.name}</b><small>{r.minutes > 0 && `${r.minutes} min, `}{int(perServing(r).kcal)} kcal</small></span>
+            <span className="recipe-text"><b>{r.name}</b><small>{r.minutes > 0 && `${r.minutes} min, `}{int(perServing(r).kcal)} kcal</small>{off.has(r.id) && <small>Hors saison</small>}</span>
           </button>
         ))}
       </div>
@@ -88,6 +93,7 @@ export function RecipeScreen({ id, at, servings }: { id: string; at?: At; servin
   if (!recipe) return <main className="screen"><PageHeader title="Recette introuvable" parent={parent} /></main>;
 
   const one = perServing(recipe);
+  const off = offSeason(state, recipe, at?.date ?? toKey(new Date()));
   const add = () => {
     const date = at?.date ?? toKey(new Date());
     updateMeal(date, meal, (l) => [...l, recipeEntry(recipe, eaten, newId())]);
@@ -103,6 +109,7 @@ export function RecipeScreen({ id, at, servings }: { id: string; at?: At; servin
   return (
     <main className="screen">
       <PageHeader title={recipe.name} sub={[recipe.minutes > 0 && `${recipe.minutes} min`, `${int(one.kcal)} kcal par part`].filter(Boolean).join(', ')} parent={parent} />
+      {off.length > 0 && <p className="note">{off[0] === 'plat froid' ? 'Plutôt un plat d’été.' : `Hors saison en ce moment : ${off.join(', ').toLowerCase()}.`}</p>}
       <div className="recipe-hero"><Plate recipe={recipe} size={150} /></div>
       <section className="card dark macros" aria-label="Valeurs par part">
         <div><span>Glucides</span><b>{dec(one.carbs)} g</b></div>

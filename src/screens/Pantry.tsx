@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { askCamera } from '../camera';
 import { toKey } from '../domain/dates';
 import { findFood, FOODS, searchFoods } from '../domain/foods';
-import { addPacks, defaultMin, inStock, recipesWith, scannedMin, STAPLES, storable } from '../domain/pantry';
+import { addPacks, defaultMin, inStock, recipesWith, frozenOn, scannedMin, SHELVES, staples, storable } from '../domain/pantry';
 import { restock, weight } from '../domain/plan';
 import { buy, openMeals, periodOf, PERIODS, type StockUp } from '../domain/stockUp';
 import type { Food, StockItem } from '../domain/types';
@@ -85,10 +85,10 @@ export function StockScreen({ id, product }: { id?: string; product?: string }) 
           {query.trim() && !found.length && <p className="empty">Aucun aliment trouvé.</p>}
         </section>}
         {!query.trim() && <p className="muted">Le bouton + ajoute un paquet, une boîte ou une pièce. Touchez le nom pour choisir la quantité.</p>}
-        {!query.trim() && [false, true].map((fresh) => (
-          <section className="card list" key={String(fresh)} aria-label={fresh ? 'Frais' : 'Placard'}>
-            <h2 className="list-title">{fresh ? 'Frais' : 'Placard'}</h2>
-            {STAPLES.filter((s) => s.fresh === fresh).map(({ food, name, pack, min }) => {
+        {!query.trim() && SHELVES.map((shelf) => (
+          <section className="card list" key={shelf.id} aria-label={shelf.name}>
+            <h2 className="list-title">{shelf.name}</h2>
+            {staples(state).filter((s) => s.shelf === shelf.id).map(({ food, name, pack, min }) => {
               const stock = state.pantry.find((s) => s.foodId === food.id);
               return (
                 <div className="row" key={food.id}>
@@ -223,12 +223,13 @@ export function StockUpCard({ today, items, done, onDone }: { today: string; ite
       <h2>Courses pour tenir</h2>
       <Choices label="Durée des courses" value={days} onChange={(d: number) => update((s) => ({ ...s, shopping: { ...s.shopping, days: d } }))} options={PERIODS.map((d) => ({ value: d as number, name: PERIOD_NAMES[d] }))} />
       <p className="muted">{items.length ? 'De quoi préparer' : 'Avec les achats ci-dessus, vos réserves suffisent à peu près pour'} {some(mains, 'déjeuner ou dîner', 'déjeuners et dîners')} et {some(mornings, 'petit-déjeuner', 'petits-déjeuners')}, en plus de vos menus prévus, pour {some(state.shopping.people, 'personne', 'personnes')}.</p>
-      {[false, true].map((fresh) => {
-        const group = items.filter((s) => s.fresh === fresh);
+      <label className="check setting"><input type="checkbox" checked={frozenOn(state)} onChange={(e) => { const frozen = e.target.checked; update((s) => ({ ...s, shopping: { ...s.shopping, frozen } })); }} /><span className="grow">Acheter en surgelé<small className="block muted">Oignons, légumes, framboises, poisson</small></span></label>
+      {SHELVES.map((shelf) => {
+        const group = items.filter((s) => s.shelf === shelf.id);
         return group.length > 0 && (
-          <div key={String(fresh)}>
-            <h3>{fresh ? 'Frais' : 'À stocker'}</h3>
-            {fresh && days > 7 && <p className="muted">Quantités pour toute la période : à prendre au fil des semaines, ou à congeler.</p>}
+          <div key={shelf.id}>
+            <h3>{shelf.name}</h3>
+            {shelf.id === 'fresh' && days > 7 && <p className="muted">Quantités pour toute la période : à prendre au fil des semaines, ou à congeler.</p>}
             {group.map((s) => (
               <label className="check" key={s.foodId}>
                 <input type="checkbox" checked={done.includes(s.foodId)} onChange={() => toggle(s)} />

@@ -1,8 +1,9 @@
 import { addDays, toKey } from './dates';
 import { findFood, FOODS } from './foods';
 import { ENOUGH, ideas } from './ideas';
-import { available, inStock, isBasic, foodsIn, STAPLES, stockCheck, stockLeft, stocksFor, take } from './pantry';
+import { available, inStock, isBasic, isFrozen, foodsIn, frozenOn, SHELVES, staples, stockCheck, stockLeft, stocksFor, take } from './pantry';
 import { perServing, allRecipes, findRecipe, recipeEntry } from './recipes';
+import { offSeason } from './season';
 import { matching } from './savedMeals';
 import { total } from './nutrition';
 import type { StockUp } from './stockUp';
@@ -85,7 +86,8 @@ export function choices(state: AppState, date: string, meal: MealId, now: Date):
     ...state.savedMeals.map((m) => ({ id: m.id, name: m.name, kcal: total(m.entries).kcal, protein: total(m.entries).protein, servings: 1, saved: m })),
     ...allRecipes(state).map((r) => ({ id: r.id, name: r.name, kcal: perServing(r).kcal, protein: perServing(r).protein, servings: 1, recipe: r })),
   ].filter((c) => !seen.has(c.id)).map(withStock);
-  return [...best, ...rest];
+  const off = new Set(rest.filter((c) => c.recipe && offSeason(state, c.recipe, date).length));
+  return [...best, ...rest.filter((c) => !off.has(c)), ...off];
 }
 
 /** Ajoute, change la quantité (0 enlève) ; les achats déjà cochés pour ce repas sont à revoir. */
@@ -111,13 +113,15 @@ function withBought(state: AppState, bought: string[], added: Record<string, num
   return { ...state, shopping: { ...shopping, bought, ...(kept.length && { put: Object.fromEntries(kept) }) } };
 }
 
-export const AISLES = ['Fruits et légumes', 'Viandes et poissons', 'Frais', 'Boulangerie', 'Épicerie', 'À vérifier dans vos placards', 'Autres'] as const;
+export const AISLES = ['Fruits et légumes', 'Viandes et poissons', 'Frais', 'Boulangerie', 'Épicerie', 'Surgelés', 'À vérifier dans vos placards', 'Autres'] as const;
 export type Aisle = (typeof AISLES)[number];
 
 const CODES = new Map(FOODS.map((f) => [f.id, f.code ?? '']));
 /** Le début du code Ciqual indique la famille de l'aliment ; le nom départage le frais, le sec et la conserve. */
-export function aisleOf(foodId: string, name: string): Aisle {
+export function aisleOf(foodId: string, name: string, frozen = false): Aisle {
   const code = CODES.get(foodId);
+  // L'oignon rouge se mange cru : il reste au rayon frais.
+  if (/surgel/i.test(name) || (frozen && code && code !== '20238' && isFrozen(code))) return 'Surgelés';
   if (code === undefined) return 'Autres';
   if (foodId === 'skyr-nature') return 'Frais';
   if (foodId === 'salade-verte') return 'Fruits et légumes';
@@ -225,7 +229,7 @@ export function shoppingList(state: AppState, today: string): Line[] {
     const shown = todo.length ? todo : list;
     const name = shown.reduce((a, s) => (s.name.length > a.length ? s.name : a), '');
     return [{
-      id, name, aisle: aisleOf(id, name),
+      id, name, aisle: aisleOf(id, name, frozenOn(state)),
       grams: rest * shown.reduce((n, s) => n + s.grams, 0),
       count: shown.every((s) => s.count !== null) ? rest * shown.reduce((n, s) => n + s.count!, 0) : null,
       done: !todo.length, keys: [...new Set(list.map((s) => s.key))], missing: shown.some((s) => s.missing), todo: todo.map(({ key, grams }) => ({ key, grams })),
@@ -255,7 +259,7 @@ export function toggleLine(state: AppState, line: Line, today: string): AppState
   const store = (grams: number): StockItem[] => {
     if (stock) return state.pantry.map((s) => (s.id === stock.item.id ? { ...s, grams: Math.round(((grams > 0 ? inStock(s) : s.grams) + grams * stock.factor) * 100) / 100 } : s));
     if (grams <= 0) return state.pantry;
-    const usual = STAPLES.find((s) => s.food.id === line.id);
+    const usual = staples(state).find((s) => s.food.id === line.id);
     return [...state.pantry, { id: `achat-${line.id}`, foodId: line.id, name: usual?.name ?? line.name, grams, pack: usual?.pack ?? grams, min: 0, since: today, auto: true }];
   };
   if (line.done) {
@@ -283,9 +287,9 @@ export function shoppingText(state: AppState, today: string, more: StockUp[] = [
   if (low.length) groups.unshift(`Réserves à racheter\n${low.join('\n')}`);
   const extras = state.shopping.extras.filter((x) => !x.done).map((x) => `- ${x.name}`);
   if (extras.length) groups.push(`Mes ajouts\n${extras.join('\n')}`);
-  for (const fresh of [false, true]) {
-    const items = rest.filter((s) => s.fresh === fresh);
-    if (items.length) groups.push(`${fresh ? 'Frais' : 'À stocker'}\n${items.map((s) => `- ${s.name} : ${s.packs} × ${weight(s.pack)}`).join('\n')}`);
+  for (const { id, name } of SHELVES) {
+    const items = rest.filter((s) => s.shelf === id);
+    if (items.length) groups.push(`Pour tenir la période, ${name.toLowerCase()}\n${items.map((s) => `- ${s.name} : ${s.packs} × ${weight(s.pack)}`).join('\n')}`);
   }
   return groups.join('\n\n');
 }

@@ -4,6 +4,7 @@ import { dayEntries, dayTarget, scale, total } from './nutrition';
 import { foodsIn, stockCheck } from './pantry';
 import { mealShare } from './protein';
 import { allRecipes, matchesFilter, perServing, recipeEntry } from './recipes';
+import { offSeason } from './season';
 import { kcalLeft } from './shares';
 import type { AppState, Entry, Food, MealId, Recipe } from './types';
 
@@ -49,6 +50,8 @@ export const recipeSuits = (r: Recipe, meal: MealId) =>
 
 /** Au-delà de tout écart de calories : un plat réalisable passe toujours devant. */
 const TO_BUY = 10;
+/** Hors saison, un plat passe après les autres, sauf si tout est déjà à la maison. */
+const OFF_SEASON = 5;
 
 /**
  * Idées de la plus à la moins adaptée : calories proches, protéines suffisantes, et du changement.
@@ -71,11 +74,12 @@ export function ideas(state: AppState, key: string, meal: MealId, now: Date, fil
     if (!recipeSuits(recipe, meal) || !matchesFilter(recipe, filter)) continue;
     const one = perServing(recipe);
     let best: { idea: Idea; score: number } | null = null;
+    const off = offSeason(state, recipe, key).length > 0;
     for (const [servings, cost] of SERVINGS) {
       const kcal = one.kcal * servings;
       if (!fits(kcal) || (light && (servings > 1 || (main && servings < 1)))) continue;
       const stock = check?.(recipe.ingredients.map((i) => ({ ...i, grams: (i.grams * servings * people) / recipe.servings })));
-      const s = score(kcal, one.protein * servings) + cost + (recent.has(recipe.id) ? 0.4 : 0) + shop(stock);
+      const s = score(kcal, one.protein * servings) + cost + (recent.has(recipe.id) ? 0.4 : 0) + shop(stock) + (off && (!stock || stock.missing.length) ? OFF_SEASON : 0);
       if (best && s >= best.score) continue;
       best = { score: s, idea: { id: recipe.id, name: recipe.name, kcal, protein: one.protein * servings, entries: [recipeEntry(recipe, servings, recipe.id)], recipe, servings, missing: stock?.missing } };
     }

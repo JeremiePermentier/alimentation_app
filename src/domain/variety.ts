@@ -2,6 +2,7 @@ import { addDays } from './dates';
 import { findFood, normalize } from './foods';
 import { dayEntries } from './nutrition';
 import { familyOf, foodsIn } from './pantry';
+import { inSeason, monthOf } from './season';
 import type { AppState } from './types';
 
 /** Ce qui se mange souvent (début ou liste de codes Ciqual), et de quoi en changer. */
@@ -38,7 +39,7 @@ export function suggestions(state: AppState, today: string, turn: number, max = 
     .flatMap((s) => {
       const free = s.to.filter(([code, name]) => {
         const family = familyOf(code);
-        return !known.has(code) && !(family && families.has(family)) && !listed.has(normalize(name)) && !taken.has(code);
+        return inSeason(code, monthOf(today)) && !known.has(code) && !(family && families.has(family)) && !listed.has(normalize(name)) && !taken.has(code);
       });
       if (!free.length) return [];
       const [id, name] = free[turn % free.length];

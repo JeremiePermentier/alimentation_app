@@ -282,6 +282,7 @@ button.row { width: 100%; padding-right: 8px; }
 .stock-up .choices { margin: 8px 0 10px; }
 .stock-up .choices button { background: var(--soft); }
 .stock-up .choices button[aria-pressed='true'] { background: var(--primary); }
+.shop .check.setting:has(:checked) { color: inherit; text-decoration: none; }
 .stock-up h3 { margin: 16px 0 4px; font-size: 15px; }
 
 /* Mouvement : réponse au doigt, arrivée des pages, réussites. */

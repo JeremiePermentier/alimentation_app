@@ -4,6 +4,8 @@ import { findFood, normalize } from '../domain/foods';
 import { total } from '../domain/nutrition';
 import { AISLES, amount, byStock, choices, eatenIds, plan, planDates, planMissing, plannedFor, restock, shoppingList, shoppingText, toggleLine, unplan, type Choice } from '../domain/plan';
 import { MEALS, type MealId, type PlannedMeal } from '../domain/types';
+import { frozenOn } from '../domain/pantry';
+import { offSeason } from '../domain/season';
 import { periodOf, stockUp } from '../domain/stockUp';
 import { suggestions, weekTurn } from '../domain/variety';
 import { celebrate } from '../juice';
@@ -95,7 +97,7 @@ export function PlanScreen({ date, meal: first }: { date: string; meal: MealId }
           return (
             <div className="row idea" key={c.id}>
               <button type="button" className="row-main" onClick={() => navigate(c.recipe ? `/recette/${encodeURIComponent(c.id)}` : `/repas-enregistre/${c.id}`)}>
-                <span className="grow"><b>{c.name}</b><small>{[c.recipe && portions(n), `${int(one * n)} kcal`, !!c.recipe?.minutes && `${c.recipe.minutes} min`, other && `déjà prévu ${other.date === date ? 'ce jour' : `le ${shortDate(other.date)}`}`].filter(Boolean).join(', ')}</small>{!!c.missing?.length && <small className="low">{stockNote(c.missing)}</small>}</span>
+                <span className="grow"><b>{c.name}</b><small>{[c.recipe && portions(n), `${int(one * n)} kcal`, !!c.recipe?.minutes && `${c.recipe.minutes} min`, other && `déjà prévu ${other.date === date ? 'ce jour' : `le ${shortDate(other.date)}`}`].filter(Boolean).join(', ')}</small>{!!c.missing?.length && <small className="low">{stockNote(c.missing)}</small>}{c.recipe && offSeason(state, c.recipe, date).length > 0 && <small>Hors saison</small>}</span>
               </button>
               {!here && <IconButton icon="plus" label={`Prévoir ${c.name}`} onClick={() => set(c, c.servings)} />}
               {here && !c.recipe && <IconButton icon="check" tone="lime" label={`Enlever ${c.name}`} onClick={() => set(c, 0)} />}
@@ -150,13 +152,14 @@ export function ShoppingScreen() {
   const [turn, setTurn] = useState(() => weekTurn(today));
   // Figé à l'ouverture : cocher un achat ne fait pas changer les autres.
   const days = periodOf(state);
+  const frozen = frozenOn(state);
   const [more, extra] = useMemo(() => {
     const s = getState();
     const low = new Set(restock(s, today).map((r) => r.item.foodId));
     const all = stockUp(s, today);
     // Un produit déjà à racheter garde une seule ligne, avec la quantité totale.
     return [all.filter((x) => !low.has(x.foodId)), all.filter((x) => low.has(x.foodId))];
-  }, [today, people, days]);
+  }, [today, people, days, frozen]);
   const [stocked, setStocked] = useState<string[]>([]);
   useEffect(() => setStocked([]), [more]);
   const toStock = more.filter((s) => !stocked.includes(s.foodId));

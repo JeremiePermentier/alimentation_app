@@ -105,6 +105,8 @@ export interface Shopping {
   people: number;
   /** Durée à couvrir par les grandes courses, en jours ; un mois si absent. */
   days?: number;
+  /** Légumes, fruits rouges et poisson achetés surgelés ; oui si absent. */
+  frozen?: boolean;
   /** « repas prévu|aliment » déjà achetés : prévoir un repas de plus ne décoche que ce qui manque. */
   bought: string[];
   /** Grammes rangés en réserve pour chacun de ces achats, pour pouvoir les en retirer. */

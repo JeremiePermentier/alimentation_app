@@ -86,7 +86,7 @@ Faites griller le pain et étalez le fromage frais.
 Ajoutez le jambon et les tomates cerises coupées en deux.
 
 omelette-epinards|Omelette épinards et feta|10|1|lYGWB|vm
-22000:165:Œufs (3);20270:60:Pousses d’épinards;feta:30:Feta;huile-d-olive:5:Huile d’olive;pain-complet:40:Pain complet
+22000:165:Œufs (3);20059:60:Pousses d’épinards;feta:30:Feta;huile-d-olive:5:Huile d’olive;pain-complet:40:Pain complet
 Faites tomber les épinards 1 minute dans l’huile.
 Versez les œufs battus et laissez prendre à feu doux.
 Émiettez la feta, pliez l’omelette et servez avec le pain.
@@ -1354,7 +1354,7 @@ Mixez le chou-fleur cru par à-coups, jusqu’à obtenir une semoule.
 Ajoutez les légumes en petits dés, les raisins secs et les herbes.
 Assaisonnez d’huile et de citron, puis laissez reposer au frais.
 
-harengs-pommes|Harengs fumés et pommes de terre tièdes|25|3|bYBWG|efa
+harengs-pommes|Harengs fumés et pommes de terre tièdes|25|3|bYBWG|ef
 25998:130:Hareng fumé doux;4008:350:Pommes de terre épluchées;20238:40:Oignon rouge;fromage-blanc-3:80:Fromage blanc 3 %;11013:8:Moutarde;11003:5:Ciboulette fraîche
 Faites cuire les pommes de terre 20 minutes à l’eau et coupez-les en rondelles.
 Mélangez le fromage blanc, la moutarde et la ciboulette.

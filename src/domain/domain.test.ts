@@ -18,8 +18,9 @@ import { proteinMeal, supplementReminder } from './supplements';
 import { initialState, parseState } from './state';
 import { kcalGoal, sharesTotal } from './shares';
 import { DEFAULT_SHARES, type AppState, type Entry, type Profile, type StockItem } from './types';
-import { addPacks, followJournal, inStock, recipesWith, STAPLES, stockCheck, storable } from './pantry';
+import { addPacks, followJournal, inStock, recipesWith, SHELVES, STAPLES, staples, stockCheck, storable } from './pantry';
 import { buy, openMeals, stockUp } from './stockUp';
+import { inSeason, offSeason } from './season';
 import { suggestions, SWAPS } from './variety';
 
 /** Le même état avec les protéines par kilo, qui demandent un objectif calculé. */
@@ -809,7 +810,56 @@ describe('achats pour compléter les réserves', () => {
     const full = buy(s, first, key);
     expect(inStock(full.pantry.at(-1)!)).toBe(first.packs * first.pack);
     expect(inStock(buy(full, first, key, true).pantry.at(-1)!)).toBe(0);
-    expect(shoppingText(s, key, [first])).toContain(`${first.fresh ? 'Frais' : 'À stocker'}\n- ${first.name} : ${first.packs} ×`);
+    expect(shoppingText(s, key, [first])).toContain(`Pour tenir la période, ${SHELVES.find((x) => x.id === first.shelf)!.name.toLowerCase()}\n- ${first.name} : ${first.packs} ×`);
+  });
+});
+
+describe('surgelés et saisons', () => {
+  const s = initialState();
+  const fresh: AppState = { ...s, shopping: { ...s.shopping, frozen: false } };
+  const named = (name: string) => RECIPES.find((r) => r.name === name)!;
+  const winter = '2026-12-28';
+  const summer = '2026-07-15';
+
+  it('achète les oignons et les légumes surgelés, sauf choix contraire', () => {
+    const shelf = (x: AppState, name: string) => staples(x).find((i) => i.name === name)!;
+    expect(shelf(s, 'Oignons')).toMatchObject({ shelf: 'frozen', pack: 450 });
+    expect(shelf(fresh, 'Oignons')).toMatchObject({ shelf: 'fresh', pack: 120 });
+    expect(shelf(fresh, 'Petits pois').shelf).toBe('frozen');
+    expect(shelf(s, 'Riz').shelf).toBe('dry');
+    expect(aisleOf('oignon', 'Oignon', true)).toBe('Surgelés');
+    expect(aisleOf('oignon', 'Oignon')).toBe('Fruits et légumes');
+    expect(parseState(JSON.parse(JSON.stringify({ ...fresh, profile: p })))!.shopping.frozen).toBe(false);
+  });
+  it('connaît les saisons, même à cheval sur l’année', () => {
+    expect([1, 7, 12].map((m) => inSeason('20276', m))).toEqual([false, true, false]);
+    expect([1, 7, 12].map((m) => inSeason('20026', m))).toEqual([true, false, true]);
+    expect(inSeason('9119', 1)).toBe(true);
+  });
+  it('sépare plats d’hiver et d’été', () => {
+    for (const n of ['Tomates, mozzarella et basilic', 'Salade grecque', 'Gaspacho', 'Salade de pastèque, feta et menthe', 'Salade de riz complet au thon', 'Aubergines farcies au bœuf']) {
+      expect(offSeason(s, named(n), winter), n).not.toEqual([]);
+      expect(offSeason(s, named(n), summer), n).toEqual([]);
+    }
+    for (const n of ['Endives au jambon', 'Salade d’endives, pomme et comté', 'Velouté de potiron', 'Pot-au-feu']) expect(offSeason(s, named(n), winter), n).toEqual([]);
+    expect(offSeason(s, named('Endives au jambon'), summer)).not.toEqual([]);
+  });
+  it('garde en hiver les plats cuits que permettent les légumes surgelés', () => {
+    expect(offSeason(s, named('Poulet basquaise'), winter)).toEqual([]);
+    expect(offSeason(fresh, named('Poulet basquaise'), winter)).not.toEqual([]);
+  });
+  it('laisse assez de choix à chaque moment, toute l’année', () => {
+    for (let m = 1; m <= 12; m++) for (const [f, min] of [['main', 60], ['starter', 6], ['snack', 12], ['dessert', 15], ['breakfast', 12]] as const)
+      expect(RECIPES.filter((r) => matchesFilter(r, f) && !offSeason(s, r, `2026-${String(m).padStart(2, '0')}-15`).length).length, `${f} ${m}`).toBeGreaterThanOrEqual(min);
+  });
+  it('propose d’abord ce qui est de saison, et ne fait pas acheter de tomates en hiver', () => {
+    const x: AppState = { ...s, profile: p, weights: { [winter]: 75 } };
+    const first = ideas(x, winter, 'dinner', new Date(2026, 11, 28, 18)).slice(0, 20);
+    expect(first.filter((i) => offSeason(x, i.recipe!, winter).length)).toEqual([]);
+    const riz = STAPLES.find((i) => i.name === 'Riz')!;
+    const list = stockUp({ ...x, pantry: [{ id: 'r', foodId: riz.food.id, name: 'Riz', pack: 1000, min: 0, grams: 4000, since: winter }] }, winter);
+    expect(list.length).toBeGreaterThan(10);
+    expect(list.map((i) => i.name).filter((n) => ['Tomates', 'Concombre', 'Salade'].includes(n))).toEqual([]);
   });
 });
 

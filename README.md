@@ -51,6 +51,14 @@ courses, avec des idées pour varier selon les 28 derniers jours (`src/domain/va
 de préférence au placard, puis déroule tous les déjeuners, dîners et petits-déjeuners ni prévus ni notés, à une part par personne, pour en
 déduire les quantités.
 
+Les légumes, les fruits rouges et le poisson sont comptés surgelés (`FROZEN` dans `src/domain/pantry.ts`), sauf si on décoche « Acheter en surgelé ».
+
+## Saisons
+
+`src/domain/season.ts` : mois de saison des fruits et légumes frais, en France. Une recette hors saison passe après les autres dans les idées,
+les menus et le catalogue, sauf si tout est déjà en réserve, et les courses n'en tiennent pas compte. Un plat cuit reste possible toute l'année
+quand son légume s'achète surgelé.
+
 ## Fibres, sucres et sel
 
 Repères pour un adulte : 30 g de fibres (Anses), 100 g de sucres hors lactose (Anses), 5 g de sel (OMS). Une valeur inconnue est signalée,

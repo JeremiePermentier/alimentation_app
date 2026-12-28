@@ -63,6 +63,7 @@ const STAPLE_LIST: [code: string, name: string, pack: number][] = [
   ['9119', 'Riz', 1000], ['9810', 'Pâtes', 500], ['26181', 'Thon en boîte', 140], ['22000', 'Œufs', 55],
   ['32140', 'Flocons d’avoine', 500], ['20585', 'Lentilles', 500], ['20532', 'Pois chiches en boîte', 265], ['20169', 'Tomates concassées', 400],
   ['20524', 'Haricots rouges en boîte', 250], ['20066', 'Maïs en boîte', 285], ['20260', 'Coulis de tomate', 500], ['9435', 'Farine', 1000],
+  ['20535', 'Lentilles corail', 500], ['9681', 'Semoule', 500], ['18041', 'Lait de coco', 400],
   ['15005', 'Noix', 150], ['15202', 'Beurre de cacahuète', 350], ['31074', 'Chocolat noir', 100],
 ];
 /** Rachetés quand il n'en reste plus. */
@@ -74,7 +75,20 @@ const FRESH_LIST: [code: string, name: string, pack: number][] = [
   ['6250', 'Bœuf haché 5 %', 250], ['26036', 'Pavés de saumon', 250], ['28900', 'Jambon blanc', 160], ['skyr-nature', 'Skyr', 450], ['19646', 'Fromage blanc', 500], ['12069', 'Fromage frais à tartiner', 150],
   ['19033', 'Lait', 1000], ['16400', 'Beurre', 250], ['19431', 'Crème légère', 200], ['12118', 'Emmental râpé', 200], ['12120', 'Parmesan', 100],
   ['19590', 'Mozzarella', 125], ['12066', 'Feta', 200],
+  ['20138', 'Butternut', 1000], ['20026', 'Endives', 500], ['20016', 'Chou-fleur', 800], ['20039', 'Poireaux', 500], ['20061', 'Haricots verts', 500],
+  ['20084', 'Petits pois', 450], ['20083', 'Épinards', 600], ['13034', 'Oranges', 150], ['13021', 'Kiwis', 75], ['26043', 'Cabillaud', 300], ['10007', 'Crevettes', 200],
 ];
+/** Ce qui s'achète souvent surgelé, avec le poids d'un sachet courant. */
+const FROZEN = new Map<string, number>([
+  ['20034', 450], ['11000', 100], ['11014', 50], ['20041', 600], ['20020', 600], ['20056', 600], ['20057', 1000], ['20016', 1000], ['20039', 600], ['20061', 1000],
+  ['20084', 1000], ['20083', 1000], ['13015', 450], ['26043', 400], ['10007', 300],
+]);
+/** Ceux-ci ne se trouvent dans la table que surgelés. */
+const ALWAYS_FROZEN = new Set(['20084', '20083']);
+export type Shelf = 'dry' | 'fresh' | 'frozen';
+export const SHELVES: { id: Shelf; name: string }[] = [{ id: 'dry', name: 'Placard' }, { id: 'frozen', name: 'Surgelés' }, { id: 'fresh', name: 'Frais' }];
+/** Légumes, fruits rouges et poisson achetés surgelés, sauf choix contraire. */
+export const frozenOn = (state: AppState) => state.shopping.frozen !== false;
 const staple = (fresh: boolean) => ([ref, name, pack]: [string, string, number]) =>
   ({ food: FOODS.find((f) => f.code === ref || f.id === ref)!, name, pack, min: fresh ? 0 : defaultMin(pack), fresh });
 
@@ -194,6 +208,19 @@ export const defaultMin = (pack: number) => (pack <= 60 ? pack * 2 : pack <= 400
 /** Pour un produit scanné : le racheter avant la fin pour les gros paquets, une fois fini pour les autres. */
 export const scannedMin = (pack: number) => (pack > 400 ? Math.round(pack / 4) : 0);
 export const STAPLES = [...STAPLE_LIST.map(staple(false)), ...FRESH_LIST.map(staple(true))];
+/** Un aliment qu'on peut prendre surgelé, sous n'importe laquelle de ses fiches. */
+export const isFrozen = (code: string) => {
+  const family = familyOf(code);
+  return FROZEN.has(code) || code === '13997' || code === '13028' || (!!family && [...FROZEN.keys()].some((c) => familyOf(c) === family));
+};
+/** Les produits courants tels qu'on les achète : rayon et poids du paquet, surgelé ou frais. */
+const shelved = (frozen: boolean) => STAPLES.map((s) => {
+  const code = s.food.code ?? s.food.id;
+  const cold = FROZEN.has(code) && (frozen || ALWAYS_FROZEN.has(code));
+  return { ...s, pack: cold ? FROZEN.get(code)! : s.pack, shelf: (cold ? 'frozen' : s.fresh ? 'fresh' : 'dry') as Shelf };
+});
+const BY_CHOICE = { frozen: shelved(true), fresh: shelved(false) };
+export const staples = (state: AppState) => BY_CHOICE[frozenOn(state) ? 'frozen' : 'fresh'];
 
 /** À ce compte, on préfère encore cuisiner que retourner aux courses. */
 export const CLOSE = 0.9;

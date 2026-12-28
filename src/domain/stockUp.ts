@@ -1,9 +1,10 @@
 import { findFood, normalize } from './foods';
 import { addDays } from './dates';
 import { recipeSuits } from './ideas';
-import { available, CLOSE, isBasic, STAPLES, stockLeft, stocksFor, take, type Stock } from './pantry';
+import { available, CLOSE, isBasic, staples, stockLeft, stocksFor, take, type Shelf, type Stock } from './pantry';
 import { afterPlan, plannedFor } from './plan';
 import { allRecipes } from './recipes';
+import { offSeason } from './season';
 import type { AppState, MealId, Recipe, StockItem } from './types';
 
 /** Durées proposées pour les courses, en jours. */
@@ -31,7 +32,7 @@ export interface StockUp {
   name: string;
   pack: number;
   packs: number;
-  fresh: boolean;
+  shelf: Shelf;
   /** Plats de la période qui s'en servent. */
   dishes: string[];
 }
@@ -39,9 +40,6 @@ export interface StockUp {
 type Product = Pick<StockUp, 'foodId' | 'name' | 'pack'> & { cost: number };
 interface Dish { recipe: Recipe; lacks: Map<string, number> }
 
-/** Les produits courants, vus comme des réserves pour profiter des mêmes équivalences. */
-const SHOP: StockItem[] = STAPLES.map(({ food, name, pack }) => ({ id: food.id, foodId: food.id, name, pack, grams: 0, min: 0, since: '' }));
-const FRESH = new Set(STAPLES.filter((s) => s.fresh).map((s) => s.food.id));
 
 /** Repas de la période qui ne sont ni prévus ni déjà notés. */
 export const openMeals = (state: AppState, today: string, meals: MealId[]) => Array.from({ length: periodOf(state) }, (_, i) => addDays(today, i))
@@ -55,7 +53,9 @@ export function stockUp(state: AppState, today: string): StockUp[] {
   // Sans réserves suivies, on ne sait pas ce qui manque.
   if (!state.pantry.length) return [];
   const home = afterPlan(state, today);
-  const shop = { ...state, pantry: SHOP };
+  // Les produits courants, vus comme des réserves pour profiter des mêmes équivalences.
+  const shop: AppState = { ...state, pantry: staples(state).map(({ food, name, pack }): StockItem => ({ id: food.id, foodId: food.id, name, pack, grams: 0, min: 0, since: '' })) };
+  const shelves = new Map(staples(state).map((s) => [s.food.id, s.shelf]));
   const products = new Map<string, Product>();
   const asked = new Set(state.shopping.extras.map((x) => normalize(x.name)));
 
@@ -65,7 +65,7 @@ export function stockUp(state: AppState, today: string): StockUp[] {
     const found = own ?? stocksFor(shop, foodId)[0];
     if (!found) return null;
     const { item, factor } = found;
-    if (!products.has(item.foodId)) products.set(item.foodId, { foodId: item.foodId, name: item.name, pack: item.pack, cost: FRESH.has(item.foodId) ? FRESH_COST : 1 });
+    if (!products.has(item.foodId)) products.set(item.foodId, { foodId: item.foodId, name: item.name, pack: item.pack, cost: shelves.get(item.foodId) === 'fresh' ? FRESH_COST : 1 });
     return { id: item.foodId, factor };
   };
   /** Ce qui manque pour un plat, en grammes de produit à acheter ; null si un ingrédient n'est pas un produit courant. */
@@ -87,10 +87,12 @@ export function stockUp(state: AppState, today: string): StockUp[] {
   };
 
   const bought = new Set<string>();
+  // Hors saison, un plat ne sert que s'il se fait sans rien acheter.
+  const off = new Set(allRecipes(state).filter((r) => offSeason(state, r, today, 1).length));
   const menus: { slots: number; goal: number; dishes: Recipe[] }[] = [];
   for (const { meals, dishes, max } of goals(periodOf(state))) {
     const all = allRecipes(state).filter((r) => r.ingredients.length && meals.some((m) => recipeSuits(r, m)))
-      .flatMap((recipe): Dish[] => { const l = lacks(recipe); return l ? [{ recipe, lacks: l }] : []; });
+      .flatMap((recipe): Dish[] => { const l = lacks(recipe); return l && !(l.size && off.has(recipe)) ? [{ recipe, lacks: l }] : []; });
     const possible = (d: Dish) => [...d.lacks.keys()].every((id) => bought.has(id));
     /** 1 pour un plat complet, un peu moins à chaque ingrédient qui manque encore : un produit utile partout passe devant. */
     const progress = (d: Dish, extra?: Dish) => 1 / (1 + [...d.lacks.keys()].filter((id) => !bought.has(id) && !extra?.lacks.has(id)).length) ** 2;
@@ -133,7 +135,7 @@ export function stockUp(state: AppState, today: string): StockUp[] {
       const need = (i.grams * state.shopping.people) / recipe.servings;
       const there = available(after, stocks);
       if (there < need * CLOSE) {
-        if (!product || !(bought.has(product.id) || have.has(product.id))) return null;
+        if (!product || off.has(recipe) || !(bought.has(product.id) || have.has(product.id))) return null;
         const { pack } = products.get(product.id)!;
         const n = Math.ceil(((need - there) * product.factor) / pack - 1e-6);
         packs.set(product.id, (packs.get(product.id) ?? 0) + n);
@@ -182,7 +184,7 @@ export function stockUp(state: AppState, today: string): StockUp[] {
   }
   return [...total].map(([id, packs]): StockUp => {
     const { foodId, name, pack } = products.get(id)!;
-    return { foodId, name, pack, packs, fresh: FRESH.has(id), dishes: [...dishes.get(id)!] };
+    return { foodId, name, pack, packs, shelf: shelves.get(id) ?? 'dry', dishes: [...dishes.get(id)!] };
   }).filter((s) => !asked.has(normalize(s.name)));
 }
 
