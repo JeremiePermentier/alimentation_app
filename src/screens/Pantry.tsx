@@ -4,6 +4,7 @@ import { toKey } from '../domain/dates';
 import { findFood, FOODS, searchFoods } from '../domain/foods';
 import { addPacks, defaultMin, inStock, recipesWith, scannedMin, STAPLES, storable } from '../domain/pantry';
 import { restock, weight } from '../domain/plan';
+import { buy, type StockUp } from '../domain/stockUp';
 import type { Food, StockItem } from '../domain/types';
 import { back, navigate, replace } from '../router';
 import { newId, update, useAppState } from '../store';
@@ -198,6 +199,30 @@ export function RestockCard({ today }: { today: string }) {
         );
       })}
       <p className="muted">Cocher ajoute les paquets à vos réserves.</p>
+    </section>
+  );
+}
+
+/** Dans la liste de courses : de quoi pouvoir cuisiner plus de plats. Tant que l'écran est ouvert, la liste ne bouge pas. */
+export function StockUpCard({ today, items, done, onDone }: { today: string; items: StockUp[]; done: string[]; onDone: (ids: string[]) => void }) {
+  if (!items.length) return null;
+  const toggle = (s: StockUp) => {
+    const bought = done.includes(s.foodId);
+    update((x) => buy(x, s, today, bought));
+    onDone(bought ? done.filter((id) => id !== s.foodId) : [...done, s.foodId]);
+  };
+  return (
+    <section className="card shop">
+      <h2>Pour compléter vos réserves</h2>
+      <p className="muted">Vos réserves permettent peu de plats complets. Avec ces achats, en plus de ceux des menus, vous aurez plus de choix.</p>
+      {items.map((s) => (
+        <label className="check" key={s.foodId}>
+          <input type="checkbox" checked={done.includes(s.foodId)} onChange={() => toggle(s)} />
+          <span className="grow">{s.name}<small className="block muted">{s.dishes[0]}{s.dishes.length > 1 && ` et ${s.dishes.length - 1} ${s.dishes.length > 2 ? 'autres plats' : 'autre plat'}`}</small></span>
+          <b>{s.packs} × {weight(s.pack)}</b>
+        </label>
+      ))}
+      <p className="muted">Facultatif. Cocher range l’achat dans vos réserves.</p>
     </section>
   );
 }

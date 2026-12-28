@@ -5,6 +5,7 @@ import { available, inStock, isBasic, foodsIn, STAPLES, stockCheck, stockLeft, s
 import { perServing, allRecipes, findRecipe, recipeEntry } from './recipes';
 import { matching } from './savedMeals';
 import { total } from './nutrition';
+import type { StockUp } from './stockUp';
 import { MEALS } from './types';
 import type { AppState, Entry, MealId, PlannedMeal, Recipe, SavedMeal, StockItem } from './types';
 
@@ -164,6 +165,17 @@ function planned(state: AppState, today: string): { key: string; e: Entry; facto
   }));
 }
 
+/** Les réserves une fois mangés les repas prévus et rachetées celles qui sont basses. */
+export function afterPlan(state: AppState, today: string): AppState {
+  const left = stockLeft(state);
+  for (const { e, factor } of planned(state, today)) {
+    const stocks = stocksFor(state, e.foodId);
+    if (stocks.length) take(left, stocks, e.grams * factor);
+  }
+  for (const { item, packs } of restock(state, today)) left.set(item.id, left.get(item.id)! + packs * item.pack);
+  return { ...state, pantry: state.pantry.map((s) => ({ ...s, grams: Math.max(0, left.get(s.id)!) })) };
+}
+
 export interface Restock { item: StockItem; stock: number; need: number; packs: number }
 
 /** Réserves à racheter : sous leur seuil, une fois retirés les repas prévus. */
@@ -258,8 +270,8 @@ export function toggleLine(state: AppState, line: Line, today: string): AppState
   return withBought({ ...state, pantry: store(grams) }, [...rest, ...line.keys], put);
 }
 
-/** Ce qu'il reste à acheter, en texte, pour l'envoyer. */
-export function shoppingText(state: AppState, today: string): string {
+/** Ce qu'il reste à acheter, en texte, pour l'envoyer ; `more` : les achats conseillés pour compléter les réserves. */
+export function shoppingText(state: AppState, today: string, more: StockUp[] = []): string {
   const lines = shoppingList(state, today).filter((l) => !l.done);
   const groups = AISLES.flatMap((a) => {
     const items = lines.filter((l) => l.aisle === a).map((l) => `- ${l.name} : ${amount(l)}`);
@@ -268,5 +280,7 @@ export function shoppingText(state: AppState, today: string): string {
   const low = restock(state, today).map((r) => `- ${r.item.name} : ${r.packs} × ${weight(r.item.pack)}`);
   if (low.length) groups.unshift(`Réserves à racheter\n${low.join('\n')}`);
   const extras = state.shopping.extras.filter((x) => !x.done).map((x) => `- ${x.name}`);
-  return [...groups, ...(extras.length ? [`Mes ajouts\n${extras.join('\n')}`] : [])].join('\n\n');
+  if (extras.length) groups.push(`Mes ajouts\n${extras.join('\n')}`);
+  if (more.length) groups.push(`Suggestions pour vos réserves\n${more.map((s) => `- ${s.name} : ${s.packs} × ${weight(s.pack)}`).join('\n')}`);
+  return groups.join('\n\n');
 }

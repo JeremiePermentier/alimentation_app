@@ -19,6 +19,7 @@ import { initialState, parseState } from './state';
 import { kcalGoal, sharesTotal } from './shares';
 import { DEFAULT_SHARES, type AppState, type Entry, type Profile, type StockItem } from './types';
 import { addPacks, followJournal, inStock, recipesWith, STAPLES, stockCheck, storable } from './pantry';
+import { buy, stockUp } from './stockUp';
 import { suggestions, SWAPS } from './variety';
 
 /** Le même état avec les protéines par kilo, qui demandent un objectif calculé. */
@@ -744,6 +745,50 @@ describe('menus selon les réserves', () => {
     const s = add(add(base, '2026-12-27', c, 'tard'), '2026-12-26', c, 'tot');
     expect([...planMissing(s, key)]).toEqual([['tot', []], ['tard', ['Pâtes sèches']]]);
     expect(planMissing({ ...s, recipes: [] }, key).get('tot')).toEqual(['Pâtes']);
+  });
+});
+
+describe('achats pour compléter les réserves', () => {
+  const key = '2026-12-28';
+  const having = (...names: string[]): AppState => ({ ...initialState(), pantry: STAPLES.filter((s) => names.includes(s.name))
+    .map((s) => ({ id: s.food.id, foodId: s.food.id, name: s.name, pack: s.pack, min: 0, grams: s.pack * 4, since: key })) });
+  const ready = (s: AppState) => new Set(RECIPES.filter((r) => !stockCheck(s)(r.ingredients.map((i) => ({ ...i, grams: (i.grams * s.shopping.people) / r.servings }))).missing.length).map((r) => r.name));
+
+  it('se tait sans réserves suivies, ou quand elles suffisent', () => {
+    expect(stockUp(initialState(), key)).toEqual([]);
+    expect(stockUp(having(...STAPLES.map((s) => s.name)), key)).toEqual([]);
+  });
+  it('rend vraiment possibles les plats annoncés, pour tout le monde', () => {
+    for (const people of [1, 4]) {
+      let s = having('Riz', 'Ail');
+      s = { ...s, shopping: { ...s.shopping, people } };
+      const list = stockUp(s, key);
+      const before = ready(s);
+      expect(list.length).toBeGreaterThan(0);
+      expect(list.length).toBeLessThanOrEqual(11);
+      expect(list.map((x) => x.name)).not.toContain('Riz');
+      const after = ready(list.reduce((x, i) => buy(x, i, key), s));
+      for (const i of list) {
+        expect(i.dishes.length, i.name).toBeGreaterThan(0);
+        for (const d of i.dishes) { expect(before).not.toContain(d); expect(after).toContain(d); }
+      }
+    }
+  });
+  it('ne répète ni un ajout déjà noté ni une réserve à racheter', () => {
+    const s = having('Riz', 'Ail');
+    const [first] = stockUp(s, key);
+    expect(stockUp({ ...s, shopping: { ...s.shopping, extras: [{ id: 'x', name: first.name, done: false }] } }, key).map((x) => x.name)).not.toContain(first.name);
+    const low = { ...s, pantry: [...s.pantry, { id: 'bas', foodId: first.foodId, name: first.name, pack: 5000, min: 100, grams: 0, since: key }] };
+    expect(restock(low, key).map((r) => r.item.id)).toContain('bas');
+    expect(stockUp(low, key).map((x) => x.foodId)).not.toContain(first.foodId);
+  });
+  it('range l’achat, le retire si on décoche, et l’envoie avec la liste', () => {
+    const s = having('Riz');
+    const [first] = stockUp(s, key);
+    const full = buy(s, first, key);
+    expect(inStock(full.pantry.at(-1)!)).toBe(first.packs * first.pack);
+    expect(inStock(buy(full, first, key, true).pantry.at(-1)!)).toBe(0);
+    expect(shoppingText(s, key, [first])).toContain(`Suggestions pour vos réserves\n- ${first.name} : ${first.packs} ×`);
   });
 });
 

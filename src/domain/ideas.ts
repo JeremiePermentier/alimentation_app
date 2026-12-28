@@ -44,7 +44,7 @@ function suits(meal: MealId, kind: MealId): boolean {
 }
 
 /** Les recettes du catalogue ont leur moment, celles du matin et les desserts allant aussi en collation ; celles de l'utilisateur vont partout. */
-const recipeSuits = (r: Recipe, meal: MealId) =>
+export const recipeSuits = (r: Recipe, meal: MealId) =>
   !!r.custom || (meal === 'snacks' ? !!r.snack || !!r.breakfast || !!r.dessert : meal === 'breakfast' ? !!r.breakfast : !r.breakfast && !r.snack && !r.dessert);
 
 /** Au-delà de tout écart de calories : un plat réalisable passe toujours devant. */

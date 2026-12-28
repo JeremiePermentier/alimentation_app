@@ -1,14 +1,15 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { longDate, relativeDay, shortDate, toKey } from '../domain/dates';
-import { normalize } from '../domain/foods';
+import { findFood, normalize } from '../domain/foods';
 import { total } from '../domain/nutrition';
 import { AISLES, amount, byStock, choices, eatenIds, plan, planDates, planMissing, plannedFor, restock, shoppingList, shoppingText, toggleLine, unplan, type Choice } from '../domain/plan';
 import { MEALS, type MealId, type PlannedMeal } from '../domain/types';
+import { stockUp } from '../domain/stockUp';
 import { suggestions, weekTurn } from '../domain/variety';
 import { celebrate } from '../juice';
 import { back, navigate } from '../router';
 import { getState, newId, update, updateMeal, useAppState } from '../store';
-import { RestockCard } from './Pantry';
+import { RestockCard, StockUpCard } from './Pantry';
 import { Choices, Icon, IconButton, int, PageHeader, portions, useHistoryState, useNow } from '../ui';
 
 const SHORT: Record<MealId, string> = { breakfast: 'Matin', lunch: 'Midi', dinner: 'Soir', snacks: 'Collation' };
@@ -147,7 +148,12 @@ export function ShoppingScreen() {
   const { people, extras } = state.shopping;
   const set = (change: Partial<typeof state.shopping>) => update((s) => ({ ...s, shopping: { ...s.shopping, ...change } }));
   const [turn, setTurn] = useState(() => weekTurn(today));
-  const ideas = suggestions(state, today, turn);
+  // Figé à l'ouverture : cocher un achat ne fait pas changer les autres.
+  const more = useMemo(() => stockUp(getState(), today), [today, people]);
+  const [stocked, setStocked] = useState<string[]>([]);
+  useEffect(() => setStocked([]), [more]);
+  const toStock = more.filter((s) => !stocked.includes(s.foodId));
+  const ideas = suggestions(state, today, turn).filter((i) => !more.some((s) => s.foodId === i.id || findFood(state, s.foodId)?.code === i.id));
   const left = restock(state, today).length + lines.filter((l) => !l.done).length + extras.filter((x) => !x.done).length;
   const done = lines.filter((l) => l.done).length + extras.filter((x) => x.done).length;
   // Dernier article coché : la liste est finie. Retirer un article ne compte pas.
@@ -162,7 +168,7 @@ export function ShoppingScreen() {
     setText('');
   };
   const share = async () => {
-    const list = shoppingText(state, today);
+    const list = shoppingText(state, today, toStock);
     try {
       if (matchMedia('(pointer: coarse)').matches && navigator.share) await navigator.share({ text: list });
       else {
@@ -198,6 +204,7 @@ export function ShoppingScreen() {
           <button type="submit" className="btn lime">Ajouter</button>
         </form>
       </section>
+      <StockUpCard today={today} items={more} done={stocked} onDone={setStocked} />
       {ideas.length > 0 && (
         <section className="card list" aria-label="Pour changer un peu">
           <h2 className="list-title">Pour changer un peu</h2>
@@ -210,7 +217,7 @@ export function ShoppingScreen() {
           <button type="button" className="link" onClick={() => setTurn(turn + 1)}>D’autres idées</button>
         </section>
       )}
-      {left > 0 && <button type="button" className="btn outline" onClick={() => void share()}>Envoyer la liste</button>}
+      {left + toStock.length > 0 && <button type="button" className="btn outline" onClick={() => void share()}>Envoyer la liste</button>}
       {message && <p role="status" className="status">{message}</p>}
     </main>
   );

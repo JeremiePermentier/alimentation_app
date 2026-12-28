@@ -196,7 +196,7 @@ export const scannedMin = (pack: number) => (pack > 400 ? Math.round(pack / 4) :
 export const STAPLES = [...STAPLE_LIST.map(staple(false)), ...FRESH_LIST.map(staple(true))];
 
 /** À ce compte, on préfère encore cuisiner que retourner aux courses. */
-const CLOSE = 0.9;
+export const CLOSE = 0.9;
 
 export const stockLeft = (state: AppState) => new Map(state.pantry.map((s) => [s.id, inStock(s)]));
 
