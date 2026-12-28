@@ -283,6 +283,9 @@ button.row { width: 100%; padding-right: 8px; }
 .stock-up .choices button { background: var(--soft); }
 .stock-up .choices button[aria-pressed='true'] { background: var(--primary); }
 .shop .check.setting:has(:checked) { color: inherit; text-decoration: none; }
+/* Le menu de la gamelle. */
+.menu-total { margin: 12px 0; }
+.menu-total ~ .btn { margin: 12px 0 8px; }
 /* La croix de chaque ligne, sans alourdir la liste. */
 .stock-line { display: flex; align-items: center; gap: 4px; }
 .stock-line .check { flex: 1; min-width: 0; }

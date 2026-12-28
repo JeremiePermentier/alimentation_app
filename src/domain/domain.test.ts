@@ -22,6 +22,7 @@ import { addPacks, followJournal, inStock, recipesWith, SHELVES, STAPLES, staple
 import { buy, openMeals, stockUp } from './stockUp';
 import { alternate, BOX_IDS, boxedLunch, boxOf, CUISINE_IDS, CUISINES, cuisineOf } from './cuisine';
 import { avoidable, avoids, setAvoid } from './avoid';
+import { compose, coursesFor, GREENS, greensOf } from './menu';
 import { inSeason, offSeason } from './season';
 import { suggestions, SWAPS } from './variety';
 
@@ -936,6 +937,37 @@ describe('gamelle du lendemain', () => {
     const list = pantryIdeas(s, tomorrow, 'lunch', tonight).others.slice(0, 3);
     expect(list).toHaveLength(3);
     for (const i of list) { expect(boxOf(i.recipe!)).toBeTruthy(); expect(Math.abs(i.kcal - aim) / aim).toBeLessThan(0.25); }
+  });
+  it('compose entrée, plat et dessert selon les calories et les légumes', () => {
+    for (const day of [tomorrow, '2027-03-10', '2027-07-14', '2027-10-13']) {
+      const c = coursesFor(s, day, 'lunch', tonight);
+      const m = compose(c);
+      expect(Math.abs(m.kcal - c.aim.kcal) / c.aim.kcal, day).toBeLessThan(0.12);
+      expect(m.greens, day).toBeGreaterThanOrEqual(GREENS);
+      expect(m.starter && m.main && m.dessert, day).toBeTruthy();
+      for (const x of [m.starter!, m.main!]) if (x.recipe) expect(boxOf(x.recipe), x.name).toBeTruthy();
+    }
+  });
+  it('prend les yaourts des réserves, sous leur nom', () => {
+    const yaourts = STAPLES.find((x) => x.name === 'Yaourts')!;
+    const has = (grams: number): AppState => ({ ...s, pantry: [{ id: 'y', foodId: yaourts.food.id, name: 'Yaourts brassés', pack: 125, min: 0, grams, since: tomorrow }] });
+    expect(compose(coursesFor(has(500), tomorrow, 'lunch', tonight)).dessert).toMatchObject({ name: 'Yaourts brassés', missing: [] });
+    expect(coursesFor(has(0), tomorrow, 'lunch', tonight).dessert.map((d) => d.name)).not.toContain('Yaourts brassés');
+  });
+  it('garde ce qui est choisi, change le reste et sait se passer d’une partie', () => {
+    const c = coursesFor(s, tomorrow, 'lunch', tonight);
+    const first = compose(c);
+    const next = compose(c, { main: first.main!.id, starter: first.starter!.id }, new Set([first.dessert!.id]), 'dessert');
+    expect([next.main!.id, next.starter!.id]).toEqual([first.main!.id, first.starter!.id]);
+    expect(next.dessert!.id).not.toBe(first.dessert!.id);
+    expect(compose(c, { starter: null }).starter).toBeNull();
+    const no = coursesFor(setAvoid(s, first.dessert!.id, true), tomorrow, 'lunch', tonight);
+    expect(no.dessert.map((d) => d.id)).not.toContain(first.dessert!.id);
+  });
+  it('compte les fruits et légumes, pas les pommes de terre ni les légumes secs', () => {
+    const g = (code: string) => greensOf(s, [{ id: 'x', foodId: FOODS.find((f) => f.code === code)!.id, name: '', grams: 100, per100: { kcal: 0, protein: 0, carbs: 0, fat: 0 } }]);
+    expect(['20009', '20584', '13039', '20057'].map(g)).toEqual([100, 100, 100, 100]);
+    expect(['4008', '20532', '20904', '20066', '13032', '13046'].map(g)).toEqual([0, 0, 0, 0, 0, 0]);
   });
   it('complète un déjeuner trop léger, sans dépasser ni répéter', () => {
     expect(complements(s, tomorrow, 'lunch', tonight)).toEqual([]);

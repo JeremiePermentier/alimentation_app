@@ -27,12 +27,15 @@ export const isCuisine = (x: string): x is Cuisine => CUISINES.some((c) => c.id 
 
 /** Se glisse dans une gamelle : `cold` se mange froid, `warm` se réchauffe bien. */
 const BOX = {
-  cold: `salade-pois-chiches taboule wrap-dinde salade-thon pates-thon bol-poulet-quinoa riz-nicoise sandwich-poulet wrap-thon lentilles-saumon boulgour-betterave salade-cesar salade-grecque salade-endives tomates-mozzarella
+  cold: `coleslaw carottes-orange poireaux-vinaigrette oeufs-mimosa melon-jambon concombre-yaourt betterave-chevre avocat-crevettes tartare-saumon-fume carpaccio-courgettes coeurs-artichaut asperges-oeufs
+    salade-vermicelles rillettes-thon radis-petits-pois endives-roquefort pasteque-feta poivrons-marines taboule-choufleur gaspacho
+    salade-pois-chiches taboule wrap-dinde salade-thon pates-thon bol-poulet-quinoa riz-nicoise sandwich-poulet wrap-thon lentilles-saumon boulgour-betterave salade-cesar salade-grecque salade-endives tomates-mozzarella
     salade-poulet-orange salade-maquereau salade-mexicaine salade-crevettes salade-boeuf pates-grecque salade-riz-thon sandwich-jambon pan-bagnat club-poulet bagel-saumon sandwich-houmous sandwich-oeuf sandwich-rosbif
     pita-falafels wrap-falafels bo-bun poke-thon salade-piemontaise quiche-sans-pate omelette-espagnole frittata onigiri-thon sandwich-japonais chirashi-saumon bol-maki okonomiyaki nouilles-froides-sesame bol-nems nems-poulet
     rouleaux-crevettes rouleaux-tofu banh-mi piadina sandwich-italien pates-froides-pesto calzone frittata-pates cake-jambon-olives muffins-epinards galette-roulee-saumon galettes-pommes-de-terre chaussons-saumon
     sandwich-chevre-pomme wrap-coreen wrap-oeufs-avocat empanadas samoussas-boeuf wrap-tandoori pita-chawarma bricks-thon borek-feta galettes-lentilles wrap-cesar sandwich-dinde-coleslaw bagel-thon`,
-  warm: `dahl curry-poulet pates-bolognaise chili chili-vegetarien wok-crevettes tofu-saute soupe-lentilles soupe-potiron pates-epinards filet-mignon hache-patate-douce dinde-champignons merlu-tomate fajitas-poulet
+  warm: `soupe-miso veloute-courgettes veloute-choufleur
+    dahl curry-poulet pates-bolognaise chili chili-vegetarien wok-crevettes tofu-saute soupe-lentilles soupe-potiron pates-epinards filet-mignon hache-patate-douce dinde-champignons merlu-tomate fajitas-poulet
     aubergines-farcies curry-pois-chiches lentilles-butternut minestrone semoule-pois-chiches riz-saute veloute-poireaux soupe-tomate-lentilles veloute-carottes soupe-pois-casses veloute-brocoli veloute-champignons
     soupe-patate-douce soupe-petits-pois soupe-chou-haricots lasagnes-epinards boulettes-lentilles nouilles-tofu-fume parmentier-lentilles poivrons-farcis tofu-cacahuete saumon-laque curry-poisson parmentier-poisson
     boeuf-carottes blanquette-veau tajine-agneau boeuf-brocoli poulet-basquaise poulet-choufleur porc-ananas boulettes-boeuf lapin-moutarde hachis-parmentier penne-arrabbiata pates-poulet bolognaise-lentilles

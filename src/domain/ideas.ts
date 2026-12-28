@@ -57,13 +57,12 @@ const OFF_SEASON = 5;
 
 /**
  * Idées de la plus à la moins adaptée : calories proches, protéines suffisantes, et du changement.
- * Avec `pantry`, ce qui se prépare avec les réserves passe devant, puis ce qui demande le moins d'achats.
+ * `aim` : pour ne remplir qu'une partie du repas. Avec `pantry`, ce qui se prépare avec les réserves passe devant, puis ce qui demande le moins d'achats.
  */
-export function ideas(state: AppState, key: string, meal: MealId, now: Date, filter: IdeaFilter = 'all', pantry = false): Idea[] {
+export function ideas(state: AppState, key: string, meal: MealId, now: Date, filter: IdeaFilter = 'all', pantry = false, aim: Aim = mealAim(state, key, meal, now)): Idea[] {
   const check = pantry ? stockCheck(state) : null;
   const { people } = state.shopping;
   const shop = (c: { missing: string[]; used: number } | undefined) => (c?.missing.length ? TO_BUY + (2 * c.missing.length) / (c.missing.length + c.used) : 0);
-  const aim = mealAim(state, key, meal, now);
   const light = aim.kcal < LIGHT;
   const main = meal === 'lunch' || meal === 'dinner';
   const recent = new Set([0, 1, 2].flatMap((i) => dayEntries(state.days[addDays(key, -i)])).map((e) => e.foodId));
@@ -143,6 +142,7 @@ const EXTRAS = [
   ['skyr-nature', 'yaourt-nature', 'fromage-blanc-0', 'petit-suisse', 'yaourt-au-soja-nature'],
   ['banane', 'pomme', 'poire', 'orange', 'clementine', 'kiwi', 'raisin', 'peche', 'abricot', 'fraises', 'compote-sans-sucre-ajoute'],
   ['oeuf-dur', 'pain-complet', 'houmous', 'comte'],
+  ['carotte-crue', 'betterave-cuite', 'tomates-cerises', 'concombre', 'radis'],
   ['amandes', 'noix', 'noix-de-cajou', 'pistaches'],
 ];
 /** Reste trop faible pour valoir un complément. */
