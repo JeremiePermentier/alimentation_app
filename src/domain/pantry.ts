@@ -49,9 +49,9 @@ export const familyOf = (code: string | undefined) => (code ? FAMILY.get(code) :
 /** On range du riz sec, pas du riz cuit. */
 export const storable = (f: Food) => !f.code || !READY.has(f.code);
 
-/** Huiles, sel, épices sèches, vinaigres, moutarde, sauce soja, miel, levure : supposés toujours au placard, sauf si on les suit. */
+/** Huiles, sel, épices sèches, vinaigres, moutarde, sauce soja, miel, sucre, levure : supposés toujours au placard, sauf si on les suit. */
 const BASICS = new Set([
-  '31008', '11110', '11104', '11013', '11021', '11018', '11090', '11091', '11220', '11046', '11507',
+  '31008', '31016', '31017', '11110', '11104', '11013', '11021', '11018', '11090', '11091', '11220', '11046', '11507',
   '11017', '11058', '11082', '11083', '11096', '11015', '11019', '11005', '11006', '11023', '11024', '11025', '11026', '11029', '11032', '11034', '11035',
   '11036', '11037', '11038', '11039', '11042', '11048', '11049', '11050', '11052', '11053', '11056', '11060', '11062', '11063', '11064', '11066', '11075',
   '11077', '11081', '11088', '11089',

@@ -1141,7 +1141,7 @@ describe('recettes', () => {
       const n = perServing(r);
       expect(r.steps.length, r.name).toBeGreaterThan(1);
       expect(r.colors, r.name).toHaveLength(5);
-      expect(n.kcal, r.name).toBeGreaterThan(120);
+      expect(n.kcal, r.name).toBeGreaterThan(r.starter ? 60 : r.snack || r.dessert ? 90 : 120);
       expect(n.kcal, r.name).toBeLessThan(850);
     }
   });
@@ -1151,16 +1151,17 @@ describe('recettes', () => {
       expect(r.ingredients.filter((i) => meat.test(i.name)), r.name).toEqual([]);
   });
   it('sépare les recettes du matin de celles du midi et du soir', () => {
-    const names = (f: 'breakfast' | 'lunch' | 'main' | 'snack' | 'dessert' | 'soup' | 'salad' | 'fish' | 'meat' | 'pasta' | 'rice' | 'pizza' | 'sandwich') => RECIPES.filter((r) => matchesFilter(r, f)).map((r) => r.name);
-    expect(names('breakfast').length + names('main').length + names('snack').length + names('dessert').length).toBe(RECIPES.length);
+    const names = (f: 'breakfast' | 'lunch' | 'main' | 'starter' | 'snack' | 'dessert' | 'soup' | 'salad' | 'fish' | 'meat' | 'pasta' | 'rice' | 'pizza' | 'sandwich') => RECIPES.filter((r) => matchesFilter(r, f)).map((r) => r.name);
+    expect(names('breakfast').length + names('main').length + names('starter').length + names('snack').length + names('dessert').length).toBe(RECIPES.length);
     const at = (m: 'breakfast' | 'dinner' | 'snacks') => ideas({ ...initialState(), profile: p }, '2026-12-25', m, new Date(2026, 11, 25, 8)).map((i) => i.recipe!);
     expect(at('snacks').slice(0, 5).some((r) => r.snack)).toBe(true);
-    expect([...at('breakfast'), ...at('dinner')].some((r) => r.snack || r.dessert)).toBe(false);
-    expect(names('main')).toEqual(expect.arrayContaining([...names('lunch'), ...names('soup'), ...names('salad')]));
+    expect([...at('breakfast'), ...at('dinner')].some((r) => r.snack || r.dessert || r.starter)).toBe(false);
+    expect([...names('main'), ...names('starter')]).toEqual(expect.arrayContaining([...names('lunch'), ...names('soup'), ...names('salad')]));
     expect(names('salad')).toContain('Salade César légère');
-    const sea = /saumon|thon|cabillaud|lieu|merlu|truite|sardine|maquereau|dorade|crevette|moules|calamar|saint-jacques/i;
+    for (const f of ['starter', 'snack', 'dessert', 'breakfast'] as const) expect(names(f).length, f).toBeGreaterThan(25);
+    const sea = /saumon|thon|cabillaud|lieu|merlu|truite|sardine|maquereau|dorade|crevette|moules|calamar|saint-jacques|crabe|hareng|lotte/i;
     expect(names('fish')).toEqual(RECIPES.filter((r) => r.ingredients.some((i) => sea.test(i.name))).map((r) => r.name));
-    const land = /poulet|dinde|bœuf|rumsteck|porc|jambon|lardon|saucisse|veau|agneau|lapin|canard|chorizo|rosbif/i;
+    const land = /poulet|dinde|bœuf|rumsteck|porc|jambon|lardon|saucisse|veau|agneau|lapin|canard|chorizo|rosbif|magret/i;
     expect(names('meat')).toEqual(RECIPES.filter((r) => r.ingredients.some((i) => land.test(i.name))).map((r) => r.name));
     const noodles = /pâtes|nouilles|gnocchi|lasagnes|macaroni|spaghetti|linguine|penne|tagliatelle/i;
     expect(names('pasta')).toEqual(RECIPES.filter((r) => !r.soup && r.ingredients.some((i) => noodles.test(i.name))).map((r) => r.name));

@@ -121,12 +121,12 @@ export function aisleOf(foodId: string, name: string): Aisle {
   if (code === undefined) return 'Autres';
   if (foodId === 'skyr-nature') return 'Frais';
   if (foodId === 'salade-verte') return 'Fruits et légumes';
-  if (/gnocchi|pâte à pizza|houmous/i.test(name)) return 'Frais';
+  if (/gnocchi|pâte (à pizza|brisée|feuilletée)|houmous/i.test(name)) return 'Frais';
   if (/chapelure|concentré/i.test(name)) return 'Épicerie';
   const family = code.padStart(5, '0').slice(0, 2);
   const dry = /bo[iî]te|conserve|égoutt|\bsec(s|he|hes)?\b|sèche|coulis|au naturel|à l.huile|appertis/i.test(name);
   if (family === '11') return /^ail$|frais|fraîche/i.test(name) ? 'Fruits et légumes' : 'À vérifier dans vos placards';
-  if (family === '17' || foodId === 'miel') return 'À vérifier dans vos placards';
+  if (family === '17' || foodId === 'miel' || ['31016', '31017'].includes(code)) return 'À vérifier dans vos placards';
   if (family === '20' && /tofu/i.test(name)) return 'Frais';
   if (['04', '13', '20', '53', '54', '58'].includes(family)) return dry ? 'Épicerie' : 'Fruits et légumes';
   if (['06', '08', '10', '14', '21', '26', '27', '28', '30', '34', '36', '40'].includes(family)) return dry || /confiture/i.test(name) ? 'Épicerie' : 'Viandes et poissons';

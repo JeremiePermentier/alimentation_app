@@ -1,6 +1,6 @@
 /**
  * Catalogue de recettes. Première ligne : id|nom|minutes|parts|couleurs|drapeaux
- * (v = végétarien, m = petit-déjeuner, l = pratique le midi, s = collation, d = dessert, p = soupe, a = salade, f = poisson, b = viande, t = pâtes, r = riz, z = pizza, w = sandwich). Puis les ingrédients, pesés crus sauf mention contraire,
+ * (v = végétarien, m = petit-déjeuner, l = pratique le midi, s = collation, d = dessert, e = entrée, p = soupe, a = salade, f = poisson, b = viande, t = pâtes, r = riz, z = pizza, w = sandwich). Puis les ingrédients, pesés crus sauf mention contraire,
  * « identifiant:grammes:libellé » (un nombre est un code Ciqual), et enfin les étapes.
  */
 export const RECIPE_BOOK = `
@@ -566,7 +566,7 @@ Faites cuire le riz à part.
 Portez à frémissement le lait de coco, 50 cl d’eau et le curry, puis ajoutez les carottes en fines rondelles et les champignons. Laissez cuire 12 minutes.
 Ajoutez les crevettes 2 minutes, puis le citron. Servez sur le riz.
 
-gaspacho|Gaspacho|15|3|bRRGR|vp
+gaspacho|Gaspacho|15|3|bRRGR|vpe
 20276:800:Tomates bien mûres;concombre:200:Concombre;20041:150:Poivron rouge;pain-complet:60:Pain complet;huile-d-olive:25:Huile d’olive;11000:4:Ail
 Coupez les légumes en morceaux et mixez-les avec le pain, l’ail et l’huile.
 Allongez avec un peu d’eau froide, puis salez et poivrez.
@@ -609,7 +609,7 @@ Faites cuire les pommes de terre 20 minutes dans l’eau, et ajoutez les haricot
 Faites cuire les œufs 10 minutes à part, puis écalez-les.
 Mélangez les légumes tiédis avec l’oignon et la vinaigrette. Ajoutez le maquereau et les œufs.
 
-coleslaw|Coleslaw léger|15|3|oWOWG|va
+coleslaw|Coleslaw léger|15|3|oWOWG|vae
 20116:400:Chou blanc;carotte-crue:250:Carottes;skyr-nature:150:Skyr nature;11013:15:Moutarde;2007:20:Jus de citron;huile-de-colza:15:Huile de colza
 Râpez finement le chou et les carottes.
 Mélangez le skyr, la moutarde, le citron et l’huile, puis salez légèrement.
@@ -621,7 +621,7 @@ Faites cuire le quinoa, puis laissez-le refroidir.
 Ajoutez les haricots, le maïs et le poivron en dés.
 Assaisonnez avec le citron, l’huile et le cumin. Ajoutez l’avocat au moment de servir.
 
-carottes-orange|Carottes râpées à l’orange et raisins secs|10|3|yOOYB|va
+carottes-orange|Carottes râpées à l’orange et raisins secs|10|3|yOOYB|vae
 carotte-crue:450:Carottes;orange:180:Orange;13046:40:Raisins secs;huile-d-olive:20:Huile d’olive;2007:15:Jus de citron
 Râpez les carottes et coupez l’orange en petits morceaux.
 Mélangez avec les raisins, l’huile et le citron.
@@ -1212,4 +1212,801 @@ panini-mozzarella|Sandwich chaud tomate, mozzarella et basilic|15|1|rTRWG|vw
 Garnissez le pain de mozzarella égouttée, de tomate en fines rondelles et de basilic.
 Badigeonnez l’extérieur d’huile et faites-le griller 3 minutes de chaque côté dans une poêle, en appuyant avec une casserole.
 Servez avec la roquette.
+
+poireaux-vinaigrette|Poireaux vinaigrette aux œufs|30|4|lGYWG|ev
+20039:700:Poireaux;22000:110:Œufs (2);huile-d-olive:20:Huile d’olive;11013:15:Moutarde;11090:15:Vinaigre de cidre;11003:5:Ciboulette fraîche
+Faites cuire les poireaux 20 minutes à la vapeur et les œufs 10 minutes à l’eau.
+Fouettez la moutarde, le vinaigre et l’huile.
+Nappez les poireaux tièdes de sauce, puis ajoutez les œufs hachés et la ciboulette.
+
+oeufs-mimosa|Œufs mimosa au fromage blanc|20|2|lYWGY|ev
+22000:220:Œufs (4);fromage-blanc-3:60:Fromage blanc 3 %;11013:8:Moutarde;11003:5:Ciboulette fraîche;salade-verte:80:Salade
+Faites cuire les œufs 10 minutes, passez-les sous l’eau froide et écalez-les.
+Coupez-les en deux et écrasez les jaunes avec le fromage blanc et la moutarde.
+Garnissez les blancs, parsemez de ciboulette et servez sur la salade.
+
+melon-jambon|Melon et jambon cru|10|4|lORGO|eb
+13026:700:Melon;28800:90:Jambon cru;11033:4:Basilic frais;20217:40:Roquette
+Coupez le melon en tranches fines et retirez l’écorce.
+Répartissez-le avec la roquette, puis ajoutez le jambon cru et le basilic.
+
+concombre-yaourt|Concombre au yaourt et à la menthe|10|3|bGWGl|ev
+concombre:450:Concombre;yaourt-grec:150:Yaourt à la grecque;11027:6:Menthe fraîche;11000:3:Ail;2007:10:Jus de citron
+Coupez le concombre en fines rondelles, salez-le et laissez-le égoutter 5 minutes.
+Mélangez le yaourt, l’ail râpé, le citron et la menthe, puis ajoutez le concombre.
+
+betterave-chevre|Betterave, chèvre frais et noix|10|3|rPWBG|ev
+20003:350:Betterave cuite;fromage-de-chevre-frais:75:Fromage de chèvre frais;15005:20:Noix;20099:60:Mâche;huile-de-colza:8:Huile de colza;11091:10:Vinaigre balsamique
+Coupez la betterave en tranches fines et disposez-la sur la mâche.
+Émiettez le chèvre, ajoutez les noix, puis arrosez d’huile et de vinaigre.
+
+avocat-crevettes|Avocats aux crevettes|10|2|lGrWG|ef
+avocat:160:Avocat;crevettes-cuites:120:Crevettes cuites décortiquées;fromage-blanc-3:50:Fromage blanc 3 %;11013:5:Moutarde;2007:10:Jus de citron;11093:3:Aneth frais
+Mélangez le fromage blanc, la moutarde, le citron et l’aneth, puis ajoutez les crevettes.
+Coupez l’avocat en deux, retirez le noyau et garnissez-le.
+
+tartare-saumon-fume|Tartare de saumon fumé et concombre|15|3|ryGWG|ef
+26037:150:Saumon fumé;concombre:200:Concombre;skyr-nature:80:Skyr nature;11093:5:Aneth frais;2007:15:Jus de citron
+Coupez le saumon et le concombre en petits dés.
+Mélangez-les avec le skyr, le citron et l’aneth.
+Laissez 10 minutes au frais avant de servir.
+
+carpaccio-courgettes|Carpaccio de courgettes au parmesan|10|3|lGYGW|e
+20020:350:Courgettes;parmesan:30:Parmesan;15025:12:Pignons de pin;huile-d-olive:10:Huile d’olive;2007:15:Jus de citron
+Taillez les courgettes crues en rubans avec un économe.
+Arrosez-les d’huile et de citron, puis laissez reposer 5 minutes.
+Ajoutez le parmesan en copeaux et les pignons grillés à sec.
+
+coeurs-artichaut|Cœurs d’artichaut, tomates et feta|10|3|lGRWG|eva
+20155:240:Cœurs d’artichaut en boîte, égouttés;tomates-cerises:200:Tomates cerises;feta:70:Feta;huile-d-olive:10:Huile d’olive;11035:1:Origan séché;2007:10:Jus de citron
+Coupez les cœurs d’artichaut et les tomates en deux.
+Mélangez-les avec l’huile, le citron et l’origan, puis émiettez la feta.
+
+asperges-oeufs|Asperges et œufs mollets|20|2|yGGYW|ev
+20279:400:Asperges vertes;22000:110:Œufs (2);huile-d-olive:10:Huile d’olive;11013:8:Moutarde;2007:10:Jus de citron
+Faites cuire les asperges 6 minutes à l’eau bouillante salée.
+Faites cuire les œufs 6 minutes, passez-les sous l’eau froide et écalez-les.
+Mélangez la moutarde, le citron et l’huile, nappez les asperges et ajoutez les œufs.
+
+champignons-farcis|Champignons farcis au fromage frais|25|3|oBWGT|ev
+champignons-de-paris:450:Gros champignons;12069:110:Fromage frais à tartiner allégé;7500:20:Chapelure;11000:4:Ail;11014:8:Persil frais
+Retirez les pieds des champignons et hachez-les avec l’ail et le persil.
+Mélangez-les avec le fromage frais et garnissez les têtes.
+Saupoudrez de chapelure et enfournez 15 minutes à 200 °C.
+
+salade-vermicelles|Salade fraîcheur aux crevettes, façon rouleau de printemps|20|3|lWrGO|efa
+9900:90:Vermicelles de riz secs;crevettes-cuites:150:Crevettes cuites décortiquées;carotte-crue:120:Carottes;concombre:120:Concombre;salade-verte:60:Salade;11027:6:Menthe fraîche;11104:15:Sauce soja;2007:20:Jus de citron
+Trempez les vermicelles dans l’eau bouillante, 4 minutes, puis rincez-les à l’eau froide.
+Râpez la carotte et coupez le concombre en bâtonnets.
+Mélangez avec la salade, les crevettes et la menthe, puis arrosez de sauce soja et de citron.
+
+bruschetta-tomates|Bruschettas à la tomate et au basilic|15|4|rTRGR|ev
+7001:160:Baguette;20276:300:Tomates;11000:4:Ail;11033:6:Basilic frais;huile-d-olive:16:Huile d’olive
+Coupez la baguette en tranches et faites-les griller, puis frottez-les d’ail.
+Coupez les tomates en dés et mélangez-les avec l’huile et le basilic.
+Répartissez sur le pain et servez aussitôt.
+
+rillettes-thon|Rillettes de thon au citron|10|4|bTWGY|ef
+thon-en-conserve-au-naturel:140:Thon au naturel, égoutté;12069:80:Fromage frais à tartiner allégé;2007:15:Jus de citron;11003:5:Ciboulette fraîche;7001:120:Baguette
+Écrasez le thon à la fourchette avec le fromage frais, le citron et la ciboulette.
+Servez bien frais, sur des tranches de baguette grillées.
+
+soupe-miso|Soupe miso au tofu|10|2|oTWGK|evp
+20916:35:Miso;tofu-nature:120:Tofu ferme;champignons-de-paris:80:Champignons;20987:3:Algue nori;11006:1:Gingembre en poudre
+Faites cuire les champignons émincés 5 minutes dans 50 cl d’eau frémissante avec le gingembre.
+Ajoutez le tofu en petits dés et coupez le feu.
+Délayez le miso dans une louche de bouillon, reversez-le et ajoutez l’algue en lanières.
+
+veloute-courgettes|Velouté de courgettes au fromage frais|25|4|lGGWG|evp
+20020:700:Courgettes;4008:200:Pommes de terre épluchées;oignon:80:Oignon;12069:80:Fromage frais à tartiner allégé;huile-d-olive:8:Huile d’olive
+Faites revenir l’oignon dans l’huile, ajoutez les courgettes et les pommes de terre en morceaux.
+Couvrez d’eau et laissez cuire 15 minutes.
+Mixez avec le fromage frais, salez et poivrez.
+
+veloute-choufleur|Velouté de chou-fleur au curry|30|4|yWYWG|evp
+20016:700:Chou-fleur;lait-demi-ecreme:250:Lait demi-écrémé;oignon:100:Oignon;creme-legere-15:60:Crème légère 15 %;huile-de-colza:8:Huile de colza;11005:4:Curry en poudre
+Faites revenir l’oignon et le curry dans l’huile.
+Ajoutez le chou-fleur, le lait et 40 cl d’eau, puis laissez cuire 20 minutes.
+Mixez avec la crème et salez.
+
+verrines-crabe|Verrines avocat, crabe et pamplemousse|15|4|rGWrO|ef
+10005:170:Crabe en boîte, égoutté;avocat:200:Avocat;13180:250:Pamplemousse rose;fromage-blanc-3:60:Fromage blanc 3 %;11093:4:Aneth frais;2007:10:Jus de citron
+Écrasez l’avocat avec le citron et répartissez-le dans quatre verres.
+Mélangez le crabe, le fromage blanc et l’aneth, puis versez par-dessus.
+Terminez par le pamplemousse en petits morceaux.
+
+radis-petits-pois|Salade de radis, petits pois et feta|10|3|rGRWG|eva
+20045:200:Radis;20084:200:Petits pois surgelés;feta:70:Feta;11027:5:Menthe fraîche;huile-d-olive:10:Huile d’olive;2007:15:Jus de citron
+Faites cuire les petits pois 4 minutes à l’eau bouillante et rafraîchissez-les.
+Ajoutez les radis en rondelles, la feta émiettée et la menthe, puis l’huile et le citron.
+
+endives-roquefort|Endives, poire et roquefort|10|3|yWGbB|ea
+20026:300:Endives;13037:160:Poire;roquefort:40:Roquefort;15005:15:Noix;huile-de-colza:8:Huile de colza;11090:10:Vinaigre de cidre
+Émincez les endives et coupez la poire en dés.
+Ajoutez le roquefort et les noix, puis assaisonnez d’huile et de vinaigre.
+
+pasteque-feta|Salade de pastèque, feta et menthe|10|4|rRWGK|eva
+13036:700:Pastèque;feta:90:Feta;concombre:150:Concombre;11027:6:Menthe fraîche;huile-d-olive:8:Huile d’olive;2007:10:Jus de citron
+Coupez la pastèque et le concombre en cubes.
+Ajoutez la feta et la menthe, puis un filet d’huile et de citron. Servez bien frais.
+
+poivrons-marines|Poivrons marinés à l’ail|40|4|oRORG|ev
+20087:600:Poivrons rouges;huile-d-olive:20:Huile d’olive;11000:6:Ail;11091:10:Vinaigre balsamique;11014:5:Persil frais
+Faites rôtir les poivrons 30 minutes à 220 °C, jusqu’à ce que la peau noircisse.
+Laissez-les tiédir dans un saladier couvert, pelez-les et coupez-les en lanières.
+Ajoutez l’huile, le vinaigre, l’ail et le persil, puis laissez mariner au frais.
+
+oeufs-cocotte|Œufs cocotte aux épinards|20|2|lGYWG|ev
+22000:110:Œufs (2);20083:200:Épinards surgelés;creme-legere-15:50:Crème légère 15 %;gruyere-rape:20:Emmental râpé
+Faites fondre les épinards à la poêle et répartissez-les dans deux petits plats.
+Ajoutez la crème, cassez un œuf dans chacun et parsemez de fromage.
+Enfournez 12 minutes à 180 °C : le jaune doit rester coulant.
+
+figues-chevre|Figues rôties au chèvre et au miel|15|3|yPWTG|ev
+13012:300:Figues;buche-de-chevre:70:Bûche de chèvre;miel:10:Miel;20217:60:Roquette;11038:1:Thym séché
+Ouvrez les figues en croix et glissez un morceau de chèvre dans chacune.
+Ajoutez le miel et le thym, puis enfournez 10 minutes à 200 °C.
+Servez sur la roquette.
+
+taboule-choufleur|Taboulé de chou-fleur|15|4|lWGRG|eva
+20016:450:Chou-fleur;20276:200:Tomates;concombre:200:Concombre;13046:30:Raisins secs;11014:15:Persil frais;11027:8:Menthe fraîche;huile-d-olive:18:Huile d’olive;2007:30:Jus de citron
+Mixez le chou-fleur cru par à-coups, jusqu’à obtenir une semoule.
+Ajoutez les légumes en petits dés, les raisins secs et les herbes.
+Assaisonnez d’huile et de citron, puis laissez reposer au frais.
+
+harengs-pommes|Harengs fumés et pommes de terre tièdes|25|3|bYBWG|efa
+25998:130:Hareng fumé doux;4008:350:Pommes de terre épluchées;20238:40:Oignon rouge;fromage-blanc-3:80:Fromage blanc 3 %;11013:8:Moutarde;11003:5:Ciboulette fraîche
+Faites cuire les pommes de terre 20 minutes à l’eau et coupez-les en rondelles.
+Mélangez le fromage blanc, la moutarde et la ciboulette.
+Ajoutez le hareng en morceaux et l’oignon émincé, puis nappez de sauce.
+
+crevettes-ail|Crevettes poêlées à l’ail et au persil|10|2|orOGr|ef
+crevettes-cuites:220:Crevettes cuites décortiquées;11000:8:Ail;11014:10:Persil frais;huile-d-olive:12:Huile d’olive;2007:15:Jus de citron
+Faites chauffer l’huile et l’ail haché 1 minute, sans le colorer.
+Ajoutez les crevettes et faites-les sauter 3 minutes à feu vif.
+Terminez par le persil et le citron.
+
+cakes-jambon-olives|Mini-cakes jambon et olives|35|8|oTrGY|sb
+9435:150:Farine de blé;22000:165:Œufs (3);lait-demi-ecreme:100:Lait demi-écrémé;28900:120:Jambon cuit supérieur;gruyere-rape:60:Emmental râpé;olives-vertes:50:Olives vertes, égouttées;huile-d-olive:20:Huile d’olive;11046:8:Levure chimique
+Mélangez la farine et la levure, puis ajoutez les œufs, le lait et l’huile.
+Incorporez le jambon en dés, les olives et le fromage.
+Versez dans huit petits moules et enfournez 25 minutes à 180 °C.
+
+pois-chiches-grilles|Pois chiches grillés au paprika|35|3|oTOTR|sv
+20532:265:Pois chiches en boîte, égouttés;huile-d-olive:10:Huile d’olive;11049:3:Paprika;11042:2:Cumin
+Rincez les pois chiches et séchez-les bien dans un torchon.
+Mélangez-les avec l’huile et les épices.
+Enfournez 30 minutes à 200 °C en remuant à mi-cuisson.
+
+galettes-riz-avocat|Galettes de riz à l’avocat|5|1|lWGRG|sv
+galette-de-riz:18:Galettes soufflées au riz (2);avocat:60:Avocat;tomates-cerises:60:Tomates cerises;2007:5:Jus de citron
+Écrasez l’avocat avec le citron, salez et poivrez.
+Tartinez les galettes et ajoutez les tomates coupées en deux.
+
+popcorn-chocolat|Pop-corn au chocolat noir|10|2|yWTBW|sv
+9231:50:Pop-corn nature, sans huile;31074:25:Chocolat noir 70 %
+Faites éclater le maïs à sec, dans une casserole couverte.
+Faites fondre le chocolat, versez-le en filet et laissez durcir 5 minutes au frais.
+
+boules-abricot|Boules abricot, amande et coco|15|6|oOWBO|sv
+13001:150:Abricots secs;15000:70:Amandes;flocons-d-avoine:60:Flocons d’avoine;15007:20:Noix de coco râpée
+Mixez les abricots, les amandes et les flocons avec une cuillère d’eau.
+Formez douze petites boules et roulez-les dans la noix de coco.
+Laissez 30 minutes au frais. Comptez deux boules par part.
+
+cookies-banane|Cookies banane, avoine et pépites de chocolat|25|6|yTBKY|sv
+banane:240:Bananes;flocons-d-avoine:160:Flocons d’avoine;31074:50:Chocolat noir 70 %
+Écrasez les bananes et mélangez-les avec les flocons et le chocolat haché.
+Formez douze petits tas sur une plaque et aplatissez-les.
+Enfournez 15 minutes à 180 °C. Comptez deux cookies par part.
+
+yaourt-mangue|Yaourt à la grecque, mangue et coco|5|1|yWOYW|sv
+yaourt-grec:150:Yaourt à la grecque;mangue:120:Mangue;15007:5:Noix de coco râpée
+Coupez la mangue en dés.
+Versez-la sur le yaourt et parsemez de noix de coco.
+
+smoothie-vert|Smoothie vert kiwi, banane et épinards|5|2|lGGlG|sv
+13021:150:Kiwis;banane:150:Banane;20059:60:Épinards frais;lait-demi-ecreme:250:Lait demi-écrémé;miel:8:Miel
+Lavez les épinards et coupez les fruits.
+Mixez le tout 1 minute, jusqu’à ce que la boisson soit bien lisse.
+
+smoothie-peche|Smoothie pêche et skyr|5|2|oOWoO|sv
+peche:280:Pêches;skyr-nature:200:Skyr nature;lait-demi-ecreme:150:Lait demi-écrémé;miel:10:Miel
+Coupez les pêches en morceaux.
+Mixez-les avec le skyr, le lait et le miel. Servez frais.
+
+chips-patate-douce|Chips de patate douce au four|40|3|oOOOR|sv
+4101:400:Patates douces épluchées;huile-d-olive:12:Huile d’olive;11049:2:Paprika
+Coupez les patates douces en rondelles très fines et séchez-les.
+Mélangez-les avec l’huile et le paprika, puis étalez-les sans les superposer.
+Enfournez 25 minutes à 160 °C en les retournant. Elles croustillent en refroidissant.
+
+guacamole-legumes|Guacamole maison et bâtonnets de légumes|15|3|lGGOR|sv
+avocat:220:Avocat;20276:100:Tomate;20238:25:Oignon rouge;2007:15:Jus de citron;11094:5:Coriandre fraîche;carotte-crue:150:Carottes;concombre:150:Concombre
+Écrasez l’avocat avec le citron.
+Ajoutez la tomate et l’oignon en petits dés, puis la coriandre. Salez.
+Servez avec les carottes et le concombre en bâtonnets.
+
+rillettes-sardines|Tartines de rillettes de sardines|10|2|bTBWY|sf
+26034:90:Sardines en boîte, égouttées;12069:50:Fromage frais à tartiner allégé;2007:10:Jus de citron;pain-complet:70:Pain complet
+Écrasez les sardines avec le fromage frais et le citron.
+Tartinez-en le pain grillé et poivrez.
+
+brochettes-mozzarella|Brochettes tomate, mozzarella et basilic|10|2|rRWGR|sv
+19590:100:Mozzarella;tomates-cerises:200:Tomates cerises;11033:5:Basilic frais;11091:5:Vinaigre balsamique
+Coupez la mozzarella en cubes.
+Alternez tomates, basilic et mozzarella sur des piques, puis ajoutez un trait de vinaigre.
+
+houmous-betterave|Houmous de betterave et pain pita|15|5|rPrTP|sv
+20532:265:Pois chiches en boîte, égouttés;20003:150:Betterave cuite;15010:15:Graines de sésame;huile-d-olive:12:Huile d’olive;2007:20:Jus de citron;7180:120:Pains pita (2)
+Mixez les pois chiches, la betterave, le sésame, l’huile et le citron. Salez.
+Ajoutez un peu d’eau si la pâte est trop épaisse.
+Servez avec le pain pita grillé et coupé en triangles.
+
+pain-banane|Pain à la banane et aux noix|60|10|yTBYB|sv
+banane:350:Bananes bien mûres;9435:180:Farine de blé;22000:110:Œufs (2);15005:50:Noix;miel:40:Miel;huile-de-colza:30:Huile de colza;11046:10:Levure chimique
+Écrasez les bananes, puis ajoutez les œufs, le miel et l’huile.
+Incorporez la farine, la levure et les noix concassées.
+Versez dans un moule à cake et enfournez 45 minutes à 175 °C.
+
+dattes-fourrees|Dattes au beurre de cacahuète|10|4|oBTBK|sv
+13011:120:Dattes sèches dénoyautées;15202:40:Beurre de cacahuète;31074:15:Chocolat noir 70 %
+Ouvrez les dattes et garnissez-les de beurre de cacahuète.
+Nappez de chocolat fondu et laissez durcir 10 minutes au frais.
+
+raisin-comte|Raisin, comté et noix|5|1|yGYBG|s
+raisin:120:Raisin;comte:25:Comté;15005:8:Noix
+Coupez le comté en dés.
+Servez-le avec le raisin et les noix.
+
+crackers-graines|Crackers maison aux graines|35|6|oTKTB|sv
+9435:150:Farine de blé;15010:30:Graines de sésame;15034:25:Graines de lin;huile-d-olive:25:Huile d’olive;11038:1:Thym séché
+Mélangez la farine, les graines, le thym et l’huile, puis ajoutez environ 6 cl d’eau pour former une boule.
+Étalez très finement entre deux feuilles de papier cuisson et découpez en carrés.
+Enfournez 15 à 20 minutes à 180 °C, jusqu’à ce que les bords dorent.
+
+concombre-thon|Barquettes de concombre au thon|10|2|bGTWG|sf
+concombre:300:Concombre;thon-en-conserve-au-naturel:140:Thon au naturel, égoutté;12069:50:Fromage frais à tartiner allégé;11003:4:Ciboulette fraîche
+Coupez le concombre en deux dans la longueur et retirez les graines.
+Mélangez le thon, le fromage frais et la ciboulette, garnissez et coupez en tronçons.
+
+muffins-legumes|Mini-flans aux légumes|35|4|lGYRG|sv
+22000:220:Œufs (4);20020:150:Courgettes;20041:100:Poivron;feta:60:Feta;lait-demi-ecreme:60:Lait demi-écrémé
+Coupez les légumes en petits dés et faites-les revenir 5 minutes.
+Battez les œufs avec le lait, puis ajoutez les légumes et la feta.
+Versez dans huit moules à muffins et enfournez 20 minutes à 180 °C.
+
+tortilla-chips|Triangles de tortilla croustillants et salsa|20|3|rTRGT|sv
+7815:120:Tortillas de blé (3);20276:250:Tomates;20238:30:Oignon rouge;11094:5:Coriandre fraîche;2007:10:Jus de citron;huile-d-olive:6:Huile d’olive
+Coupez les tortillas en triangles, badigeonnez-les d’huile et enfournez 8 minutes à 190 °C.
+Mélangez les tomates et l’oignon en petits dés avec la coriandre et le citron.
+Servez la salsa bien fraîche avec les triangles.
+
+tiramisu-leger|Tiramisu léger au skyr|20|4|oWBWB|dv
+skyr-nature:300:Skyr nature;19584:80:Mascarpone;24430:90:Biscuits à la cuillère;18004:120:Café préparé;31016:25:Sucre;18100:6:Cacao non sucré
+Fouettez le skyr, le mascarpone et le sucre.
+Trempez rapidement les biscuits dans le café froid.
+Alternez biscuits et crème dans quatre verres, puis laissez 3 heures au frais.
+Saupoudrez de cacao au moment de servir.
+
+panna-cotta|Panna cotta aux fruits rouges|15|4|rWrRW|d
+lait-demi-ecreme:300:Lait demi-écrémé;creme-legere-15:200:Crème légère 15 %;miel:35:Miel;11007:6:Gélatine;13997:200:Fruits rouges
+Faites ramollir la gélatine 10 minutes dans l’eau froide.
+Chauffez le lait, la crème et le miel sans bouillir, puis ajoutez la gélatine essorée.
+Versez dans quatre verres et laissez prendre 4 heures au frais.
+Ajoutez les fruits rouges mixés.
+
+iles-flottantes|Îles flottantes|30|4|yYWTW|dv
+lait-demi-ecreme:500:Lait demi-écrémé;22000:220:Œufs (4);31016:60:Sucre;15000:15:Amandes
+Séparez les blancs des jaunes. Fouettez les jaunes avec 40 g de sucre et versez le lait chaud.
+Remettez à feu doux en remuant, sans faire bouillir, jusqu’à ce que la crème nappe la cuillère. Laissez refroidir.
+Montez les blancs en neige avec le reste du sucre et faites-les cuire en quatre boules, 30 secondes au micro-ondes.
+Posez-les sur la crème et ajoutez les amandes grillées.
+
+creme-brulee|Crèmes brûlées légères|60|4|yYTYB|dv
+lait-demi-ecreme:250:Lait demi-écrémé;creme-legere-15:200:Crème légère 15 %;22000:165:Œufs (3);31016:40:Sucre;31017:20:Sucre roux
+Chauffez le lait et la crème, puis versez-les sur les œufs battus avec le sucre.
+Répartissez dans quatre petits plats et enfournez 40 minutes à 120 °C.
+Laissez refroidir, saupoudrez de sucre roux et passez 2 minutes sous le gril.
+
+tarte-pommes|Tarte aux pommes|50|8|oTYTB|dv
+23414:230:Pâte brisée pur beurre;pomme:700:Pommes;compote-sans-sucre-ajoute:150:Compote sans sucre ajouté;miel:20:Miel
+Étalez la pâte dans un moule et piquez-la.
+Répartissez la compote, puis les pommes en fines lamelles.
+Arrosez de miel et enfournez 35 minutes à 190 °C.
+
+tarte-citron|Tarte au citron|50|8|yYYTW|dv
+23414:230:Pâte brisée pur beurre;22000:220:Œufs (4);2007:130:Jus de citron;31016:110:Sucre;beurre:35:Beurre;9510:15:Fécule de maïs
+Faites cuire la pâte à blanc 20 minutes à 180 °C.
+Fouettez les œufs, le sucre et la fécule, puis ajoutez le jus de citron.
+Faites épaissir à feu doux en remuant, hors du feu ajoutez le beurre.
+Versez sur la pâte et laissez 2 heures au frais.
+
+tarte-abricots|Tarte aux abricots et aux amandes|50|8|oOTOB|dv
+23414:230:Pâte brisée pur beurre;abricot:600:Abricots;15000:60:Amandes;22000:55:Œuf (1);31017:35:Sucre roux
+Mixez les amandes avec le sucre, puis ajoutez l’œuf.
+Étalez cette crème sur la pâte et disposez les abricots coupés en deux.
+Enfournez 35 minutes à 190 °C.
+
+brownie-haricots|Brownie aux haricots rouges|35|8|oBKBT|dv
+20524:250:Haricots rouges en boîte, égouttés;22000:165:Œufs (3);31074:80:Chocolat noir 70 %;miel:70:Miel;18100:25:Cacao non sucré;15005:40:Noix;11046:5:Levure chimique
+Rincez les haricots et mixez-les finement avec les œufs et le miel.
+Ajoutez le chocolat fondu, le cacao et la levure, puis les noix.
+Enfournez 22 minutes à 180 °C et laissez refroidir avant de couper.
+
+gateau-yaourt|Gâteau au yaourt|45|8|yTYTW|dv
+yaourt-nature:125:Yaourt nature;9435:200:Farine de blé;31016:90:Sucre;22000:165:Œufs (3);huile-de-colza:50:Huile de colza;11046:10:Levure chimique
+Mélangez le yaourt, le sucre et les œufs.
+Ajoutez la farine et la levure, puis l’huile.
+Versez dans un moule et enfournez 35 minutes à 180 °C.
+
+cake-carottes|Gâteau aux carottes et aux noix|60|10|oOTBW|dv
+carotte-crue:300:Carottes;9435:180:Farine de blé;22000:165:Œufs (3);31017:80:Sucre roux;15005:60:Noix;huile-de-colza:50:Huile de colza;11046:10:Levure chimique;11025:4:Cannelle
+Râpez finement les carottes.
+Fouettez les œufs, le sucre et l’huile, puis ajoutez la farine, la levure et la cannelle.
+Incorporez les carottes et les noix, puis enfournez 45 minutes à 175 °C.
+
+peches-roties|Pêches rôties au miel et aux amandes|25|4|oOROB|dv
+peche:600:Pêches;miel:25:Miel;15000:30:Amandes;fromage-blanc-3:200:Fromage blanc 3 %
+Coupez les pêches en deux et posez-les dans un plat.
+Ajoutez le miel et les amandes concassées, puis enfournez 20 minutes à 190 °C.
+Servez tiède avec le fromage blanc.
+
+ananas-roti|Ananas rôti à la cannelle|25|4|yYBYG|dv
+13002:700:Ananas;miel:25:Miel;11025:2:Cannelle;yaourt-grec:150:Yaourt à la grecque
+Coupez l’ananas en tranches épaisses.
+Badigeonnez-les de miel et de cannelle, puis enfournez 20 minutes à 200 °C.
+Servez chaud avec le yaourt.
+
+perles-coco|Perles de tapioca au coco et à la mangue|30|4|yWYWO|dv
+4000:60:Perles de tapioca;18041:150:Lait de coco;lait-demi-ecreme:350:Lait demi-écrémé;miel:25:Miel;mangue:250:Mangue
+Portez à frémissement le lait, le lait de coco et le miel.
+Versez le tapioca en pluie et laissez cuire 20 minutes à feu doux en remuant.
+Répartissez dans quatre verres, laissez refroidir et ajoutez la mangue en dés.
+
+glace-fruits-rouges|Glace minute aux fruits rouges|5|3|rRPRr|dv
+13997:350:Fruits rouges surgelés;skyr-nature:200:Skyr nature;miel:35:Miel
+Mixez les fruits encore surgelés avec le skyr et le miel.
+Raclez les bords et mixez de nouveau, jusqu’à une texture de glace. Servez aussitôt.
+
+poires-chocolat|Poires pochées au chocolat|30|4|yWBKW|dv
+13037:640:Poires;31074:80:Chocolat noir 70 %;lait-demi-ecreme:60:Lait demi-écrémé;miel:15:Miel;15000:15:Amandes
+Épluchez les poires et pochez-les 20 minutes dans de l’eau frémissante avec le miel.
+Faites fondre le chocolat dans le lait chaud.
+Nappez les poires égouttées et ajoutez les amandes.
+
+semoule-lait|Gâteau de semoule aux raisins|25|4|yTYBT|dv
+9610:80:Semoule fine crue;lait-demi-ecreme:700:Lait demi-écrémé;31016:35:Sucre;13046:40:Raisins secs
+Portez le lait à ébullition avec le sucre et les raisins.
+Versez la semoule en pluie et remuez 8 minutes à feu doux.
+Versez dans quatre ramequins et laissez refroidir.
+
+far-breton|Far breton aux pruneaux|60|8|yTPTY|dv
+lait-demi-ecreme:600:Lait demi-écrémé;9435:140:Farine de blé;22000:220:Œufs (4);31016:70:Sucre;13042:200:Pruneaux secs;beurre:15:Beurre
+Fouettez les œufs et le sucre, ajoutez la farine, puis le lait petit à petit.
+Répartissez les pruneaux dans un plat beurré et versez la pâte.
+Enfournez 50 minutes à 180 °C.
+
+clafoutis-cerises|Clafoutis aux cerises|50|6|rTRYR|dv
+cerises:500:Cerises;lait-demi-ecreme:300:Lait demi-écrémé;22000:165:Œufs (3);9435:90:Farine de blé;31016:60:Sucre
+Répartissez les cerises dans un plat.
+Fouettez les œufs, le sucre et la farine, puis versez le lait.
+Versez sur les fruits et enfournez 40 minutes à 180 °C.
+
+madeleines|Madeleines au citron|30|8|yTYTY|dv
+9435:120:Farine de blé;22000:110:Œufs (2);31016:80:Sucre;beurre:70:Beurre;2007:15:Jus de citron;11046:5:Levure chimique
+Fouettez les œufs et le sucre, puis ajoutez la farine et la levure.
+Versez le beurre fondu et le citron, puis laissez reposer 1 heure au frais.
+Remplissez seize empreintes et enfournez 10 minutes à 210 °C. Comptez deux madeleines par part.
+
+cookies-chocolat|Cookies aux pépites de chocolat|25|10|oTKTB|dv
+9435:170:Farine de blé;31074:90:Chocolat noir 70 %;31017:80:Sucre roux;beurre:70:Beurre;22000:55:Œuf (1);11046:5:Levure chimique
+Mélangez le beurre mou et le sucre, puis ajoutez l’œuf.
+Incorporez la farine, la levure et le chocolat haché.
+Formez dix boules, aplatissez-les un peu et enfournez 11 minutes à 180 °C.
+
+soupe-fraises|Soupe de fraises à la menthe|10|4|rRRGR|dv
+13014:700:Fraises;miel:25:Miel;2007:20:Jus de citron;11027:6:Menthe fraîche;fromage-blanc-3:160:Fromage blanc 3 %
+Mixez les deux tiers des fraises avec le miel et le citron.
+Coupez les autres en morceaux et ajoutez-les avec la menthe.
+Servez bien frais avec une cuillère de fromage blanc.
+
+rhubarbe-fraises|Compote de rhubarbe et de fraises|25|4|rrRrR|dv
+13047:500:Rhubarbe;13014:300:Fraises;31016:60:Sucre;skyr-nature:200:Skyr nature
+Coupez la rhubarbe en tronçons et faites-la cuire 15 minutes à feu doux avec le sucre.
+Ajoutez les fraises et poursuivez 5 minutes.
+Laissez refroidir et servez avec le skyr.
+
+verrine-marron|Verrines à la crème de marron|10|4|oWBWT|dv
+fromage-blanc-3:500:Fromage blanc 3 %;15013:120:Crème de marron;24520:20:Meringue
+Répartissez la crème de marron au fond de quatre verres.
+Ajoutez le fromage blanc bien froid.
+Émiettez la meringue par-dessus juste avant de servir.
+
+crumble-fruits-rouges|Crumble aux fruits rouges|35|6|rTRTB|dv
+13997:600:Fruits rouges;flocons-d-avoine:80:Flocons d’avoine;9435:60:Farine de blé;31017:45:Sucre roux;beurre:50:Beurre
+Répartissez les fruits dans un plat.
+Mélangez du bout des doigts les flocons, la farine, le sucre et le beurre.
+Parsemez cette pâte sur les fruits et enfournez 25 minutes à 190 °C.
+
+cake-chocolat-courgette|Moelleux chocolat et courgette|40|8|lKBKG|dv
+20020:200:Courgettes;31074:130:Chocolat noir 70 %;22000:165:Œufs (3);31016:60:Sucre;9435:80:Farine de blé;11046:6:Levure chimique
+Râpez finement la courgette et pressez-la pour retirer l’eau.
+Mélangez les œufs, le sucre et le chocolat fondu, puis la farine et la levure.
+Ajoutez la courgette et enfournez 28 minutes à 180 °C.
+
+granola-maison|Granola maison aux noisettes|35|8|oTBTK|mv
+flocons-d-avoine:250:Flocons d’avoine;noisettes:60:Noisettes;miel:60:Miel;huile-de-colza:20:Huile de colza;13046:50:Raisins secs;11025:3:Cannelle
+Mélangez les flocons, les noisettes concassées, la cannelle, le miel et l’huile.
+Étalez sur une plaque et enfournez 25 minutes à 150 °C en remuant à mi-cuisson.
+Ajoutez les raisins secs et laissez refroidir. Se garde trois semaines dans un bocal.
+
+gaufres-avoine|Gaufres légères à l’avoine|25|4|yTYTR|mv
+flocons-d-avoine:160:Flocons d’avoine;22000:165:Œufs (3);lait-demi-ecreme:200:Lait demi-écrémé;banane:120:Banane;11046:6:Levure chimique;13014:200:Fraises
+Mixez les flocons, les œufs, le lait, la banane et la levure.
+Laissez reposer 10 minutes, puis faites cuire dans un gaufrier chaud.
+Servez avec les fraises.
+
+bircher|Bircher muesli à la pomme|10|2|lWTGB|mv
+flocons-d-avoine:90:Flocons d’avoine;yaourt-nature:250:Yaourt nature;pomme:200:Pomme;noisettes:20:Noisettes;13046:20:Raisins secs;2007:10:Jus de citron
+La veille, mélangez les flocons, le yaourt, les raisins secs et un peu d’eau.
+Le matin, ajoutez la pomme râpée, le citron et les noisettes concassées.
+
+galette-oeuf-jambon|Galette de sarrasin œuf et jambon|10|1|oBYrG|mb
+galette-de-sarrasin:80:Galette de sarrasin (1);22000:55:Œuf (1);28900:45:Jambon cuit supérieur;gruyere-rape:15:Emmental râpé
+Réchauffez la galette à la poêle et cassez l’œuf au centre.
+Ajoutez le jambon et le fromage autour du jaune, puis repliez les bords.
+Laissez cuire 4 minutes à feu doux.
+
+bol-mangue|Bol mangue, banane et coco|10|1|yYOWG|mv
+mangue:120:Mangue;banane:80:Banane;skyr-nature:150:Skyr nature;granola:25:Granola;15007:5:Noix de coco râpée
+Mixez la mangue et la banane avec le skyr.
+Versez dans un bol, puis ajoutez le granola et la noix de coco.
+
+porridge-poire|Porridge poire et amandes|10|1|yWTBW|mv
+flocons-d-avoine:50:Flocons d’avoine;lait-demi-ecreme:250:Lait demi-écrémé;13037:120:Poire;15000:12:Amandes;11025:1:Cannelle
+Faites chauffer les flocons dans le lait 5 minutes en remuant.
+Ajoutez la poire en dés, la cannelle et les amandes concassées.
+
+burrito-oeufs|Tortilla du matin aux œufs et haricots rouges|15|2|oTYRG|mv
+tortilla-de-ble:120:Tortillas de blé (2);22000:165:Œufs (3);20524:120:Haricots rouges en boîte, égouttés;20276:120:Tomate;gruyere-rape:25:Emmental râpé
+Brouillez les œufs à feu doux avec la tomate en dés.
+Ajoutez les haricots rincés et réchauffez 2 minutes.
+Garnissez les tortillas, ajoutez le fromage et roulez.
+
+oeufs-coque|Œufs à la coque et mouillettes|8|1|yWYTY|mv
+22000:110:Œufs (2);pain-de-campagne:60:Pain de campagne;beurre:8:Beurre;orange:150:Orange
+Plongez les œufs 3 minutes dans l’eau bouillante.
+Coupez le pain grillé et beurré en mouillettes, et servez avec l’orange.
+
+tartine-houmous-oeuf|Tartine houmous et œuf|10|1|yTTYG|mv
+pain-complet:70:Pain complet;houmous:40:Houmous;22000:55:Œuf (1);concombre:80:Concombre
+Faites cuire l’œuf 6 minutes, puis écalez-le.
+Tartinez le pain grillé de houmous, ajoutez le concombre et l’œuf coupé en deux.
+
+tartine-banane|Tartines banane et beurre de cacahuète|5|1|yTYBY|mv
+pain-complet:80:Pain complet;15202:20:Beurre de cacahuète;banane:100:Banane;11025:1:Cannelle
+Faites griller le pain et tartinez-le de beurre de cacahuète.
+Ajoutez la banane en rondelles et la cannelle.
+
+skyr-peche|Skyr, pêche et muesli|5|1|oWOTB|mv
+skyr-nature:200:Skyr nature;peche:140:Pêche;muesli:45:Muesli;miel:6:Miel
+Coupez la pêche en morceaux.
+Versez le skyr dans un bol, puis ajoutez la pêche, le muesli et le miel.
+
+crepes-saumon|Tortilla au saumon fumé et fromage frais|5|1|rTrWG|mf
+tortilla-de-ble:60:Tortilla de blé (1);26037:50:Saumon fumé;12069:40:Fromage frais à tartiner allégé;concombre:80:Concombre;11093:2:Aneth frais
+Tartinez la tortilla de fromage frais.
+Ajoutez le saumon, le concombre en lamelles et l’aneth, puis roulez.
+
+tartine-fruits-rouges|Tartines fromage blanc et fruits rouges|5|1|rTWRP|mv
+pain-aux-cereales:80:Pain aux céréales;fromage-blanc-3:120:Fromage blanc 3 %;13997:100:Fruits rouges;miel:8:Miel
+Faites griller le pain et étalez le fromage blanc.
+Ajoutez les fruits rouges et le miel.
+
+muffins-oeufs|Muffins d’œufs jambon et poivron|30|3|yYRrG|mb
+22000:330:Œufs (6);28900:90:Jambon cuit supérieur;20041:150:Poivron;gruyere-rape:30:Emmental râpé;11003:5:Ciboulette fraîche
+Coupez le jambon et le poivron en petits dés.
+Battez les œufs, puis ajoutez le reste.
+Versez dans six moules à muffins et enfournez 20 minutes à 180 °C. Comptez deux muffins par part.
+
+poulet-citron-olives|Tajine de poulet au citron et aux olives|55|4|yOYGT|b
+36019:560:Hauts de cuisse de poulet crus, sans peau ni os;oignon:250:Oignon;13009:120:Citron;olives-vertes:80:Olives vertes, égouttées;9681:240:Semoule de couscous sèche;huile-d-olive:15:Huile d’olive;11006:3:Gingembre en poudre;11089:3:Curcuma
+Faites dorer le poulet et l’oignon émincé dans l’huile avec les épices.
+Ajoutez le citron en quartiers et 25 cl d’eau, puis laissez mijoter 35 minutes à couvert.
+Ajoutez les olives 10 minutes avant la fin et servez avec la semoule.
+
+poulet-tikka|Poulet tikka et riz|40|4|oORWG|br
+36017:560:Filets de poulet crus;9119:240:Riz basmati cru;yaourt-nature:200:Yaourt nature;20169:400:Tomates concassées en boîte;oignon:120:Oignon;creme-legere-15:60:Crème légère 15 %;huile-de-colza:12:Huile de colza;11005:8:Curry en poudre;11049:5:Paprika
+Mélangez le poulet en morceaux avec le yaourt et les épices, puis laissez mariner 15 minutes.
+Faites dorer l’oignon dans l’huile, ajoutez le poulet et saisissez-le 5 minutes.
+Ajoutez les tomates, laissez mijoter 15 minutes, puis versez la crème.
+Servez avec le riz.
+
+poulet-yassa|Poulet yassa|55|4|yYTWG|br
+36019:560:Hauts de cuisse de poulet crus, sans peau ni os;oignon:500:Oignons;9119:240:Riz basmati cru;2007:80:Jus de citron;11013:30:Moutarde;huile-de-colza:18:Huile de colza
+Mélangez le poulet, les oignons émincés, le citron et la moutarde, puis laissez mariner 1 heure au frais.
+Faites dorer le poulet dans l’huile, retirez-le et faites fondre les oignons 15 minutes.
+Remettez le poulet avec 15 cl d’eau et laissez mijoter 25 minutes. Servez avec le riz.
+
+poulet-miel|Poulet au miel et carottes rôties|40|2|oOTGO|b
+36017:280:Filets de poulet crus;carotte-crue:400:Carottes;4008:300:Pommes de terre épluchées;miel:15:Miel;11013:15:Moutarde;huile-d-olive:12:Huile d’olive;11038:1:Thym séché
+Coupez les carottes et les pommes de terre en bâtonnets, mélangez-les avec l’huile et le thym, puis enfournez 15 minutes à 200 °C.
+Badigeonnez le poulet de miel et de moutarde et posez-le sur les légumes.
+Poursuivez la cuisson 20 minutes.
+
+couscous-poulet|Couscous au poulet et aux légumes|60|4|oOTGR|b
+36019:480:Hauts de cuisse de poulet crus, sans peau ni os;9681:240:Semoule de couscous sèche;carotte-crue:300:Carottes;20020:300:Courgettes;20064:200:Navets;20532:200:Pois chiches en boîte, égouttés;20068:30:Concentré de tomate;huile-d-olive:12:Huile d’olive;11042:4:Cumin;11049:4:Paprika
+Faites dorer le poulet dans l’huile avec les épices.
+Ajoutez les carottes, les navets, le concentré de tomate et 1 litre d’eau, puis laissez cuire 25 minutes.
+Ajoutez les courgettes et les pois chiches, et poursuivez 15 minutes.
+Servez avec la semoule et le bouillon.
+
+couscous-legumes|Couscous aux légumes et aux pois chiches|45|4|oOTGR|v
+9681:260:Semoule de couscous sèche;20532:400:Pois chiches en boîte, égouttés;carotte-crue:300:Carottes;20020:300:Courgettes;20138:300:Courge butternut;20169:400:Tomates concassées en boîte;13046:40:Raisins secs;huile-d-olive:18:Huile d’olive;11042:5:Cumin
+Faites revenir les carottes et la courge dans l’huile avec le cumin.
+Ajoutez les tomates et 60 cl d’eau, puis laissez cuire 20 minutes.
+Ajoutez les courgettes, les pois chiches et les raisins, et poursuivez 12 minutes.
+Servez avec la semoule.
+
+goulash|Goulash de bœuf au paprika|150|4|rBRYO|b
+6270:560:Paleron de bœuf cru;oignon:300:Oignons;20041:300:Poivrons;4008:600:Pommes de terre épluchées;20169:400:Tomates concassées en boîte;huile-de-colza:12:Huile de colza;11049:12:Paprika
+Faites dorer la viande en cubes dans l’huile, puis ajoutez les oignons et le paprika.
+Ajoutez les tomates et 40 cl d’eau, puis laissez mijoter 1 h 30 à couvert.
+Ajoutez les poivrons et les pommes de terre, et poursuivez 40 minutes.
+
+boeuf-stroganoff|Bœuf Stroganoff aux champignons|30|3|oBTWG|bt
+6206:400:Rumsteck cru;champignons-de-paris:300:Champignons;oignon:120:Oignon;creme-legere-15:120:Crème légère 15 %;9870:210:Pâtes complètes sèches;huile-de-colza:10:Huile de colza;11013:15:Moutarde;11049:4:Paprika
+Faites cuire les pâtes.
+Saisissez le bœuf en lanières 2 minutes à feu vif, puis réservez-le.
+Faites dorer l’oignon et les champignons, ajoutez le paprika, la moutarde et la crème.
+Remettez la viande 1 minute et servez avec les pâtes.
+
+bo-bun|Bo bun au bœuf|30|2|lWBGO|lab
+6206:220:Rumsteck cru;9900:120:Vermicelles de riz secs;carotte-crue:150:Carottes;concombre:150:Concombre;salade-verte:80:Salade;15001:20:Cacahuètes;11104:25:Sauce soja;2007:20:Jus de citron;huile-de-colza:8:Huile de colza;11027:6:Menthe fraîche
+Trempez les vermicelles 4 minutes dans l’eau bouillante et rincez-les.
+Saisissez le bœuf en lanières dans l’huile avec la moitié de la sauce soja.
+Répartissez la salade, les vermicelles et les légumes râpés, puis ajoutez le bœuf.
+Terminez par le reste de sauce, le citron, la menthe et les cacahuètes.
+
+porc-caramel|Porc au caramel et riz|45|3|oBWGB|br
+28204:420:Filet mignon de porc cru;9119:180:Riz basmati cru;20057:300:Brocoli;31017:35:Sucre roux;11104:40:Sauce soja;oignon:100:Oignon;huile-de-colza:10:Huile de colza;11006:2:Gingembre en poudre
+Faites dorer le porc en cubes et l’oignon dans l’huile, puis retirez-les.
+Faites fondre le sucre avec une cuillère d’eau, puis ajoutez la sauce soja, le gingembre et 15 cl d’eau.
+Remettez la viande et laissez mijoter 20 minutes.
+Servez avec le riz et le brocoli vapeur.
+
+porc-pommes|Rôti de porc aux pommes|75|4|rBYYG|b
+28104:600:Rôti de porc cru;pomme:500:Pommes;4008:600:Pommes de terre épluchées;oignon:150:Oignon;huile-de-colza:15:Huile de colza;11038:2:Thym séché
+Faites dorer le rôti dans l’huile sur toutes ses faces.
+Placez-le dans un plat avec les oignons, les pommes de terre, le thym et un verre d’eau.
+Enfournez 35 minutes à 180 °C, ajoutez les pommes et poursuivez 25 minutes.
+
+saucisses-lentilles|Saucisses de Toulouse aux lentilles|50|4|oBGBO|b
+30110:400:Saucisses de Toulouse crues (4);20585:280:Lentilles vertes sèches;carotte-crue:250:Carottes;oignon:120:Oignon;11013:20:Moutarde;11038:2:Thym séché
+Faites dorer les saucisses sans matière grasse, puis réservez-les.
+Faites revenir l’oignon et les carottes dans la même cocotte.
+Ajoutez les lentilles, le thym et 90 cl d’eau, puis laissez cuire 25 minutes.
+Remettez les saucisses 10 minutes et ajoutez la moutarde.
+
+endives-jambon|Endives au jambon|50|4|yWrYG|b
+20026:900:Endives (8);28900:320:Jambon cuit supérieur;lait-demi-ecreme:500:Lait demi-écrémé;9435:40:Farine de blé;beurre:25:Beurre;gruyere-rape:80:Emmental râpé
+Faites cuire les endives 20 minutes à la vapeur et égouttez-les bien.
+Préparez une béchamel avec le beurre, la farine et le lait.
+Roulez chaque endive dans du jambon, nappez de sauce et parsemez de fromage.
+Enfournez 20 minutes à 200 °C.
+
+magret-figues|Magret de canard aux figues|30|3|rBPYG|b
+36206:350:Magret de canard cru;13012:250:Figues;20061:450:Haricots verts;miel:12:Miel;11091:20:Vinaigre balsamique
+Quadrillez la peau du magret et posez-le côté peau dans une poêle froide.
+Laissez cuire 8 minutes à feu moyen en retirant la graisse, puis 4 minutes côté chair.
+Faites revenir les figues 3 minutes avec le miel et le vinaigre.
+Servez avec les haricots verts vapeur.
+
+lasagnes-bolognaise|Lasagnes à la bolognaise|75|6|rRTYR|bt
+6250:500:Bœuf haché 5 % cru;9810:250:Lasagnes sèches;sauce-tomate:700:Coulis de tomate;oignon:150:Oignon;carotte-crue:150:Carottes;lait-demi-ecreme:500:Lait demi-écrémé;9435:40:Farine de blé;beurre:30:Beurre;gruyere-rape:90:Emmental râpé;11035:2:Origan séché
+Faites revenir l’oignon, les carottes et le bœuf, puis ajoutez le coulis et l’origan. Laissez mijoter 20 minutes.
+Préparez une béchamel avec le beurre, la farine et le lait.
+Alternez lasagnes, sauce à la viande et béchamel, puis terminez par le fromage.
+Enfournez 35 minutes à 180 °C.
+
+macaronis-fromage|Macaronis au fromage et au chou-fleur|35|4|yYTWG|vt
+9810:280:Macaronis secs;20016:500:Chou-fleur;lait-demi-ecreme:450:Lait demi-écrémé;gruyere-rape:120:Emmental râpé;9435:30:Farine de blé;beurre:20:Beurre;11013:10:Moutarde;7500:20:Chapelure
+Faites cuire les macaronis et le chou-fleur dans la même eau, puis égouttez.
+Préparez une béchamel avec le beurre, la farine et le lait, puis ajoutez le fromage et la moutarde.
+Mélangez, saupoudrez de chapelure et passez 10 minutes au four à 210 °C.
+
+pad-thai|Pad thaï aux crevettes|25|2|oTrGY|ft
+9900:140:Nouilles de riz sèches;crevettes-cuites:180:Crevettes cuites décortiquées;22000:110:Œufs (2);20183:150:Pousses de haricot mungo;15001:20:Cacahuètes;11104:25:Sauce soja;2007:25:Jus de citron;31017:8:Sucre roux;huile-de-colza:10:Huile de colza
+Trempez les nouilles dans l’eau chaude, puis égouttez-les.
+Brouillez les œufs dans l’huile, ajoutez les nouilles, la sauce soja, le sucre et le citron.
+Ajoutez les crevettes et les pousses, puis faites sauter 3 minutes.
+Parsemez de cacahuètes concassées.
+
+quiche-lorraine|Quiche lorraine allégée|50|6|yYTrY|lb
+23414:230:Pâte brisée pur beurre;28900:150:Jambon cuit supérieur;28720:60:Lardons fumés;22000:220:Œufs (4);lait-demi-ecreme:250:Lait demi-écrémé;creme-legere-15:100:Crème légère 15 %;gruyere-rape:40:Emmental râpé
+Étalez la pâte dans un moule et piquez-la.
+Répartissez le jambon en dés et les lardons dorés à sec.
+Battez les œufs, le lait et la crème, versez et parsemez de fromage.
+Enfournez 35 minutes à 190 °C.
+
+quiche-poireaux|Quiche aux poireaux et au chèvre|60|6|lGTWG|lv
+23414:230:Pâte brisée pur beurre;20039:600:Poireaux;buche-de-chevre:100:Bûche de chèvre;22000:220:Œufs (4);lait-demi-ecreme:300:Lait demi-écrémé;huile-d-olive:10:Huile d’olive
+Faites fondre les poireaux émincés 15 minutes dans l’huile.
+Étalez la pâte, répartissez les poireaux et le chèvre en rondelles.
+Versez les œufs battus avec le lait et enfournez 35 minutes à 190 °C.
+
+quiche-sans-pate|Quiche sans pâte au thon et à la tomate|45|4|rYRTG|lf
+thon-en-conserve-au-naturel:200:Thon au naturel, égoutté;22000:220:Œufs (4);lait-demi-ecreme:400:Lait demi-écrémé;9435:90:Farine de blé;20276:300:Tomates;gruyere-rape:60:Emmental râpé
+Fouettez les œufs, la farine et le lait.
+Ajoutez le thon émietté, les tomates en dés et le fromage.
+Versez dans un plat et enfournez 35 minutes à 190 °C.
+
+tarte-tomates|Tarte à la tomate et à la moutarde|45|6|rRTGR|lv
+23424:230:Pâte feuilletée pur beurre;20276:700:Tomates;11013:40:Moutarde;gruyere-rape:80:Emmental râpé;11035:2:Origan séché
+Étalez la pâte, piquez-la et badigeonnez-la de moutarde.
+Ajoutez le fromage, puis les tomates en rondelles bien égouttées et l’origan.
+Enfournez 30 minutes à 200 °C.
+
+omelette-espagnole|Tortilla espagnole aux pommes de terre|35|3|yYTYG|lv
+22000:330:Œufs (6);4008:500:Pommes de terre épluchées;oignon:150:Oignon;huile-d-olive:18:Huile d’olive;salade-verte:100:Salade
+Faites cuire les pommes de terre en fines rondelles et l’oignon 15 minutes dans l’huile, à couvert.
+Versez les œufs battus et laissez prendre 8 minutes à feu doux.
+Retournez l’omelette à l’aide d’une assiette et poursuivez 3 minutes. Servez avec la salade.
+
+galette-complete|Galettes complètes œuf, jambon et champignons|20|2|oBYrB|b
+galette-de-sarrasin:160:Galettes de sarrasin (2);22000:110:Œufs (2);28900:90:Jambon cuit supérieur;gruyere-rape:50:Emmental râpé;champignons-de-paris:200:Champignons;salade-verte:80:Salade
+Faites dorer les champignons émincés à la poêle.
+Réchauffez une galette, cassez un œuf au centre, ajoutez le jambon, le fromage et les champignons.
+Repliez les bords et laissez cuire 4 minutes. Servez avec la salade.
+
+gratin-choufleur|Gratin de chou-fleur au jambon|45|3|yWYrW|b
+20016:900:Chou-fleur;28900:200:Jambon cuit supérieur;lait-demi-ecreme:350:Lait demi-écrémé;9435:30:Farine de blé;beurre:20:Beurre;gruyere-rape:70:Emmental râpé
+Faites cuire le chou-fleur 12 minutes à la vapeur.
+Préparez une béchamel avec le beurre, la farine et le lait.
+Mélangez avec le jambon en dés, ajoutez le fromage et enfournez 20 minutes à 200 °C.
+
+cabillaud-chorizo|Cabillaud au chorizo et haricots blancs|25|2|oWROG|fb
+26043:300:Dos de cabillaud crus;30315:35:Chorizo;20511:250:Haricots blancs en boîte, égouttés;20169:300:Tomates concassées en boîte;oignon:80:Oignon;11014:5:Persil frais
+Faites revenir le chorizo en rondelles avec l’oignon, sans matière grasse.
+Ajoutez les tomates et les haricots rincés, puis laissez mijoter 10 minutes.
+Posez le poisson dessus, couvrez et laissez cuire 8 minutes. Ajoutez le persil.
+
+saumon-lentilles|Saumon poêlé et lentilles à la moutarde|35|2|rBOGr|f
+26036:240:Pavés de saumon crus;20585:120:Lentilles vertes sèches;carotte-crue:150:Carottes;oignon:80:Oignon;fromage-blanc-3:60:Fromage blanc 3 %;11013:12:Moutarde
+Faites cuire les lentilles 25 minutes avec les carottes et l’oignon en petits dés.
+Saisissez le saumon côté peau 6 minutes, puis 2 minutes de l’autre côté.
+Mélangez les lentilles égouttées avec la moutarde et le fromage blanc, et servez avec le saumon.
+
+brandade|Brandade de cabillaud|45|4|yYWTG|f
+26043:500:Dos de cabillaud crus;4008:800:Pommes de terre épluchées;lait-demi-ecreme:250:Lait demi-écrémé;huile-d-olive:35:Huile d’olive;11000:10:Ail;7500:20:Chapelure;salade-verte:150:Salade
+Faites cuire les pommes de terre à l’eau et écrasez-les.
+Pochez le poisson 8 minutes dans le lait avec l’ail, puis émiettez-le.
+Mélangez avec la purée, l’huile et un peu de lait. Saupoudrez de chapelure.
+Enfournez 15 minutes à 210 °C et servez avec la salade.
+
+lotte-curry|Lotte au curry et au lait de coco|30|3|oOWGY|fr
+26018:480:Queue de lotte crue;9119:180:Riz basmati cru;18041:150:Lait de coco;20169:200:Tomates concassées en boîte;20041:200:Poivron;oignon:100:Oignon;huile-de-colza:8:Huile de colza;11005:8:Curry en poudre
+Faites revenir l’oignon et le poivron dans l’huile avec le curry.
+Ajoutez les tomates et le lait de coco, puis laissez mijoter 10 minutes.
+Ajoutez la lotte en morceaux et laissez cuire 8 minutes. Servez avec le riz.
+
+poke-thon|Bol de thon, mangue et avocat façon poke|25|2|yROGW|lfr
+26064:220:Steaks de thon crus;9119:130:Riz basmati cru;mangue:150:Mangue;avocat:80:Avocat;concombre:120:Concombre;11104:25:Sauce soja;15010:6:Graines de sésame
+Faites cuire le riz et laissez-le tiédir.
+Saisissez le thon 1 minute de chaque côté et coupez-le en dés. Arrosez-le de sauce soja.
+Répartissez le riz, le thon, la mangue, l’avocat et le concombre, puis parsemez de sésame.
+
+crevettes-mangue|Crevettes sautées à la mangue et au riz|20|2|yrYGO|fr
+crevettes-cuites:220:Crevettes cuites décortiquées;mangue:200:Mangue;9119:130:Riz basmati cru;20041:150:Poivron;11104:20:Sauce soja;huile-de-colza:12:Huile de colza;2007:15:Jus de citron;11094:5:Coriandre fraîche
+Faites cuire le riz.
+Faites sauter le poivron 5 minutes dans l’huile, puis ajoutez les crevettes et la mangue 3 minutes.
+Ajoutez la sauce soja, le citron et la coriandre, puis servez sur le riz.
+
+saumon-papillote|Saumon en papillote aux petits légumes|30|2|rOGrY|f
+26036:240:Pavés de saumon crus;carotte-crue:150:Carottes;20039:150:Poireau;4008:350:Pommes de terre épluchées;creme-legere-15:40:Crème légère 15 %;11093:4:Aneth frais;2007:10:Jus de citron
+Faites cuire les pommes de terre 20 minutes à la vapeur.
+Taillez la carotte et le poireau en fins bâtonnets et répartissez-les sur deux feuilles de papier cuisson.
+Ajoutez le saumon, la crème, le citron et l’aneth, puis fermez.
+Enfournez 18 minutes à 200 °C.
+
+tempeh-legumes|Tempeh sauté aux légumes et riz|25|2|oBGRW|vr
+20917:200:Tempeh;9119:130:Riz basmati cru;20057:200:Brocoli;20041:150:Poivron;11104:30:Sauce soja;huile-de-colza:10:Huile de colza;miel:10:Miel;15010:6:Graines de sésame
+Faites cuire le riz.
+Faites dorer le tempeh en dés dans l’huile, 6 minutes.
+Ajoutez les légumes en petits morceaux et faites sauter 6 minutes.
+Versez la sauce soja et le miel, laissez caraméliser 1 minute et ajoutez le sésame.
+
+curry-legumes|Curry de légumes au lait de coco et riz|40|4|yOGYW|vr
+9119:260:Riz basmati cru;4101:400:Patates douces épluchées;20016:400:Chou-fleur;20084:200:Petits pois surgelés;18041:250:Lait de coco;oignon:120:Oignon;tofu-nature:200:Tofu ferme;huile-de-colza:10:Huile de colza;11005:10:Curry en poudre
+Faites revenir l’oignon et le curry dans l’huile.
+Ajoutez la patate douce, le chou-fleur, le lait de coco et 30 cl d’eau, puis laissez cuire 20 minutes.
+Ajoutez les petits pois et le tofu en dés, et poursuivez 6 minutes. Servez avec le riz.
+
+potimarron-farci|Potimarron farci au boulgour et à la feta|60|4|oOTWG|v
+20132:1400:Potimarron, chair;9690:200:Boulgour cru;feta:150:Feta;champignons-de-paris:250:Champignons;oignon:120:Oignon;15005:40:Noix;huile-d-olive:15:Huile d’olive
+Coupez les potimarrons en deux, videz-les et enfournez-les 30 minutes à 190 °C.
+Faites cuire le boulgour. Faites dorer l’oignon et les champignons dans l’huile.
+Mélangez avec la feta et les noix, garnissez les potimarrons et poursuivez 15 minutes.
+
+tian-legumes|Tian de légumes à la mozzarella|65|3|rRGPW|v
+20276:500:Tomates;20020:450:Courgettes;20053:300:Aubergine;19590:200:Mozzarella;oignon:150:Oignon;huile-d-olive:20:Huile d’olive;7110:120:Pain complet;11038:2:Thym séché
+Faites fondre l’oignon et étalez-le dans un plat.
+Rangez les légumes en rondelles, en alternant avec la mozzarella.
+Arrosez d’huile, ajoutez le thym et enfournez 50 minutes à 180 °C.
+Servez avec le pain grillé.
+
+galettes-legumes|Galettes de légumes et sauce au yaourt|35|3|lGOYW|v
+20020:300:Courgettes;carotte-crue:250:Carottes;4008:250:Pommes de terre épluchées;22000:165:Œufs (3);9435:90:Farine de blé;feta:80:Feta;yaourt-nature:150:Yaourt nature;huile-d-olive:18:Huile d’olive;11027:4:Menthe fraîche
+Râpez les légumes, salez-les et pressez-les pour retirer l’eau.
+Ajoutez les œufs, la farine et la feta.
+Faites dorer de petites galettes dans l’huile, 4 minutes par face.
+Servez avec le yaourt à la menthe.
+
+lentilles-oeufs|Lentilles aux œufs mollets et épinards|35|2|yBYGB|vl
+20585:140:Lentilles vertes sèches;22000:220:Œufs (4);20059:120:Épinards frais;carotte-crue:120:Carottes;oignon:80:Oignon;11013:12:Moutarde;huile-d-olive:12:Huile d’olive;11090:10:Vinaigre de cidre
+Faites cuire les lentilles 25 minutes avec la carotte et l’oignon en dés.
+Faites cuire les œufs 6 minutes et écalez-les.
+Mélangez les lentilles égouttées avec les épinards, la moutarde, l’huile et le vinaigre, puis ajoutez les œufs.
+
+salade-piemontaise|Salade piémontaise légère|30|3|yYrRG|lab
+4008:600:Pommes de terre épluchées;28900:180:Jambon cuit supérieur;22000:165:Œufs (3);20276:250:Tomates;11004:60:Cornichons;fromage-blanc-3:150:Fromage blanc 3 %;11013:15:Moutarde;11003:5:Ciboulette fraîche
+Faites cuire les pommes de terre en cubes 12 minutes et les œufs 10 minutes.
+Mélangez le fromage blanc, la moutarde et la ciboulette.
+Ajoutez le jambon, les tomates, les cornichons, les pommes de terre et les œufs en morceaux. Servez frais.
+
+salade-lyonnaise|Salade aux lardons, croûtons et œuf mollet|20|2|lGrYT|ab
+salade-verte:200:Salade;28720:80:Lardons fumés;22000:110:Œufs (2);7001:80:Baguette;11013:10:Moutarde;11090:15:Vinaigre de cidre;huile-de-colza:8:Huile de colza
+Faites dorer les lardons, puis la baguette en cubes dans la même poêle.
+Faites cuire les œufs 6 minutes et écalez-les.
+Assaisonnez la salade de moutarde, de vinaigre et d’huile, puis ajoutez le reste.
+
+soupe-oignon|Soupe à l’oignon gratinée|60|4|yBTYB|vp
+oignon:900:Oignons;7001:160:Baguette;gruyere-rape:120:Emmental râpé;beurre:20:Beurre;huile-d-olive:10:Huile d’olive;9435:15:Farine de blé
+Faites fondre les oignons émincés 30 minutes à feu doux dans le beurre et l’huile.
+Ajoutez la farine, puis 1,2 litre d’eau, et laissez cuire 20 minutes. Salez.
+Versez dans quatre bols, ajoutez le pain grillé et le fromage, et passez 5 minutes sous le gril.
+
+potage-legumes|Potage de légumes et pain grillé|40|4|oOGYW|vp
+carotte-crue:350:Carottes;20039:300:Poireau;4008:350:Pommes de terre épluchées;20064:200:Navets;creme-legere-15:80:Crème légère 15 %;pain-complet:160:Pain complet
+Coupez les légumes en morceaux et couvrez-les d’eau.
+Laissez cuire 25 minutes, puis mixez avec la crème.
+Servez avec le pain grillé.
+
+pho-boeuf|Soupe pho au bœuf|35|2|oBWGR|pb
+6206:220:Rumsteck cru;9900:120:Vermicelles de riz secs;20183:150:Pousses de haricot mungo;oignon:100:Oignon;11104:25:Sauce soja;11006:2:Gingembre en poudre;11094:8:Coriandre fraîche;2007:15:Jus de citron
+Faites frémir 1 litre d’eau avec l’oignon émincé, le gingembre et la sauce soja, 20 minutes.
+Ajoutez les vermicelles et laissez cuire 3 minutes.
+Répartissez dans deux bols avec les pousses et le bœuf cru en tranches très fines.
+Versez le bouillon bouillant, qui cuit la viande, puis ajoutez la coriandre et le citron.
+
+harira|Harira aux pois chiches et lentilles|50|4|oRTGO|vp
+20169:600:Tomates concassées en boîte;20532:265:Pois chiches en boîte, égouttés;20585:140:Lentilles vertes sèches;oignon:150:Oignon;carotte-crue:150:Carottes;huile-d-olive:15:Huile d’olive;11042:4:Cumin;11006:2:Gingembre en poudre;11094:10:Coriandre fraîche;pain-complet:120:Pain complet
+Faites revenir l’oignon et les carottes dans l’huile avec les épices.
+Ajoutez les tomates, les lentilles et 1 litre d’eau, puis laissez cuire 30 minutes.
+Ajoutez les pois chiches et la coriandre, poursuivez 8 minutes et servez avec le pain.
+
+pot-au-feu|Pot-au-feu|180|4|oBOGY|b
+6270:700:Paleron de bœuf cru;carotte-crue:400:Carottes;20039:400:Poireaux;20064:300:Navets;4008:600:Pommes de terre épluchées;oignon:120:Oignon;11013:30:Moutarde
+Couvrez la viande et l’oignon d’eau froide, portez à frémissement et écumez.
+Laissez cuire 2 heures à feu très doux.
+Ajoutez les carottes, les navets et les poireaux, puis les pommes de terre 15 minutes après.
+Poursuivez 30 minutes et servez avec la moutarde.
+
+wrap-falafels|Wraps aux falafels et crudités|15|2|lTGRW|lvw
+tortilla-de-ble:120:Tortillas de blé (2);falafel:160:Falafels;yaourt-nature:80:Yaourt nature;carotte-crue:100:Carottes;concombre:100:Concombre;salade-verte:40:Salade;11027:3:Menthe fraîche
+Réchauffez les falafels au four ou à la poêle.
+Mélangez le yaourt et la menthe, puis tartinez-en les tortillas.
+Ajoutez les crudités et les falafels, puis roulez.
+
+croque-saumon|Croque-monsieur au saumon et épinards|20|1|rTrGY|fw
+pain-de-mie-complet:60:Pain de mie complet (2 tranches);26037:50:Saumon fumé;20059:40:Épinards frais;12069:30:Fromage frais à tartiner allégé;gruyere-rape:20:Emmental râpé
+Tartinez le pain de fromage frais, puis ajoutez le saumon et les épinards.
+Fermez, parsemez de fromage et enfournez 12 minutes à 200 °C.
+
+pizza-saumon|Pizza au saumon fumé et à la crème|25|2|rTrWG|fz
+23402:240:Pâte à pizza;26037:100:Saumon fumé;creme-legere-15:80:Crème légère 15 %;20238:50:Oignon rouge;20217:40:Roquette;11093:3:Aneth frais
+Étalez la pâte, puis ajoutez la crème et l’oignon émincé.
+Enfournez 12 minutes à 230 °C.
+Ajoutez le saumon, la roquette et l’aneth à la sortie du four.
 `;

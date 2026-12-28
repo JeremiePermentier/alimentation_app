@@ -66,6 +66,8 @@ export interface Recipe {
   lunch?: boolean;
   snack?: boolean;
   dessert?: boolean;
+  /** Trop léger pour faire un repas à lui seul. */
+  starter?: boolean;
   soup?: boolean;
   salad?: boolean;
   fish?: boolean;
